@@ -1,0 +1,11 @@
+{
+  "name": "math-program",
+  "private": true,
+  "type": "module",
+  "description": "小学校〜高校の数学の問題・解説・類題を自動で作るアプリ",
+  "scripts": {
+    "test": "node tests/m1-3.test.mjs",
+    "docs": "node scripts/build-curriculum-doc.mjs",
+    "start": "python3 -m http.server 8000"
+  }
+}
