@@ -34,27 +34,27 @@ function check(name, ok, detail = '') {
   check('version 2 になっている', st.version === 2);
   check('新しい項目が足されている', st.logs.every((l) => 'child' in l && 'words' in l && 'next' in l));
   check('移行前の記録の控えが残っている', !!(await p.evaluate(() => localStorage.getItem('sodatsu-boardgame-v1-before-v2'))));
-  check('足あと画面に2件表示', (await p.$$('.entry')).length === 2);
+  check('足あと画面に2件表示', (await p.$$('.day')).length === 2);
   check('お気に入りが残っている', st.fav.includes('mind'));
 
   console.log('2. シナリオA：5歳・自宅・15分');
   await go(p, 'find');
   await p.click('[data-setmode="home"]');
   await p.selectOption('#h-age', '5'); await p.selectOption('#h-time', '15');
-  await p.check('#h-scene-first', { force: true });
+  await p.locator('#h-scene-first').evaluate((e) => e.click());
   await p.waitForTimeout(100);
-  const resA = await p.$$eval('.gcard h3 a', (as) => as.map((a) => a.getAttribute('href').slice(6)));
+  const resA = await p.$$eval('.result h3 a', (as) => as.map((a) => a.getAttribute('href').slice(6)));
   const okA = await p.evaluate((ids) => ids.every((id) => { const g = window.ZUKAN.GAMES.find((x) => x.id === id); return g.age <= 5 && g.time[1] <= 15; }), resA);
   check(`結果がある（${resA.length}件）`, resA.length >= 3);
   check('すべて5歳以下・15分以内', okA);
-  check('選んだ理由が表示される', (await p.$$('.gcard .reason li')).length > 0);
+  check('選んだ理由が表示される', (await p.$$('.result .why li')).length > 0);
   check('おすすめ度の％表示がない', !(await p.textContent('#results')).match(/\d+\s*%/));
 
   console.log('3. シナリオB：小3・30人・45分');
   await p.click('[data-setmode="school"]');
   await p.selectOption('#s-grade', '8'); await p.fill('#s-class', '30'); await p.selectOption('#s-minutes', '45');
   await p.waitForTimeout(150);
-  const resB = await p.$$eval('.gcard h3 a', (as) => as.map((a) => a.getAttribute('href').slice(6)));
+  const resB = await p.$$eval('.result h3 a', (as) => as.map((a) => a.getAttribute('href').slice(6)));
   const okB = await p.evaluate((ids) => ids.every((id) => { const g = window.ZUKAN.GAMES.find((x) => x.id === id); return g.age <= 8 && (5 + g.ruleTime + g.time[1] + 10 + 5) <= 45; }), resB);
   check(`結果がある（${resB.length}件）`, resB.length >= 3);
   check('すべて小3対象・45分に収まる', okB);
@@ -65,14 +65,14 @@ function check(name, ok, detail = '') {
   await p.click('#find-reset');
   await p.selectOption('#h-age', '3'); await p.selectOption('#h-players', '8'); await p.selectOption('#h-time', '10');
   await p.waitForTimeout(100);
-  check('案内が表示される', !!(await p.$('#results .notice')));
+  check('案内が表示される', !!(await p.$('#results .note')));
 
   console.log('5. お気に入り・詳細・足あとの追加/編集/削除・再読み込み');
   await go(p, 'game-nanja');
   await p.waitForSelector('#lf-memo');
   check('詳細ページの目次', (await p.$$('.toc a')).length >= 8);
-  check('学校での活用の時間表', !!(await p.$('.school-table')));
-  await p.click('.d-head [data-fav="nanja"]');
+  check('学校での活用の時間表', !!(await p.$('.timetable')));
+  await p.click('.article-head [data-fav="nanja"]');
   await p.fill('#lf-memo', 'へんな名前を考えて大笑いしていた');
   await p.fill('#lf-newchild', 'はるくん');
   await p.click('form[data-logform=""] button[type="submit"]');
@@ -114,6 +114,18 @@ function check(name, ok, detail = '') {
       const ov = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       if (ov > 0) bad.push(`${r}(+${ov}px)`);
     }
+    // 条件を選んで結果が出た状態（長い条件文・理由つきの結果）
+    await go(q, 'find');
+    await q.click('[data-setmode="home"]');
+    await q.selectOption('#h-age', '5'); await q.selectOption('#h-time', '15');
+    await q.locator('#h-scene-wait').evaluate((e) => e.click());
+    await q.locator('#h-scene-retry').evaluate((e) => e.click());
+    await q.waitForTimeout(100);
+    const ovF = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (ovF > 0) bad.push(`検索結果(+${ovF}px)`);
+    await q.click('[data-setmode="school"]'); await q.selectOption('#s-grade', '8'); await q.waitForTimeout(100);
+    const ovS = await q.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    if (ovS > 0) bad.push(`学校向け検索結果(+${ovS}px)`);
     check(`${w}px：横スクロールなし`, !bad.length, bad.join(', '));
     if (w <= 430) {
       await go(q, 'home');

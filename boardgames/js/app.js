@@ -13,34 +13,27 @@ const gc = (k) => GROUPS[SKILLS[k].group].color;
 const range = ([a, b], u) => (a === b ? `${a}${u}` : `${a}〜${b}${u}`);
 const players = (g) => (g.players[0] === g.players[1] ? `${g.players[0]}人` : g.id === 'jenga' ? '1人〜' : range(g.players, '人'));
 const topSkills = (g, n = 3) => Object.entries(g.skills).sort((a, b) => b[1] - a[1]).slice(0, n);
-const meeple = (k) => `<span class="meeple" style="--gc:${typeof k === 'string' && GROUPS[k] ? GROUPS[k].color : gc(k)}" aria-hidden="true"></span>`;
+const meeple = (gk) => `<span class="meeple" style="--gc:${GROUPS[gk].color}" aria-hidden="true"></span>`;
 const lv = (n, k) => `<span class="lv" style="--gc:${gc(k)}" role="img" aria-label="${LEVEL_SHORT[n]}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const SRC_LABEL = { official: 'メーカー公式で確認', retail: '販売元・販売店の掲載で確認', traditional: '伝統的な遊び（公式表記なし）' };
+const typeLabel = (g) => (g.type === '協力' ? '協力ゲーム' : '対戦ゲーム');
+const metaLine = (g) => `${g.age}歳〜 ／ ${players(g)} ／ ${range(g.time, '分')}`;
+const skillText = (g, n = 2) => topSkills(g, n).map(([k]) => SKILLS[k].name).join('・');
+const HEART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2 10 2 5.9C2 4 3.4 2.6 5.2 2.6c1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6C12.6 2.6 14 4 14 5.9c0 4.1-6 7.7-6 7.7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
-const ICON = {
-  people: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.6"/><path d="M3 14c0-3 2.2-4.6 5-4.6s5 1.6 5 4.6"/></svg>',
-  age: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="6.5" rx="1.2"/><path d="M8 7V4.5M8 2.2v.3M2.5 10h11"/></svg>',
-  clock: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.5"/></svg>',
-  heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2 10 2 5.9C2 4 3.4 2.6 5.2 2.6c1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6C12.6 2.6 14 4 14 5.9c0 4.1-6 7.7-6 7.7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
-};
-function spec(g) {
-  return `<div class="spec" role="group" aria-label="対象年齢${g.age}歳以上、${players(g)}、${range(g.time, '分')}">
-    <div>${ICON.age}${g.age}歳〜</div><div>${ICON.people}${players(g)}</div><div>${ICON.clock}${range(g.time, '分')}</div></div>`;
-}
-
-/* 部品の種類のイラスト（写真の代わり） */
-function art(g, big) {
+/* 部品の種類のイラスト（写真が用意できるまでの共通プレースホルダー） */
+function art(g, cls = '') {
   const c = gc(topSkills(g, 1)[0][0]);
   const S = {
-    cards: `<rect x="14" y="20" width="44" height="62" rx="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" transform="rotate(-10 36 51)"/><rect x="40" y="18" width="44" height="62" rx="5" fill="${c}" stroke="var(--ink)" stroke-width="3" transform="rotate(8 62 49)"/>`,
-    stack: `<rect x="22" y="70" width="56" height="12" rx="2" fill="${c}" stroke="var(--ink)" stroke-width="3"/><rect x="28" y="52" width="44" height="12" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><rect x="34" y="34" width="32" height="12" rx="2" fill="${c}" stroke="var(--ink)" stroke-width="3"/><rect x="40" y="16" width="20" height="12" rx="2" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/>`,
-    wood: `<use href="#meeple" x="14" y="26" width="46" height="46" fill="${c}"/><ellipse cx="70" cy="74" rx="14" ry="5" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M56 74V54h28v20" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><ellipse cx="70" cy="54" rx="14" ry="5" fill="${c}" stroke="var(--ink)" stroke-width="3"/>`,
-    board: `<rect x="14" y="14" width="72" height="72" rx="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="3"/><path d="M38 14v72M62 14v72M14 38h72M14 62h72" stroke="var(--ink)" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="${c}"/><circle cx="26" cy="74" r="6" fill="${c}" opacity=".6"/>`,
-    tiles: `<path d="M18 30h20v20h20v20H18z" fill="${c}" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M50 22h30v20H60v20H50z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M62 66h20v14H62z" fill="${c}" stroke="var(--ink)" stroke-width="3"/>`,
-    paper: `<path d="M24 14h40l14 14v58H24z" fill="var(--surface)" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/><path d="M34 40h10v10H34zM50 40h10v10H50zM50 56h10v10H50zM34 72h10" fill="none" stroke="${c}" stroke-width="3"/>`,
+    cards: `<rect x="16" y="22" width="42" height="60" rx="4" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" transform="rotate(-10 37 52)"/><rect x="42" y="18" width="42" height="60" rx="4" fill="${c}" stroke="var(--ink)" stroke-width="2.5" transform="rotate(8 63 48)"/><circle cx="63" cy="48" r="9" fill="var(--paper-2)" transform="rotate(8 63 48)"/>`,
+    stack: `<rect x="22" y="72" width="56" height="11" rx="1.5" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/><rect x="28" y="55" width="44" height="11" rx="1.5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><rect x="34" y="38" width="32" height="11" rx="1.5" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/><rect x="40" y="21" width="20" height="11" rx="1.5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/>`,
+    wood: `<use href="#meeple" x="12" y="28" width="46" height="46" fill="${c}"/><path d="M58 76V56h28v20" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><ellipse cx="72" cy="76" rx="14" ry="5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><ellipse cx="72" cy="56" rx="14" ry="5" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/>`,
+    board: `<rect x="16" y="16" width="68" height="68" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M38.7 16v68M61.3 16v68M16 38.7h68M16 61.3h68" stroke="var(--ink)" stroke-width="1.5"/><circle cx="50" cy="50" r="7" fill="${c}"/><circle cx="27" cy="73" r="5" fill="${c}" opacity=".55"/>`,
+    tiles: `<path d="M18 30h20v20h20v20H18z" fill="${c}" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 22h30v20H60v20H50z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 66h20v14H62z" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/>`,
+    paper: `<path d="M24 14h40l14 14v58H24z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 40h10v10H34zM50 40h10v10H50zM50 56h10v10H50zM34 72h10" fill="none" stroke="${c}" stroke-width="3"/>`,
   };
-  return `<div class="art${big ? ' big' : ''}" role="img" aria-label="部品の種類：${PARTS[g.parts]}（イラスト。実際の商品写真ではありません）"><svg viewBox="0 0 100 100" aria-hidden="true">${S[g.parts]}</svg><span class="k" aria-hidden="true">${PARTS[g.parts]}</span></div>`;
+  return `<div class="art ${cls}" role="img" aria-label="${esc(g.name)}の部品の種類（${PARTS[g.parts]}）を表したイラスト。実際の商品写真ではありません"><svg viewBox="0 0 100 100" aria-hidden="true">${S[g.parts]}</svg>${cls.includes('wide') ? `<span class="credit" aria-hidden="true">イラスト：${PARTS[g.parts]}（写真は準備中）</span>` : ''}</div>`;
 }
 
 /* ===== 保存（このブラウザの中だけ） ===== */
@@ -49,15 +42,11 @@ const BACKUP_KEY = 'sodatsu-boardgame-v1-before-v2';
 let storageOK = true;
 const state = (() => {
   let s = {};
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) s = JSON.parse(raw) || {};
-  } catch (e) { storageOK = false; }
+  try { const raw = localStorage.getItem(KEY); if (raw) s = JSON.parse(raw) || {}; } catch (e) { storageOK = false; }
   if (!Array.isArray(s.fav)) s.fav = [];
   if (!Array.isArray(s.logs)) s.logs = [];
   if (!Array.isArray(s.children)) s.children = [];
   if (!s.version || s.version < 2) {
-    // 移行前の記録を別の場所に残してから、足りない項目だけを足す（消さない）
     try { if (s.logs.length && !localStorage.getItem(BACKUP_KEY)) localStorage.setItem(BACKUP_KEY, JSON.stringify(s.logs)); } catch (e) {}
     s.logs = s.logs.map((l) => Object.assign({ child: '', words: '', next: '', skills: [], memo: '' }, l));
     s.version = 2;
@@ -71,155 +60,173 @@ const state = (() => {
 })();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); storageOK = true; } catch (e) { storageOK = false; } }
 save();
-
 function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
 }
 
-/* ===== ゲームカード ===== */
+/* ===== ゲームの表示（図鑑の1項目／理由つきの1行） ===== */
 function favBtn(g, inline) {
   const on = state.fav.includes(g.id);
-  return `<button type="button" class="fav${inline ? ' fav-inline' : ''}" data-fav="${g.id}" aria-pressed="${on}" aria-label="${esc(g.name)}をお気に入り${on ? 'から外す' : 'に追加'}">${ICON.heart}</button>`;
+  return `<button type="button" class="fav${inline ? ' fav-inline' : ''}" data-fav="${g.id}" aria-pressed="${on}" aria-label="${esc(g.name)}をお気に入り${on ? 'から外す' : 'に追加'}">${HEART}</button>`;
 }
-function card(g, opt = {}) {
-  const tops = topSkills(g, 2);
-  return `<article class="gcard">
+function entry(g) {
+  return `<article class="entry-g">
     ${art(g)}
-    <div class="body">
-      <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
-      <p class="one">${esc(g.oneLine)}</p>
-      ${spec(g)}
-      <div class="tags">${tops.map(([k]) => `<span class="tag" style="--gc:${gc(k)}">${SKILLS[k].name}</span>`).join('')}<span class="pill ${g.type === '協力' ? 'coop' : ''}">${g.type === '協力' ? 'みんなで協力' : '対戦'}</span></div>
-      ${opt.reasons ? `<div class="reason"><b>選んだ理由</b><ul>${opt.reasons.map((r) => `<li${r.adult ? ' class="adult"' : ''}>${esc(r.t)}</li>`).join('')}</ul></div>` : `<p class="meta">大人のサポート：${SUPPORT[g.support]}</p>`}
-      ${opt.extra || ''}
-    </div>
+    <span class="type">${typeLabel(g)}</span>
+    <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
+    <p class="meta">${metaLine(g)}</p>
+    <p class="one">${esc(g.oneLine)}</p>
+    <p class="skills">関連する力：${skillText(g)}</p>
     ${favBtn(g)}
   </article>`;
 }
+function resultItem(g, reasons, extra) {
+  const main = reasons.filter((r) => !r.adult);
+  const adult = reasons.find((r) => r.adult);
+  return `<li class="result">
+    ${art(g, 'sq')}
+    <div class="body">
+      <span class="type meta">${typeLabel(g)}</span>
+      <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
+      <p class="meta">${metaLine(g)}${extra ? `　${extra}` : ''}</p>
+      <p>${esc(g.oneLine)}</p>
+      <div class="why"><b>選んだ理由</b><ul>${main.map((r) => `<li>${esc(r.t)}</li>`).join('')}</ul>${adult ? `<p class="meta">${esc(adult.t)}</p>` : ''}</div>
+    </div>
+    ${favBtn(g)}
+  </li>`;
+}
 
-/* ===== ホーム ===== */
-const AGES = [
-  { range: '3〜5歳ごろ', title: '遊びの楽しさを知る', items: ['順番を待つ', '簡単なルールを楽しむ', '一緒に喜ぶ', '色や形を使って遊ぶ'], age: 5 },
-  { range: '6〜8歳ごろ', title: '自分で考えて試してみる', items: ['作戦を考える', '友達と相談する', '悔しさと付き合う', 'もう一度挑戦する'], age: 8 },
-  { range: '9〜12歳ごろ', title: '考えを広げ、深める', items: ['相手の立場を考える', '複数の選択肢を比べる', 'チームで課題に取り組む', '計画を立てて行動する'], age: 12 },
-];
-const FLOW = [
-  ['ルールを聞く', ['focus', 'talk']],
-  ['自分の番を待つ', ['control']],
-  ['作戦を考える', ['plan', 'imagine']],
-  ['相手と相談する・相手を読む', ['coop', 'empathy']],
-  ['勝ち負けを経験する', ['reset', 'confidence']],
-  ['次の遊びにつなげる', ['grit', 'talk']],
-];
+/* ===== イラスト ===== */
+function tabletop() {
+  const m = (x, y, s, k, r = 0) => `<use href="#meeple" x="${x}" y="${y}" width="${s}" height="${s}" fill="${GROUPS[k].color}" transform="rotate(${r} ${x + s / 2} ${y + s / 2})"/>`;
+  const die = (x, y, r, pips) => `<g transform="rotate(${r} ${x + 19} ${y + 19})"><rect x="${x}" y="${y}" width="38" height="38" rx="6" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/>${pips.map(([a, b]) => `<circle cx="${x + a}" cy="${y + b}" r="3.4" fill="var(--ink)"/>`).join('')}</g>`;
+  const cells = [];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
+    const fill = (i + j) % 4 === 0 ? 'var(--paper-3)' : 'var(--paper-2)';
+    cells.push(`<rect x="${i * 42}" y="${j * 42}" width="42" height="42" fill="${fill}" stroke="var(--ink)" stroke-width="1.2"/>`);
+  }
+  return `<svg viewBox="0 0 600 460" role="img" aria-labelledby="tt-t">
+    <title id="tt-t">テーブルの上に、ボード、カード、木のコマ、サイコロが置かれているイラスト</title>
+    <rect width="600" height="460" fill="var(--wood)"/>
+    <path d="M0 118H600M0 262H600M0 398H600" stroke="var(--wood-2)" stroke-width="2"/>
+    <g transform="translate(88 96) rotate(-7 105 105)">
+      <rect x="-10" y="-10" width="230" height="230" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/>
+      ${cells.join('')}
+      <rect x="42" y="84" width="42" height="42" fill="${GROUPS.goal.color}" opacity=".25"/><rect x="126" y="42" width="42" height="42" fill="${GROUPS.heart.color}" opacity=".25"/>
+    </g>
+    ${m(120, 164, 46, 'goal', -6)}${m(212, 104, 46, 'heart', 4)}${m(250, 230, 46, 'people', -3)}
+    <g transform="translate(372 70) rotate(9)"><rect width="88" height="124" rx="7" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><rect x="12" y="12" width="64" height="100" rx="3" fill="none" stroke="var(--line-2)" stroke-width="1.5"/><circle cx="44" cy="62" r="16" fill="${GROUPS.open.color}"/></g>
+    <g transform="translate(430 160) rotate(-6)"><rect width="88" height="124" rx="7" fill="${GROUPS.people.color}" stroke="var(--ink)" stroke-width="2.5"/><rect x="12" y="12" width="64" height="100" rx="3" fill="none" stroke="var(--paper-2)" stroke-width="1.5" opacity=".7"/></g>
+    <g transform="translate(360 214) rotate(-18)"><rect width="88" height="124" rx="7" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M28 48h32M28 62h32M28 76h20" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></g>
+    ${die(408, 360, 14, [[10, 10], [28, 28], [19, 19]])}${die(468, 336, -10, [[10, 10], [28, 10], [10, 28], [28, 28]])}
+    ${m(520, 64, 40, 'open', 12)}
+    <g transform="translate(64 360)"><rect width="150" height="46" rx="3" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M14 23h20M44 23h20M74 23h20M104 23h20" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/></g>
+  </svg>`;
+}
 function iceberg() {
   const rows = ['goal', 'people', 'heart', 'open'];
   return `<svg viewBox="0 0 360 340" role="img" aria-labelledby="ice-t ice-d">
     <title id="ice-t">氷山のイメージ図</title>
     <desc id="ice-d">水の上に見える部分が認知能力（テストの点や知識など）、水の下の部分が非認知能力（目標に向かう力、人と関わる力、気持ちと付き合う力、世界をひろげる力）。</desc>
-    <rect x="0" y="96" width="360" height="244" rx="10" fill="var(--water)"/>
-    <path d="M0 96 Q 22 90 45 96 T 90 96 T 135 96 T 180 96 T 225 96 T 270 96 T 315 96 T 360 96" fill="none" stroke="var(--g-goal)" stroke-width="2"/>
+    <rect x="0" y="96" width="360" height="244" fill="var(--water)"/>
+    <path d="M0 96H360" stroke="var(--g-goal)" stroke-width="1.5"/>
     <polygon points="236,96 268,30 282,18 298,36 330,96" fill="var(--ice)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
-    <polygon points="132,110 236,96 330,96 342,124 346,196 326,282 262,328 110,330 30,282 16,200 50,140" fill="var(--ice)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" opacity=".94"/>
-    <text x="12" y="38" class="svg-bold" font-size="19">見える力（認知能力）</text>
-    <text x="12" y="66" class="svg-muted" font-size="16">テストの点・知識など</text>
-    <text x="180" y="138" text-anchor="middle" class="svg-bold" font-size="19">見えにくい力（非認知能力）</text>
-    ${rows.map((k, i) => `<use href="#meeple" x="70" y="${158 + i * 40}" width="24" height="24" fill="${GROUPS[k].color}"/><text x="102" y="${177 + i * 40}" class="svg-text" font-size="18">${GROUPS[k].name}</text>`).join('')}
+    <polygon points="132,110 236,96 330,96 342,124 346,196 326,282 262,328 110,330 30,282 16,200 50,140" fill="var(--ice)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+    <text x="0" y="36" class="svg-bold" font-size="18">見える力（認知能力）</text>
+    <text x="0" y="62" class="svg-muted" font-size="15">テストの点・知識など</text>
+    <text x="180" y="140" text-anchor="middle" class="svg-bold" font-size="18">見えにくい力（非認知能力）</text>
+    ${rows.map((k, i) => `<use href="#meeple" x="70" y="${160 + i * 40}" width="22" height="22" fill="${GROUPS[k].color}"/><text x="100" y="${177 + i * 40}" class="svg-text" font-size="17">${GROUPS[k].name}</text>`).join('')}
   </svg>`;
 }
+
+/* ===== ホーム ===== */
+const AGES = [
+  { num: '3–5', title: '遊びの楽しさを知る', items: ['順番を待つ', '簡単なルールを楽しむ', '一緒に喜ぶ', '色や形を使って遊ぶ'], age: 5 },
+  { num: '6–8', title: '自分で考えて試してみる', items: ['作戦を考える', '友達と相談する', '悔しさと付き合う', 'もう一度挑戦する'], age: 8 },
+  { num: '9–12', title: '考えを広げ、深める', items: ['相手の立場を考える', '複数の選択肢を比べる', 'チームで課題に取り組む', '計画を立てて行動する'], age: 12 },
+];
+const FLOW = [
+  ['ルールを聞く', ['focus', 'talk']],
+  ['自分の番を待つ', ['control']],
+  ['作戦を考える', ['plan', 'imagine']],
+  ['相手と相談する', ['coop', 'empathy']],
+  ['勝ち負けを経験する', ['reset', 'confidence']],
+  ['次の遊びにつなげる', ['grit', 'talk']],
+];
 function renderHome() {
-  const picks = ['orchard', 'animalupon', 'nanja', 'rhino', 'shinkei', 'mind'].map((id) => byId[id]);
+  $('#hero-figure').innerHTML = `${tabletop()}<figcaption>イラスト：ボードゲームを囲むテーブル（実際の商品ではありません）</figcaption>`;
+  const lead = byId.orchard;
+  const list = ['animalupon', 'nanja', 'rhino', 'shinkei', 'mind'].map((id) => byId[id]);
   $('#view-home').innerHTML = `
-    <div class="paths" role="list">
-      <a class="path" href="#find" data-mode="home" role="listitem">
-        <h3>家庭で遊ぶ</h3>
-        <p>子どもの年齢、遊ぶ人数、遊べる時間から探せます。「負けても挑戦できる経験を」など、日常の場面からも選べます。</p>
-        <span class="go">家庭向けに探す</span>
-      </a>
-      <a class="path" href="#find" data-mode="school" role="listitem">
-        <h3>学校で使う</h3>
-        <p>学年、クラスの人数、活動時間から探せます。必要なセット数や、準備から片付けまでの時間の目安も出します。</p>
-        <span class="go">学校向けに探す</span>
-      </a>
-    </div>
-
-    <section class="sec split" id="about" aria-labelledby="h-about">
-      <div class="sec-head">
-        <h2 id="h-about">遊びの中で使う力</h2>
-        <p>テストの点数のように測りやすい力を「認知能力」と呼ぶのに対して、やり抜く力や人と関わる力などを「非認知能力」と呼びます。定義や分け方は研究者によって異なります。</p>
-      </div>
-      <div class="stack-l">
-        <figure class="figure-box" style="margin:0">
-          ${iceberg()}
-          <figcaption class="figcap">イメージ図です。氷山の大きさの比は、実際の能力の割合を表すものではありません。2つの力は別々のものではなく、互いに関係しながら働きます。</figcaption>
-        </figure>
-        <div class="groups">
-          ${Object.entries(GROUPS).map(([k, gr]) => `<div class="group"><h3>${meeple(k)}${gr.name}</h3><p>${gr.desc}</p></div>`).join('')}
-        </div>
-        <p class="small muted">この4つのまとまりと10の力は、ボードゲームの場面で見つけやすいように、この図鑑が独自に整理したものです。<a href="#skills">10の力を見る</a></p>
+    <section class="sec" aria-labelledby="h-ways">
+      <h2 id="h-ways" class="sr-only">探しかた</h2>
+      <div class="ways">
+        <div class="way"><h3>家庭で遊ぶ</h3><p>年齢、人数、遊べる時間から探せます。「負けても、また挑戦できる経験を」のような、日常の場面からも選べます。</p><a class="btn" href="#find" data-mode="home">家庭向けに探す</a></div>
+        <div class="way"><h3>学校で使う</h3><p>学年、クラスの人数、活動時間から探せます。必要なセット数や、準備から片付けまでの時間の目安も出します。</p><a class="btn" href="#find" data-mode="school">学校向けに探す</a></div>
       </div>
     </section>
 
-    <hr class="rule">
-
-    <section class="sec split" aria-labelledby="h-flow">
-      <div class="sec-head">
-        <h2 id="h-flow">1回のゲームの中で使う力</h2>
-        <p>多くのボードゲームは、だいたいこの流れで進みます。それぞれの場面で、ちがう力を使う機会があります。</p>
-      </div>
-      <div class="stack">
-        <ol class="flow">${FLOW.map(([t, ks]) => `<li><b>${t}</b><span class="tags">${ks.map((k) => `<span class="tag" style="--gc:${gc(k)}">${SKILLS[k].name}</span>`).join('')}</span></li>`).join('')}</ol>
-        <p class="small muted">すべてのゲームが同じ流れになるわけではなく、使う力もゲームによって異なります。各ゲームのページで、そのゲームならではの場面を紹介しています。</p>
-      </div>
-    </section>
-
-    <hr class="rule">
-
-    <section class="sec split" aria-labelledby="h-ages">
-      <div class="sec-head">
-        <h2 id="h-ages">年齢から探す</h2>
-        <p>年齢ごとの遊び方の例です。発達の到達基準ではありません。興味や経験、育ちのペースは一人ひとり異なるので、目安として見てください。</p>
-      </div>
+    <section class="sec" aria-labelledby="h-ages">
+      <div class="sec-head"><h2 id="h-ages" class="feature-title">年齢から選ぶ</h2>
+        <p>年齢ごとの遊び方の例です。発達の到達基準ではありません。興味や経験、育ちのペースは一人ひとり異なります。</p></div>
       <div class="ages">
-        ${AGES.map((a) => `<div class="age"><span class="range">${a.range}</span><h3>${a.title}</h3><ul>${a.items.map((i) => `<li>${i}</li>`).join('')}</ul><a class="textlink" href="#find" data-age="${a.age}">${a.range.replace('ごろ', '')}向けのゲームを探す</a></div>`).join('')}
+        ${AGES.map((a) => `<div class="age"><p class="num" aria-label="${a.num.replace('–', '〜')}歳ごろ">${a.num}<small>歳ごろ</small></p><h3>${a.title}</h3><ul>${a.items.map((i) => `<li>${i}</li>`).join('')}</ul><a href="#find" data-age="${a.age}">${a.num.replace('–', '〜')}歳向けのゲームを探す</a></div>`).join('')}
       </div>
     </section>
 
-    <hr class="rule">
+    <section class="feature" id="about" aria-labelledby="h-about">
+      <div class="text">
+        <h2 id="h-about" class="feature-title">ボードゲームと、点数では測れない力</h2>
+        <p>テストの点数のように測りやすい力を「認知能力」と呼ぶのに対して、やり抜く力、人と関わる力、気持ちを立て直す力などを「非認知能力」と呼びます。何を含めるか、どう分けるかは、研究者によって異なります。</p>
+        <p>ボードゲームには、順番を待つ、作戦を考える、負けを受け止めるといった、こうした力を使う場面がたくさんあります。遊べば必ず身につくというものではありませんが、楽しく遊ぶなかで、いろいろな力を使う経験ができます。</p>
+        <div class="groups4">${Object.entries(GROUPS).map(([k, gr]) => `<div><b>${meeple(k)}${gr.name}</b><span>${gr.desc}</span></div>`).join('')}</div>
+        <p class="note-text">4つのまとまりと10の力は、ボードゲームの場面で見つけやすいように、この図鑑が独自に整理したものです。<a href="#skills">10の力を見る</a></p>
+      </div>
+      <figure>${iceberg()}<figcaption>イメージ図です。氷山の大きさの比は、実際の能力の割合を表すものではありません。2つの力は別々のものではなく、互いに関係しながら働きます。</figcaption></figure>
+    </section>
+
+    <section class="sec" aria-labelledby="h-flow">
+      <div class="sec-head"><h2 id="h-flow" class="feature-title">1回のゲームの中で使う力</h2>
+        <p>多くのボードゲームは、だいたいこの流れで進みます。すべてのゲームが同じではなく、使う力もゲームによって異なります。</p></div>
+      <ol class="flow">${FLOW.map(([t, ks]) => `<li><b>${t}</b><span>${ks.map((k) => SKILLS[k].name).join('・')}</span></li>`).join('')}</ol>
+    </section>
 
     <section class="sec" aria-labelledby="h-picks">
-      <div class="sec-head">
-        <h2 id="h-picks">はじめての1つに</h2>
-        <p>ルールが短く、小さい子とも遊びやすいゲームです。</p>
-      </div>
-      <div class="cards">${picks.map((g) => card(g)).join('')}</div>
-      <a class="textlink" href="#zukan">すべてのゲームを図鑑で見る（${GAMES.length}タイトル）</a>
-    </section>
-
-    <hr class="rule">
-
-    <section class="sec split" aria-labelledby="h-adult">
-      <div class="sec-head">
-        <h2 id="h-adult">大人の関わり方</h2>
-        <p>大人の関わり方しだいで、遊びの経験をさらに豊かにできます。毎回すべてをする必要はありません。いちばん大切なのは、一緒に楽しむことです。</p>
-      </div>
-      <div class="formula">
-        <div><small>遊ぶ前</small><p>「負けても、また次がある」「みんなで勝とう」と、ひとこと伝える。</p></div>
-        <div><small>遊んでいるとき</small><p>見守る。待てた、相談できた、などの場面に気づいたら、短く言葉にする。</p></div>
-        <div><small>遊んだあと</small><p>「どんな場面が楽しかった？」と聞いてみる。答えがなくても大丈夫です。</p></div>
+      <div class="sec-head"><h2 id="h-picks" class="feature-title">はじめての1つに</h2><p>ルールが短く、小さい子とも遊びやすいゲームです。</p></div>
+      <div class="picks">
+        <article class="lead-game entry-g">
+          ${art(lead)}
+          <span class="type">${typeLabel(lead)}</span>
+          <h3><a href="#game-${lead.id}">${esc(lead.name)}</a></h3>
+          <p class="meta">${metaLine(lead)}</p>
+          <p>${esc(lead.summary)}</p>
+          <p class="note-text">関連する力：${skillText(lead, 3)}</p>
+          ${favBtn(lead)}
+        </article>
+        <div>
+          <ul class="index">${list.map((g) => `<li>${art(g)}<div><h4><a href="#game-${g.id}">${esc(g.name)}</a></h4><p class="meta">${typeLabel(g)} ／ ${metaLine(g)}</p><p>${esc(g.oneLine)}</p></div></li>`).join('')}</ul>
+          <p style="margin-top:var(--s4)"><a href="#zukan">図鑑ですべてのゲームを見る（${GAMES.length}タイトル）</a></p>
+        </div>
       </div>
     </section>
 
-    <hr class="rule">
+    <section class="sec" aria-labelledby="h-adult">
+      <div class="sec-head"><h2 id="h-adult" class="feature-title">大人の関わり方</h2>
+        <p>大人の関わり方しだいで、遊びの経験をさらに豊かにできます。毎回すべてをする必要はありません。いちばん大切なのは、一緒に楽しむことです。</p></div>
+      <div class="quotes">
+        <div><small>遊ぶ前</small><blockquote class="say">負けても、また次があるよ。</blockquote><p>始める前に、ひとことだけ伝えます。</p></div>
+        <div><small>遊んでいるとき</small><blockquote class="say">いま、待てたね。</blockquote><p>基本は見守るだけ。気づいた場面を短く言葉にします。</p></div>
+        <div><small>遊んだあと</small><blockquote class="say">どんな場面が楽しかった？</blockquote><p>答えがなくても大丈夫です。</p></div>
+      </div>
+    </section>
 
-    <section class="sec split" aria-labelledby="h-more">
-      <div class="sec-head">
-        <h2 id="h-more">もっと知りたい方へ</h2>
-      </div>
-      <div class="paths">
-        <a class="path" href="#skills"><h3>10の力</h3><p>それぞれの力の説明と、見られる姿の例。どのゲームで使う機会があるかの対応表。</p><span class="go">10の力を見る</span></a>
-        <a class="path" href="#research"><h3>研究・参考資料</h3><p>長期追跡研究や、ボードゲームを対象にした研究の内容と限界。ゲーム情報の確認状況。</p><span class="go">研究・参考資料を見る</span></a>
-      </div>
+    <section class="sec" aria-labelledby="h-more">
+      <div class="sec-head"><h2 id="h-more" class="feature-title">もっと知りたい方へ</h2></div>
+      <ul class="more-index">
+        <li><a href="#skills"><b>10の力</b><span>それぞれの力の説明と、日常やゲームの中での場面。どのゲームで使う機会があるかの対応表。</span></a></li>
+        <li><a href="#research"><b>研究・参考資料</b><span>長期追跡研究や、ボードゲームを対象にした研究の内容と限界。ゲーム情報の確認状況。</span></a></li>
+      </ul>
     </section>`;
 }
 
@@ -235,10 +242,7 @@ function fitGroup(g, want) {
   if (want) return want;
   return Math.max(g.players[0], Math.min(g.players[1], g.school.group));
 }
-
 function recommend(mode, f) {
-  const conds = [];
-  const reasonsOf = {};
   const pass = (g) => {
     if (mode === 'home') {
       if (f.age && g.age > +f.age) return 'age';
@@ -265,7 +269,6 @@ function recommend(mode, f) {
     const why = pass(g);
     if (why) { fails[why] = (fails[why] || 0) + 1; return; }
     let score = 0; const reasons = [];
-    // 必須条件に合っていること
     if (mode === 'home') {
       if (f.age) reasons.push({ t: `${f.age}歳：対象年齢（${g.age}歳以上）の範囲内` });
       if (f.players) reasons.push({ t: `${f.players}人で遊べる（${players(g)}）` });
@@ -278,17 +281,16 @@ function recommend(mode, f) {
       if (f.classSize) reasons.push({ t: `${f.classSize}人なら1卓${gs}人で${Math.ceil(+f.classSize / gs)}セット` });
       if (f.selfRun) reasons.push({ t: '慣れれば子どもだけで進めやすい' });
     }
-    // 場面・力との関連
     skillKeys.forEach((k) => {
-      const lvl = g.skills[k] || 0;
-      if (!lvl) return;
-      score += lvl * 2;
-      if (lvl >= 2 && g.uses[k]) reasons.push({ t: `${SKILLS[k].name}：${g.uses[k]}` });
+      const l = g.skills[k] || 0;
+      if (!l) return;
+      score += l * 2;
+      if (l >= 2 && g.uses[k]) reasons.push({ t: `${SKILLS[k].name}：${g.uses[k]}` });
     });
     scenes.forEach((s) => {
       if (s.prefer?.type && g.type === s.prefer.type) { score += 3; reasons.push({ t: '全員で勝ち負けを分かち合う協力ゲーム' }); }
-      if (s.prefer?.noSpeed) { if (g.feat.includes('speed')) score -= 3; else { score += 1; } if (g.diff === 1) score += 1; }
-      if (s.prefer?.easy) { if (g.diff === 1) { score += 3; } if (g.ruleTime <= 3) { score += 1; reasons.push({ t: `ルール説明の目安が${g.ruleTime}分と短い` }); } }
+      if (s.prefer?.noSpeed) { if (g.feat.includes('speed')) score -= 3; else score += 1; if (g.diff === 1) score += 1; }
+      if (s.prefer?.easy) { if (g.diff === 1) score += 3; if (g.ruleTime <= 3) { score += 1; reasons.push({ t: `ルール説明の目安が${g.ruleTime}分と短い` }); } }
     });
     if (mode === 'home') {
       (f.likes || []).forEach((l) => { if (g.likes.includes(l)) { score += 2; reasons.push({ t: `興味：${LIKES[l]}` }); } });
@@ -301,83 +303,72 @@ function recommend(mode, f) {
       if (f.use === 'break' || f.use === 'after') { if (g.time[1] <= 20) score += 1; }
       if (f.use === 'class' || f.use === 'hr') { if (g.diff <= 2) score += 1; }
     }
-    if (!score && !reasons.length) score = 0;
     reasons.push({ t: `大人のサポート：${SUPPORT[g.support]}`, adult: true });
     results.push({ g, score, reasons });
   });
   results.sort((a, b) => b.score - a.score || a.g.age - b.g.age || a.g.time[1] - b.g.time[1]);
-  // 関連する力を選んだのに、関連がまったくないゲームは結果に含めない
-  const filtered = skillKeys.length ? results.filter((r) => skillKeys.some((k) => r.g.skills[k])) || [] : results;
+  const filtered = skillKeys.length ? results.filter((r) => skillKeys.some((k) => r.g.skills[k])) : results;
   return { list: filtered, fails, skillKeys, unrelated: results.length - filtered.length };
 }
+const FAIL_TEXT = { age: '対象年齢', players: '人数', time: '時間', noRead: '「文字を読まなくても遊べる」', selfRun: '「子どもだけで進行できる」', shortRule: '「ルール説明が短い」', noSpeed: '「早さを競わない」' };
 
-const FAIL_TEXT = {
-  age: '対象年齢', players: '人数', time: '時間', noRead: '「文字を読まなくても遊べる」', selfRun: '「子どもだけで進行できる」', shortRule: '「ルール説明が短い」', noSpeed: '「早さを競わない」',
-};
-
-function selectHTML(id, opts, val, label, hint) {
-  return `<label class="field"><span>${label}${hint ? ` <span class="hint">${hint}</span>` : ''}</span><select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(val) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+function selectHTML(id, opts, val, label) {
+  return `<label class="field"><span class="hint">${label}</span><select id="${id}">${opts.map(([v, t]) => `<option value="${v}"${String(val) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
 }
 function chipsHTML(name, items, selected, cls = '') {
   return items.map(([v, t, color]) => `<label class="chip ${cls}"${color ? ` style="--gc:${color}"` : ''}><input type="checkbox" name="${name}" value="${v}" id="${name}-${v}"${selected.includes(v) ? ' checked' : ''}><span>${t}</span></label>`).join('');
 }
 const skillItems = Object.entries(SKILLS).map(([k, s]) => [k, s.name, gc(k)]);
 const sceneItems = SCENES.map((s) => [s.id, s.label]);
+const qrow = (q, sub, controls) => `<div class="qrow"><p class="q">${q}${sub ? `<small>${sub}</small>` : ''}</p><div class="controls">${controls}</div></div>`;
 
 function renderFind() {
   const mode = state.find.mode;
   const f = state.find[mode];
   const ageOpts = [['', '指定なし'], ...Array.from({ length: 10 }, (_, i) => [String(i + 3), `${i + 3}歳`])];
   const homeForm = () => `
-    <div class="row">
+    ${qrow('どんな条件で遊びますか？', '省略してもかまいません', `<div class="three">
       ${selectHTML('h-age', ageOpts, f.age, '子どもの年齢')}
       ${selectHTML('h-players', [['', '指定なし'], ['1', '1人'], ['2', '2人'], ['3', '3人'], ['4', '4人'], ['5', '5人'], ['6', '6人'], ['8', '8人']], f.players, '遊ぶ人数')}
-      ${selectHTML('h-time', [['', '指定なし'], ['10', '10分'], ['15', '15分'], ['20', '20分'], ['30', '30分'], ['60', '1時間']], f.time, '遊べる時間')}
-    </div>
-    <fieldset class="field"><legend>経験したい遊びの場面 <span class="hint">いくつでも</span></legend><div class="scene-list">${chipsHTML('h-scene', sceneItems, f.scenes)}</div></fieldset>
+      ${selectHTML('h-time', [['', '指定なし'], ['10', '10分'], ['15', '15分'], ['20', '20分'], ['30', '30分'], ['60', '1時間']], f.time, '遊べる時間')}</div>`)}
+    ${qrow('どんな遊びの場面を経験したいですか？', 'いくつでも選べます', `<div class="scene-list">${chipsHTML('h-scene', sceneItems, f.scenes)}</div>`)}
     <details class="more"${f.skills.length || f.likes.length || f.exp || f.noRead || f.support ? ' open' : ''}><summary>くわしい条件</summary>
-      <div class="stack-l">
-        <fieldset class="field"><legend>子どもの興味</legend><div class="chips">${chipsHTML('h-like', Object.entries(LIKES), f.likes)}</div></fieldset>
-        <div class="row">
-          ${selectHTML('h-exp', [['', '指定なし'], ['first', 'ほとんど遊んだことがない'], ['some', '少し遊んだことがある'], ['used', 'よく遊んでいる']], f.exp, 'ボードゲームの経験')}
-          ${selectHTML('h-support', [['', '指定なし'], ['adult', '大人も一緒に遊ぶ'], ['kids', '子どもだけで遊ぶことが多い']], f.support, '大人のサポート')}
-          <label class="check" style="align-self:end"><input type="checkbox" id="h-noRead"${f.noRead ? ' checked' : ''}> 文字を読まなくても遊べる</label>
-        </div>
-        <fieldset class="field"><legend>10の力から選ぶ</legend><div class="chips">${chipsHTML('h-skill', skillItems, f.skills, 'k')}</div></fieldset>
-      </div>
+      ${qrow('子どもの興味', '', `<div class="chips">${chipsHTML('h-like', Object.entries(LIKES), f.likes)}</div>`)}
+      ${qrow('経験とサポート', '', `<div class="three">
+        ${selectHTML('h-exp', [['', '指定なし'], ['first', 'ほとんど遊んだことがない'], ['some', '少し遊んだことがある'], ['used', 'よく遊んでいる']], f.exp, 'ボードゲームの経験')}
+        ${selectHTML('h-support', [['', '指定なし'], ['adult', '大人も一緒に遊ぶ'], ['kids', '子どもだけで遊ぶことが多い']], f.support, '大人のサポート')}
+        <label class="check" style="align-self:end"><input type="checkbox" id="h-noRead"${f.noRead ? ' checked' : ''}> 文字を読まなくても遊べる</label></div>`)}
+      ${qrow('10の力から選ぶ', '', `<div class="chips">${chipsHTML('h-skill', skillItems, f.skills, 'k')}</div>`)}
     </details>`;
   const schoolForm = () => `
-    <div class="row four">
+    ${qrow('クラスと時間', '省略してもかまいません', `<div class="four">
       ${selectHTML('s-grade', GRADES, f.grade, '学年')}
-      <label class="field"><span>クラスの人数</span><input type="number" inputmode="numeric" min="2" max="60" id="s-class" value="${esc(f.classSize)}"></label>
+      <label class="field"><span class="hint">クラスの人数</span><input type="number" inputmode="numeric" min="2" max="60" id="s-class" value="${esc(f.classSize)}"></label>
       ${selectHTML('s-group', [['', 'ゲームに合わせる'], ['2', '2人'], ['3', '3人'], ['4', '4人'], ['5', '5人'], ['6', '6人']], f.group, '1グループの人数')}
-      ${selectHTML('s-minutes', [['', '指定なし'], ['20', '20分'], ['30', '30分'], ['45', '45分（1コマ）'], ['90', '90分（2コマ）']], f.minutes, '活動時間')}
-    </div>
+      ${selectHTML('s-minutes', [['', '指定なし'], ['20', '20分'], ['30', '30分'], ['45', '45分（1コマ）'], ['90', '90分（2コマ）']], f.minutes, '活動時間')}</div>`)}
     <details class="more"${f.use || f.selfRun || f.shortRule || f.noSpeed || f.noRead || f.scenes.length || f.skills.length ? ' open' : ''}><summary>くわしい条件</summary>
-      <div class="stack-l">
-        ${selectHTML('s-use', USES, f.use, '活用場面')}
-        <fieldset class="field"><legend>進め方と配慮</legend><div class="chips">
+      ${qrow('活用場面', '', `<div class="three">${selectHTML('s-use', USES, f.use, '場面')}</div>`)}
+      ${qrow('進め方と配慮', '', `<div class="chips">
           <label class="chip"><input type="checkbox" id="s-selfRun"${f.selfRun ? ' checked' : ''}><span>子どもだけで進行できる</span></label>
           <label class="chip"><input type="checkbox" id="s-shortRule"${f.shortRule ? ' checked' : ''}><span>ルール説明が短い（5分以内）</span></label>
           <label class="chip"><input type="checkbox" id="s-noSpeed"${f.noSpeed ? ' checked' : ''}><span>早さを競わない</span></label>
-          <label class="chip"><input type="checkbox" id="s-noRead"${f.noRead ? ' checked' : ''}><span>文字を読まなくても遊べる</span></label>
-        </div></fieldset>
-        <fieldset class="field"><legend>経験したい遊びの場面</legend><div class="scene-list">${chipsHTML('s-scene', sceneItems, f.scenes)}</div></fieldset>
-        <fieldset class="field"><legend>10の力から選ぶ</legend><div class="chips">${chipsHTML('s-skill', skillItems, f.skills, 'k')}</div></fieldset>
-      </div>
+          <label class="chip"><input type="checkbox" id="s-noRead"${f.noRead ? ' checked' : ''}><span>文字を読まなくても遊べる</span></label></div>`)}
+      ${qrow('経験したい遊びの場面', '', `<div class="scene-list">${chipsHTML('s-scene', sceneItems, f.scenes)}</div>`)}
+      ${qrow('10の力から選ぶ', '', `<div class="chips">${chipsHTML('s-skill', skillItems, f.skills, 'k')}</div>`)}
     </details>`;
   $('#view-find').innerHTML = `
     <div class="sec">
-      <div class="sec-head"><h1>ゲーム探し</h1><p>入力はどれも省略できます。条件に合うゲームだけを、選んだ理由と一緒に表示します。</p></div>
-      <div class="mode-tabs" role="tablist" aria-label="探し方">
+      <div class="page-head"><h1>ゲーム探し</h1><p>いくつかの質問に答えると、条件に合うゲームを、選んだ理由と一緒に紹介します。</p></div>
+      <div class="mode-switch" role="tablist" aria-label="探し方">
         <button type="button" role="tab" id="tab-home" aria-selected="${mode === 'home'}" aria-controls="find-form" data-setmode="home">家庭で遊ぶ</button>
         <button type="button" role="tab" id="tab-school" aria-selected="${mode === 'school'}" aria-controls="find-form" data-setmode="school">学校で使う</button>
       </div>
-      <form class="search-panel" id="find-form" role="tabpanel" aria-labelledby="tab-${mode}">${mode === 'home' ? homeForm() : schoolForm()}
-        <div class="btn-row"><button type="button" class="btn quiet" id="find-reset">条件をクリア</button></div>
+      <form class="concierge" id="find-form" role="tabpanel" aria-labelledby="tab-${mode}">${mode === 'home' ? homeForm() : schoolForm()}
+        <div class="form-foot"><button type="button" class="textbtn" id="find-reset">条件をクリア</button></div>
+        <div class="summary-bar" aria-live="polite"><span class="cond" id="cond-line"></span><a class="btn primary small" href="#results" id="to-results">結果を見る</a></div>
       </form>
     </div>
-    <section class="sec" aria-labelledby="res-title" id="results"></section>`;
+    <section class="sec" aria-labelledby="res-title" id="results" tabindex="-1"></section>`;
   bindFindForm(mode);
   renderResults();
 }
@@ -396,6 +387,7 @@ function bindFindForm(mode) {
   form.addEventListener('change', () => { readFind(mode); renderResults(); });
   form.addEventListener('input', (e) => { if (e.target.id === 's-class') { readFind(mode); renderResults(); } });
   form.addEventListener('submit', (e) => e.preventDefault());
+  $('#to-results').addEventListener('click', (e) => { e.preventDefault(); const r = $('#results'); r.scrollIntoView({ block: 'start' }); r.focus({ preventScroll: true }); });
   $('#find-reset').addEventListener('click', () => {
     state.find[mode] = mode === 'home'
       ? { age: '', players: '', time: '', scenes: [], skills: [], likes: [], exp: '', noRead: false, support: '' }
@@ -407,10 +399,9 @@ function bindFindForm(mode) {
 function condSummary(mode, f) {
   const out = [];
   if (mode === 'home') {
-    if (f.age) out.push(`${f.age}歳`); if (f.players) out.push(`${f.players}人`); if (f.time) out.push(`${f.time}分以内`);
-    if (f.noRead) out.push('文字なし');
+    if (f.age) out.push(`${f.age}歳`); if (f.players) out.push(`${f.players}人`); if (f.time) out.push(`${f.time}分以内`); if (f.noRead) out.push('文字なし');
   } else {
-    if (f.grade) out.push(GRADES.find((x) => x[0] === f.grade)[1]); if (f.classSize) out.push(`${f.classSize}人のクラス`);
+    if (f.grade) out.push(GRADES.find((x) => x[0] === f.grade)[1]); if (f.classSize) out.push(`${f.classSize}人`);
     if (f.group) out.push(`1グループ${f.group}人`); if (f.minutes) out.push(`${f.minutes}分`);
   }
   SCENES.filter((s) => f.scenes.includes(s.id)).forEach((s) => out.push(s.label));
@@ -421,25 +412,24 @@ function renderResults() {
   const mode = state.find.mode; const f = state.find[mode];
   const { list, fails, unrelated } = recommend(mode, f);
   const conds = condSummary(mode, f);
-  const box = $('#results');
+  $('#cond-line').innerHTML = `<b>${list.length}件</b>　${conds.length ? esc(conds.join('／')) : '条件なし'}`;
   const extra = (g) => {
     if (mode !== 'school') return '';
     const gs = fitGroup(g, f.group ? +f.group : 0); const p = schoolPlan(g, gs);
     const sets = f.classSize ? Math.ceil(+f.classSize / gs) : null;
-    return `<p class="meta num">1卓${gs}人${sets ? `・${sets}セット` : ''}・準備〜片付け 約${p.total}分</p>`;
+    return `1卓${gs}人${sets ? `・${sets}セット` : ''}・準備〜片付け約${p.total}分`;
   };
   let advice = '';
   if (list.length < 3) {
     const top = Object.entries(fails).sort((a, b) => b[1] - a[1]).slice(0, 2);
-    advice = `<div class="notice" role="status"><p><b>条件に合うゲームが${list.length ? '少なめです' : 'ありません'}。</b></p>
+    advice = `<div class="note warn" role="status"><p><b>条件に合うゲームが${list.length ? '少なめです' : 'ありません'}。</b></p>
       ${top.length ? `<p>${top.map(([k, n]) => `${FAIL_TEXT[k]}の条件で${n}タイトルが外れています`).join('、')}。条件を1つゆるめると、候補が増えます。</p>` : ''}
       ${unrelated ? `<p>選んだ場面・力に関係する場面がないゲームが${unrelated}タイトルあり、表示していません。</p>` : ''}</div>`;
   }
-  box.innerHTML = `
-    <div class="result-head"><h2 id="res-title">${list.length}件のゲーム</h2><span class="cond">${conds.length ? `条件：${esc(conds.join('／'))}` : '条件を選ぶと、合うゲームにしぼりこみます'}</span></div>
+  $('#results').innerHTML = `
+    <div class="sec-head"><h2 id="res-title">${list.length}件のゲーム</h2><p class="meta">${conds.length ? `条件：${esc(conds.join('／'))}。` : ''}選んだ場面・力・興味との関連が多い順に並べています。</p></div>
     ${advice}
-    ${list.length ? `<div class="cards">${list.map((r) => card(r.g, { reasons: r.reasons, extra: extra(r.g) })).join('')}</div>` : ''}
-    <p class="small muted">並び順は、選んだ場面・力・興味との関連が多い順です。数字による「おすすめ度」は表示していません。</p>`;
+    ${list.length ? `<ul class="results-list">${list.map((r) => resultItem(r.g, r.reasons, extra(r.g))).join('')}</ul>` : ''}`;
 }
 
 /* ===== 図鑑（一覧） ===== */
@@ -447,21 +437,21 @@ function renderZukan() {
   const z = state.zukan;
   $('#view-zukan').innerHTML = `
     <div class="sec">
-      <div class="sec-head"><h1>図鑑</h1><p>収録している${GAMES.length}タイトルを一覧できます。名前や条件でしぼりこめます。</p></div>
-      <form class="search-panel filters" id="zk-form" role="search">
-        <div class="row four">
-          <label class="field"><span>名前・キーワード</span><input type="search" id="zk-q" value="${esc(z.q)}" placeholder="例：協力、トランプ"></label>
+      <div class="page-head"><h1>図鑑</h1><p>収録している${GAMES.length}タイトル。どれも、子どもと大人が一緒に遊べるゲームです。</p></div>
+      <form class="sec" id="zk-form" role="search" style="gap:var(--s4)">
+        <div class="filterbar">
+          <label class="field wide"><span class="hint">名前・キーワード</span><input type="search" id="zk-q" value="${esc(z.q)}" placeholder="例：協力、トランプ"></label>
           ${selectHTML('zk-age', [['', '指定なし'], ...Array.from({ length: 10 }, (_, i) => [String(i + 3), `${i + 3}歳`])], z.age, '子どもの年齢')}
-          ${selectHTML('zk-type', [['', 'すべて'], ['協力', 'みんなで協力'], ['対戦', '対戦']], z.type, '勝ち負け')}
+          ${selectHTML('zk-type', [['', 'すべて'], ['協力', '協力ゲーム'], ['対戦', '対戦ゲーム']], z.type, '種類')}
           ${selectHTML('zk-sort', [['age', '対象年齢の低い順'], ['time', '短い順'], ['name', '名前順']], z.sort, '並べ方')}
         </div>
-        <fieldset class="field"><legend>使う機会がある力</legend><div class="chips">${chipsHTML('zk-skill', skillItems, z.skills, 'k')}</div></fieldset>
-        <div class="filter-foot"><label class="check"><input type="checkbox" id="zk-fav"${z.fav ? ' checked' : ''}> お気に入りだけ表示</label><button type="button" class="btn quiet" id="zk-reset">条件をクリア</button></div>
+        <details class="more"${z.skills.length ? ' open' : ''}><summary>使う機会がある力でしぼりこむ</summary><div class="chips" style="padding-top:var(--s4)">${chipsHTML('zk-skill', skillItems, z.skills, 'k')}</div></details>
+        <div class="btn-row" style="justify-content:space-between"><label class="check"><input type="checkbox" id="zk-fav"${z.fav ? ' checked' : ''}> お気に入りだけ表示</label><button type="button" class="textbtn" id="zk-reset">条件をクリア</button></div>
       </form>
     </div>
     <div id="zk-list" aria-live="polite"></div>`;
-  const form = $('#zk-form');
   const read = () => { Object.assign(z, { q: $('#zk-q').value.trim(), age: $('#zk-age').value, type: $('#zk-type').value, sort: $('#zk-sort').value, fav: $('#zk-fav').checked, skills: $$('input[name="zk-skill"]:checked').map((b) => b.value) }); save(); renderZukanList(); };
+  const form = $('#zk-form');
   form.addEventListener('input', read); form.addEventListener('change', read); form.addEventListener('submit', (e) => e.preventDefault());
   $('#zk-reset').addEventListener('click', () => { Object.assign(z, { q: '', age: '', type: '', skills: [], fav: false, sort: 'age' }); save(); renderZukan(); });
   renderZukanList();
@@ -472,8 +462,8 @@ function renderZukanList() {
     && (!z.skills.length || z.skills.some((k) => g.skills[k])) && (!q || [g.name, g.sub, g.oneLine, g.summary, g.type, PARTS[g.parts]].join(' ').toLowerCase().includes(q)));
   const sorters = { age: (a, b) => a.age - b.age || a.time[1] - b.time[1], time: (a, b) => a.time[1] - b.time[1] || a.age - b.age, name: (a, b) => a.name.localeCompare(b.name, 'ja') };
   list.sort(sorters[z.sort] || sorters.age);
-  $('#zk-list').innerHTML = `<p class="small muted" style="margin-bottom:12px">${list.length}件</p>` + (list.length ? `<div class="cards">${list.map((g) => card(g)).join('')}</div>`
-    : `<div class="empty"><p>条件に合うゲームがありません。</p><p class="small">${z.fav ? 'お気に入りは、各ゲームの右上のハートで追加できます。' : '条件を少しゆるめてみてください。'}</p><button type="button" class="btn" data-zk-reset>条件をクリア</button></div>`);
+  $('#zk-list').innerHTML = `<p class="meta" style="margin-bottom:var(--s5)">${list.length}タイトル</p>` + (list.length ? `<div class="gallery">${list.map(entry).join('')}</div>`
+    : `<div class="empty"><p>条件に合うゲームがありません。</p><p class="note-text">${z.fav ? 'お気に入りは、各ゲームの右上のハートで追加できます。' : '条件を少しゆるめてみてください。'}</p><button type="button" class="btn" data-zk-reset>条件をクリア</button></div>`);
 }
 
 /* ===== 10の力 ===== */
@@ -485,63 +475,70 @@ function renderSkills() {
   const pick = state.skillPick || 'control';
   $('#view-skills').innerHTML = `
     <div class="sec">
-      <div class="sec-head"><h1>10の力</h1>
-        <p>非認知能力は、目標に向かって取り組む力、人と関わる力、気持ちと付き合う力などをまとめて指す言葉です。何を含めるか、どう分けるかは、研究者や研究機関によって異なります。</p></div>
-      <div class="skillmap" id="skillmap">
-        <div class="hub">非認知<br>能力</div>
-        ${Object.entries(GROUPS).map(([gk, gr]) => `<div class="zone" style="--gc:${gr.color}"><h3>${meeple(gk)}${gr.name}</h3><p>${gr.desc}</p>
-          <div class="links">${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => `<a href="#skill-${k}">${s.name}</a>`).join('')}</div></div>`).join('')}
+      <div class="page-head"><h1>10の力</h1></div>
+      <div class="skills-intro">
+        <div style="display:grid;gap:var(--s4)">
+          <p class="lead">非認知能力は、目標に向かって取り組む力、人と関わる力、気持ちと付き合う力などをまとめて指す言葉です。何を含めるか、どう分けるかは、研究者や研究機関によって異なります。</p>
+          <p>この図鑑では、ボードゲームの場面で見つけやすいように、10の力を4つのまとまりに整理しました。それぞれの力について、日常の場面、ゲームの中の場面、大人ができることを紹介します。</p>
+          <p class="note"><b>この分類について：</b>4つのまとまりと10の力は、この図鑑が独自に整理したものです。OECD（経済協力開発機構）の「社会情動的スキル」などの考え方を参考にしていますが、公式の分類そのものではありません。</p>
+        </div>
+        <nav class="map" aria-label="10の力の一覧">
+          ${Object.entries(GROUPS).map(([gk, gr]) => `<div class="q4" style="--gc:${gr.color}"><b>${meeple(gk)}${gr.name}</b><ul>${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => `<li><a href="#skill-${k}">${s.name}</a></li>`).join('')}</ul></div>`).join('')}
+        </nav>
       </div>
-      <p class="classify-note"><b>この分類について：</b>4つのまとまりと10の力は、ボードゲームの場面で見つけやすいように、この図鑑が独自に整理したものです。OECD（経済協力開発機構）の「社会情動的スキル」などの考え方を参考にしていますが、公式の分類そのものではありません。</p>
     </div>
 
+    ${Object.entries(GROUPS).map(([gk, gr]) => `
+    <section class="chapter" style="--gc:${gr.color}" aria-labelledby="ch-${gk}">
+      <div class="chapter-head"><h2 id="ch-${gk}">${meeple(gk)}${gr.name}</h2><p>${gr.desc}</p></div>
+      ${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => {
+        const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 2).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
+        return `<article class="skill" id="skill-${k}">
+          <div class="name"><h3>${s.name}</h3><p>${s.desc}</p></div>
+          <dl>
+            <dt>日常では</dt><dd>${s.daily}</dd>
+            <dt>ゲームでは</dt><dd>${s.scene}</dd>
+            <dt>見られる姿の例</dt><dd><span class="steps">${STEPS[k].map((t) => `<span>${t}</span>`).join('')}</span></dd>
+            <dt>大人ができること</dt><dd>${s.adult}</dd>
+            <dt>使う機会があるゲーム</dt><dd>${gs.map((g) => `<a href="#game-${g.id}">${esc(g.name)}</a>`).join('、')}</dd>
+          </dl></article>`;
+      }).join('')}
+    </section>`).join('')}
+    <p class="note-text read">「見られる姿の例」は、順番に進むものでも、年齢ごとの到達基準でもありません。場面や日によって行ったり来たりします。</p>
+
     <section class="sec" aria-labelledby="h-matrix">
-      <div class="sec-head"><h2 id="h-matrix">どのゲームで、どの力を使う機会がある？</h2>
+      <div class="sec-head"><h2 id="h-matrix" class="feature-title">どのゲームで、どの力を使う機会がある？</h2>
         <p>「力を使う機会」の目安です。教育効果や、子どもの力の伸びを測ったものではありません。</p></div>
-      <div class="criteria" aria-label="目安の基準">
-        <div><span>${lv(3, 'control')}</span><span>ゲームの中心的な行動として、くり返し使う機会がある</span></div>
-        <div><span>${lv(2, 'control')}</span><span>通常のプレイ中に使う機会がある</span></div>
-        <div><span>${lv(1, 'control')}</span><span>遊び方や周りの関わり方によって使う機会がある</span></div>
-        <div><span class="muted">空欄</span><span>はっきりした場面を特定できない</span></div>
-      </div>
+      <dl class="criteria">
+        <dt>${lv(3, 'control')}</dt><dd>ゲームの中心的な行動として、くり返し使う機会がある</dd>
+        <dt>${lv(2, 'control')}</dt><dd>通常のプレイ中に使う機会がある</dd>
+        <dt>${lv(1, 'control')}</dt><dd>遊び方や周りの関わり方によって使う機会がある</dd>
+        <dt class="muted">空欄</dt><dd>はっきりした場面を特定できない</dd>
+      </dl>
       <div class="only-wide">
-        <div class="mlegend" style="margin-bottom:8px"><span><i class="mdot w3"></i>中心的に使う</span><span><i class="mdot w2"></i>使う機会がある</span><span><i class="mdot w1"></i>関わり方しだい</span><span class="muted">表は横にスクロールできます</span></div>
+        <div class="mlegend" style="margin-bottom:var(--s3)"><span><i class="mdot w3"></i>中心的に使う</span><span><i class="mdot w2"></i>使う機会がある</span><span><i class="mdot w1"></i>関わり方しだい</span><span>表は横にスクロールできます</span></div>
         <div class="matrix-wrap" tabindex="0" role="region" aria-label="ゲームと力の対応表">
           <table class="matrix">
-            <caption>行がゲーム、列が力です。ゲーム名を押すと詳しいページに移動します。</caption>
+            <caption class="sr-only">行がゲーム、列が力。印の大きさが力を使う機会の目安です。</caption>
             <thead>
-              <tr class="gband"><th style="background:var(--surface)"></th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" style="--gc:${gc(k)}"></th>`).join('')}</tr>
-              <tr class="sk"><th style="writing-mode:horizontal-tb;text-align:left;padding:8px 12px;vertical-align:bottom;font-size:12.5px;color:var(--muted)">ゲーム（対象年齢）</th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" scope="col"><a href="#skill-${k}" title="${SKILLS[k].name}">${SKILLS[k].short}</a></th>`).join('')}</tr>
+              <tr class="gband"><th></th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" style="--gc:${gc(k)}"></th>`).join('')}</tr>
+              <tr class="sk"><th style="writing-mode:horizontal-tb;text-align:left;vertical-align:bottom;font-size:12.5px;color:var(--ink-2);font-weight:400">ゲーム（対象年齢）</th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" scope="col"><a href="#skill-${k}" title="${SKILLS[k].name}">${SKILLS[k].short}</a></th>`).join('')}</tr>
             </thead>
             <tbody>${games.map((g) => `<tr><th scope="row"><a href="#game-${g.id}">${esc(g.name)}</a><small>${g.age}歳〜</small></th>
               ${cols.map((k) => { const w = g.skills[k] || 0; return `<td class="${first.has(k) ? 'gstart' : ''}" ${w ? `title="${esc(g.name)} × ${SKILLS[k].name}：${LEVEL_SHORT[w]}。${esc(g.uses[k] || '')}"` : ''}>${w ? `<i class="mdot w${w}" style="--gc:${gc(k)}" role="img" aria-label="${LEVEL_SHORT[w]}"></i>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody>
           </table>
         </div>
       </div>
-      <div class="only-narrow stack">
-        <label class="field"><span>力を1つ選ぶ</span><select id="skill-pick">${Object.entries(SKILLS).map(([k, s]) => `<option value="${k}"${k === pick ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>
+      <div class="only-narrow" style="gap:var(--s3)">
+        <label class="field"><span>力を1つ選ぶと、使う機会があるゲームが表示されます</span><select id="skill-pick">${Object.entries(SKILLS).map(([k, s]) => `<option value="${k}"${k === pick ? ' selected' : ''}>${s.name}</option>`).join('')}</select></label>
         <ul class="picker-list" id="pick-list"></ul>
       </div>
-    </section>
-
-    <section class="sec" aria-labelledby="h-each">
-      <div class="sec-head"><h2 id="h-each">ひとつずつ見る</h2>
-        <p>「見られる姿の例」は、順番に進むものでも、年齢ごとの到達基準でもありません。場面や日によって行ったり来たりします。</p></div>
-      <div class="skill-list">${Object.entries(GROUPS).map(([gk, gr]) => `
-        <div class="skill-group" style="--gc:${gr.color}"><h3>${meeple(gk)}${gr.name}</h3>
-          ${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => {
-            const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 2).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
-            return `<article class="skill" id="skill-${k}"><div class="stack"><h4>${s.name}</h4><p>${s.desc}</p>
-              <div><span class="xs muted">見られる姿の例</span><div class="steps">${STEPS[k].map((t) => `<div>${t}</div>`).join('')}</div></div></div>
-              <dl><div><dt>ゲームの中の場面</dt><dd>${s.scene}</dd></div><div><dt>大人ができること</dt><dd>${s.adult}</dd></div>
-              <div><dt>使う機会があるゲーム</dt><dd class="links">${gs.map((g) => `<a href="#game-${g.id}">${esc(g.name)}</a>`).join('')}</dd></div></dl></article>`;
-          }).join('')}</div>`).join('')}</div>
     </section>`;
   const sel = $('#skill-pick');
   const fill = () => {
     const k = sel.value; state.skillPick = k;
     const gs = GAMES.filter((g) => g.skills[k]).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
-    $('#pick-list').innerHTML = gs.map((g) => `<li><a href="#game-${g.id}"><b>${lv(g.skills[k], k)} ${esc(g.name)} <span class="muted xs">${g.age}歳〜</span></b><span>${esc(g.uses[k] || '')}</span></a></li>`).join('');
+    $('#pick-list').innerHTML = gs.map((g) => `<li><a href="#game-${g.id}"><b>${lv(g.skills[k], k)}${esc(g.name)}</b><span>${g.age}歳〜 ／ ${esc(g.uses[k] || '')}</span></a></li>`).join('');
   };
   sel.addEventListener('change', fill); fill();
 }
@@ -553,84 +550,71 @@ const PERRY = [
   { label: '40歳までに5回以上逮捕された', p: 36, n: 55 },
 ];
 function perryChart() {
-  const C1 = 'var(--accent)', C2 = 'var(--bar-other)';
-  return `<figure class="figure-box" style="margin:0">
-    <h4>40歳時点の比較（各グループの中の割合、%）</h4>
-    <p class="small muted">幼児教育を受けたグループと受けなかったグループで、40歳時点の状況を比べたグラフです。</p>
-    <div class="legend"><span style="--c:${C1}"><i></i>幼児教育を受けたグループ（58人）</span><span style="--c:${C2}"><i class="hatch"></i>受けなかったグループ（65人）</span></div>
+  const C1 = 'var(--brand)', C2 = 'var(--bar-other)';
+  return `<figure class="chart">
+    <h4>40歳時点の比較（各グループの中で当てはまった人の割合）</h4>
     <div class="hbars">${PERRY.map((r) => `<div class="hb-row"><div class="hb-label">${r.label}</div>
-      <div class="hb-track"><div class="hb"><i style="--c:${C1};width:${r.p}%"></i><b>${r.p}%</b></div><div class="hb"><i class="hatch" style="--c:${C2};width:${r.n}%"></i><b>${r.n}%</b></div></div></div>`).join('')}
-      <div class="hb-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div></div>
+      <div class="hb"><span class="who">受けた</span><span class="bar"><i style="--c:${C1};width:${r.p}%"></i><b>${r.p}%</b></span></div>
+      <div class="hb"><span class="who">受けなかった</span><span class="bar"><i class="hatch" style="--c:${C2};width:${r.n}%"></i><b>${r.n}%</b></span></div></div>`).join('')}</div>
+    <p class="base">棒の長さは0%を起点にしています。「受けた」は幼児教育を受けたグループ（58人）、「受けなかった」は受けなかったグループ（65人）。</p>
     <details class="datatable"><summary>数値を表で見る</summary><table><thead><tr><th>項目</th><th>受けた</th><th>受けなかった</th></tr></thead>
       <tbody>${PERRY.map((r) => `<tr><td>${r.label}</td><td>${r.p}%</td><td>${r.n}%</td></tr>`).join('')}</tbody></table></details>
-    <figcaption class="figcap">出典：HighScope Perry Preschool Study（40歳時点の追跡、Schweinhart ほか 2005）。幼児教育プログラム全体の結果で、ボードゲームの効果ではありません。</figcaption>
+    <figcaption>出典：HighScope Perry Preschool Study（40歳時点の追跡、Schweinhart ほか 2005）。幼児教育プログラム全体の結果で、ボードゲームの効果ではありません。</figcaption>
   </figure>`;
+}
+function studyHTML(s, figure) {
+  return `<article class="study" id="study-${s.id}">
+    <p class="kind">${s.board ? 'ボードゲームを対象にした研究' : '幼児教育・発達の研究'} ／ ${esc(s.kind)}</p>
+    <h3>${esc(s.title)}</h3>
+    <dl>
+      <dt>書誌情報</dt><dd>${esc(s.cite)}</dd>
+      <dt>対象</dt><dd>${esc(s.who)}</dd>
+      <dt>方法</dt><dd>${esc(s.what)}</dd>
+      <dt>確認された結果</dt><dd>${esc(s.result)}</dd>
+    </dl>
+    <p class="note warn"><b>研究の限界・読むときの注意：</b>${esc(s.limit)}</p>
+    ${figure || ''}
+  </article>`;
 }
 function renderResearch() {
   const status = { official: 0, retail: 0, traditional: 0 };
   GAMES.forEach((g) => { status[g.src.status]++; });
   $('#view-research').innerHTML = `
     <div class="sec">
-      <div class="sec-head"><h1>研究・参考資料</h1>
-        <p>この図鑑の説明の背景にある研究と、その読み方の注意点をまとめています。研究の結果は、特定のボードゲームの効果を保証するものではありません。</p></div>
-      <div class="notice info"><p><b>読み方のポイント</b></p>
-        <ul style="padding-left:1.2em">
-          <li><b>相関</b>：2つのことが一緒に見られる関係。どちらが原因かはわかりません。</li>
-          <li><b>因果</b>：一方を変えるともう一方が変わる関係。比較実験などで確かめます。</li>
-          <li><b>実行機能</b>：注意を切り替える、衝動をおさえる、情報を覚えておくといった働き。非認知能力全般とは同じではありません。</li>
-          <li>この図鑑の「力を使う機会」は、ゲームの中の行動から整理した目安で、研究で測定した値ではありません。</li>
-        </ul></div>
+      <div class="page-head"><h1>研究・参考資料</h1><p>この図鑑の説明の背景にある研究と、その読み方の注意点です。研究の結果は、特定のボードゲームの効果を保証するものではありません。</p></div>
+      <dl class="glossary">
+        <dt>相関</dt><dd>2つのことが一緒に見られる関係。どちらが原因かはわかりません。</dd>
+        <dt>因果</dt><dd>一方を変えるともう一方が変わる関係。比較実験などで確かめます。</dd>
+        <dt>実行機能</dt><dd>注意を切り替える、衝動をおさえる、情報を覚えておくといった働き。非認知能力全般とは同じではありません。</dd>
+        <dt>力を使う機会</dt><dd>この図鑑の点の目安は、ゲームの中の行動から整理したもので、研究で測定した値ではありません。</dd>
+      </dl>
     </div>
-
     <section class="sec" aria-labelledby="h-long">
-      <div class="sec-head"><h2 id="h-long">幼児期の経験と、その後の暮らし</h2>
-        <p>非認知能力が注目されるきっかけになった研究です。どちらもボードゲームを対象にした研究ではありません。</p></div>
+      <div class="sec-head rule-top"><h2 id="h-long" class="feature-title">幼児期の経験と、その後の暮らし</h2><p>非認知能力が注目されるきっかけになった研究です。どちらもボードゲームを対象にした研究ではありません。</p></div>
       ${studyHTML(STUDIES[0], perryChart())}
       ${studyHTML(STUDIES[1])}
-      <div class="stack prose">
-        <h3>「ヘックマン曲線」について</h3>
-        <p>経済学者ヘックマンは、教育への投資が社会にもたらす見返りを年齢ごとに比べ、幼い時期の投資ほど見返りが大きいとするモデルを示しました。これは社会全体での投資の効率についての考え方で、「幼いころを過ぎると力が伸びない」という意味ではありません。小学生になってからの経験も、大人になってからの経験も、それぞれに大切です。この図鑑では誤解を避けるため、曲線のグラフは掲載していません。</p>
-      </div>
+      <div class="study"><h3>「ヘックマン曲線」について</h3>
+        <p>経済学者ヘックマンは、教育への投資が社会にもたらす見返りを年齢ごとに比べ、幼い時期の投資ほど見返りが大きいとするモデルを示しました。これは社会全体での投資の効率についての考え方で、「幼いころを過ぎると力が伸びない」という意味ではありません。小学生になってからの経験も、大人になってからの経験も、それぞれに大切です。誤解を避けるため、曲線のグラフは掲載していません。</p></div>
     </section>
-
     <section class="sec" aria-labelledby="h-board">
-      <div class="sec-head"><h2 id="h-board">ボードゲームを対象にした研究</h2>
-        <p>ボードゲームを遊ぶ活動と、実行機能などとの関係を調べた研究です。いずれも、対象・方法・限界をふまえて読む必要があります。</p></div>
+      <div class="sec-head rule-top"><h2 id="h-board" class="feature-title">ボードゲームを対象にした研究</h2><p>ボードゲームを遊ぶ活動と、実行機能などとの関係を調べた研究です。</p></div>
       ${STUDIES.filter((s) => s.board).map((s) => studyHTML(s)).join('')}
     </section>
-
     <section class="sec" aria-labelledby="h-pending">
-      <div class="sec-head"><h2 id="h-pending">確認できていないこと</h2></div>
+      <div class="sec-head rule-top"><h2 id="h-pending" class="feature-title">確認できていないこと</h2></div>
       <ul class="pending">${PENDING.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
     </section>
-
     <section class="sec" aria-labelledby="h-verify">
-      <div class="sec-head"><h2 id="h-verify">ゲーム情報の確認状況</h2>
+      <div class="sec-head rule-top"><h2 id="h-verify" class="feature-title">ゲーム情報の確認状況</h2>
         <p>確認日：${CHECKED_ON}。メーカー公式で確認 ${status.official}件、販売元・販売店の掲載で確認 ${status.retail}件、伝統的な遊び ${status.traditional}件。</p></div>
-      <div class="verify-table-wrap" tabindex="0" role="region" aria-label="ゲーム情報の確認状況">
-        <table class="verify-table"><thead><tr><th>ゲーム</th><th>年齢・人数・時間</th><th>確認状況</th><th>メモ</th></tr></thead>
-        <tbody>${GAMES.map((g) => `<tr><td><a href="#game-${g.id}">${esc(g.name)}</a></td><td class="num">${g.age}歳〜・${players(g)}・${range(g.time, '分')}</td><td>${SRC_LABEL[g.src.status]}</td><td>${esc(g.src.note)}</td></tr>`).join('')}</tbody></table>
+      <div class="verify-wrap" tabindex="0" role="region" aria-label="ゲーム情報の確認状況">
+        <table class="verify"><thead><tr><th>ゲーム</th><th>年齢・人数・時間</th><th>確認状況</th><th>メモ</th></tr></thead>
+        <tbody>${GAMES.map((g) => `<tr><td><a href="#game-${g.id}">${esc(g.name)}</a></td><td class="meta" style="white-space:nowrap">${metaLine(g)}</td><td>${SRC_LABEL[g.src.status]}</td><td>${esc(g.src.note)}</td></tr>`).join('')}</tbody></table>
       </div>
     </section>`;
 }
-function studyHTML(s, figure) {
-  return `<article class="study" id="study-${s.id}">
-    <h3><span class="badge ${s.board ? 'board' : ''}">${s.board ? 'ボードゲームの研究' : '幼児教育・発達の研究'}</span>${esc(s.title)}</h3>
-    <dl>
-      <div><dt>書誌情報</dt><dd>${esc(s.cite)}</dd></div>
-      <div><dt>研究の種類</dt><dd>${esc(s.kind)}</dd></div>
-      <div><dt>対象</dt><dd>${esc(s.who)}</dd></div>
-      <div><dt>方法</dt><dd>${esc(s.what)}</dd></div>
-    </dl>
-    <dl>
-      <div><dt>確認された結果</dt><dd>${esc(s.result)}</dd></div>
-      <div><dt>研究の限界・読むときの注意</dt><dd class="limit">${esc(s.limit)}</dd></div>
-    </dl>
-    ${figure ? `<div style="grid-column:1/-1">${figure}</div>` : ''}
-  </article>`;
-}
 
-/* ===== ゲーム詳細 ===== */
+/* ===== ゲーム詳細（特集記事） ===== */
 const CARE = {
   speed: ['早さを競うことが苦手な場合', '順番に1人ずつ答える、大人だけ待ち時間をつけるなど、早さを競わない遊び方にできます。'],
   emotion: ['勝敗への気持ちが強く動く場合', '始める前に「負けても次がある」と伝え、勝ち負けをつけない練習ラウンドから始めましょう。気持ちが落ち着くまで休んでも大丈夫です。'],
@@ -655,90 +639,100 @@ function renderGame(id) {
   const sets30 = Math.ceil(30 / g.school.group);
   const uses = Object.entries(g.skills).sort((a, b) => b[1] - a[1]);
   const topKey = uses[0][0];
-  const related = GAMES.filter((o) => o.id !== g.id && (o.skills[topKey] || 0) >= 2).sort((a, b) => b.skills[topKey] - a.skills[topKey] || a.age - b.age).slice(0, 3);
-  const toc = [['d-what', 'どんな遊び'], ['d-scenes', '注目したい場面'], ['d-adult', '大人の関わり方'], ['d-arrange', '合わせる工夫'], ['d-care', '苦手への配慮'], ['d-school', '学校での活用'], ['d-reflect', '振り返り'], ['d-src', '出典'], ['d-log', '足あとを残す']];
-  v.innerHTML = `<div class="detail">
-    <a class="back" href="#zukan">図鑑に戻る</a>
-    <div class="d-head">
-      ${art(g, true)}
-      <div class="info">
-        <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between"><div><p class="small muted">${esc(g.sub)}</p><h1>${esc(g.name)}</h1></div>${favBtn(g, true)}</div>
-        <p>${esc(g.oneLine)}</p>
-        ${spec(g)}
+  const related = GAMES.filter((o) => o.id !== g.id && (o.skills[topKey] || 0) >= 2).sort((a, b) => b.skills[topKey] - a.skills[topKey] || a.age - b.age).slice(0, 4);
+  const toc = [['d-what', 'どんな遊び'], ['d-scenes', '遊びの中で使う力'], ['d-adult', '大人の関わり方'], ['d-arrange', '合わせる工夫'], ['d-care', '苦手への配慮'], ['d-school', '学校での活用'], ['d-reflect', '振り返りの質問'], ['d-src', '出典'], ['d-log', '足あとを残す']];
+  const tocList = toc.map(([a, t]) => `<li><a href="#${a}" data-jump>${t}</a></li>`).join('');
+  v.innerHTML = `<article class="sec" style="gap:var(--s7)">
+    <div class="article-head">
+      <div class="titles">
+        <a href="#zukan" class="meta">図鑑に戻る</a>
+        <p class="kicker">${typeLabel(g)} ／ ${esc(g.sub)}</p>
+        <div style="display:flex;gap:var(--s3);align-items:flex-start;justify-content:space-between"><h1>${esc(g.name)}</h1>${favBtn(g, true)}</div>
+        <p class="lead">${esc(g.oneLine)}</p>
         <dl class="facts">
-          <div><dt>ゲームの種類</dt><dd>${g.type === '協力' ? 'みんなで協力' : '対戦'}</dd></div>
-          <div><dt>難しさ</dt><dd>${DIFF[g.diff]}</dd></div>
-          <div><dt>ルール説明</dt><dd>約${g.ruleTime}分（目安）</dd></div>
-          <div><dt>読む必要</dt><dd>${g.read === 'なし' ? '文字・数字を読まなくても遊べる' : g.read === '数字' ? '数字を読む' : '文字を読む'}</dd></div>
-          <div><dt>大人のサポート</dt><dd>${SUPPORT[g.support]}</dd></div>
-          <div><dt>部品</dt><dd>${PARTS[g.parts]}</dd></div>
+          <div><dt>対象年齢</dt><dd>${g.age}<small>歳〜</small></dd></div>
+          <div><dt>人数</dt><dd>${players(g).replace('人', '<small>人</small>')}</dd></div>
+          <div><dt>時間</dt><dd>${range(g.time, '')}<small>分</small></dd></div>
         </dl>
-        ${g.safety ? `<p class="notice"><b>安全上の注意：</b>${esc(g.safety)}</p>` : ''}
+      </div>
+      <figure class="figure">${art(g, 'wide')}</figure>
+    </div>
+
+    <div class="article">
+      <nav class="toc" aria-label="このページの目次"><ol>${tocList}</ol></nav>
+      <div class="prose">
+        <details class="toc-mobile"><summary>このページの目次</summary><ol>${tocList}</ol></details>
+
+        <section class="a-sec" id="d-what"><h2>どんな遊び？</h2>
+          <p>${esc(g.summary)}</p>
+          <dl class="basic">
+            <dt>ゲームの種類</dt><dd>${typeLabel(g)}</dd>
+            <dt>難しさ</dt><dd>${DIFF[g.diff]}</dd>
+            <dt>ルール説明</dt><dd>約${g.ruleTime}分（目安）</dd>
+            <dt>読む必要</dt><dd>${g.read === 'なし' ? '文字・数字を読まなくても遊べる' : g.read === '数字' ? '数字を読む' : '文字を読む'}</dd>
+            <dt>大人のサポート</dt><dd>${SUPPORT[g.support]}</dd>
+            <dt>部品</dt><dd>${PARTS[g.parts]}</dd>
+          </dl>
+          ${g.safety ? `<p class="note warn"><b>安全上の注意：</b>${esc(g.safety)}</p>` : ''}
+        </section>
+
+        <section class="a-sec" id="d-scenes"><h2>遊びの中で使う力</h2>
+          <ul class="uses">${uses.map(([k, n]) => `<li style="--gc:${gc(k)}"><b>${SKILLS[k].name}</b><span>${esc(g.uses[k] || '')}</span><span class="lvl">${lv(n, k)}${LEVEL[n]}</span></li>`).join('')}</ul>
+          <p class="note-text">点は「力を使う機会」の目安です（<a href="#skills">基準</a>）。教育効果を示すものではありません。</p>
+        </section>
+
+        <section class="a-sec" id="d-adult"><h2>大人の関わり方</h2>
+          <div class="say-list">${['遊ぶ前', '遊んでいるとき', '遊んだあと'].map((l, i) => `<div><small>${l}</small><blockquote class="say">${esc(g.talk[i])}</blockquote></div>`).join('')}</div>
+          <p><b>見守るだけでよい場面</b>　${esc(g.watchOnly)}</p>
+          <p class="note"><b>気をつけたいこと：</b>${esc(g.watch)}</p>
+        </section>
+
+        <section class="a-sec" id="d-arrange"><h2>年齢や興味に合わせる工夫</h2>
+          <div class="labelled"><b>公式ルール</b><p>まずは説明書どおりに遊ぶのが基本です。ルールの詳細は、製品に付属の説明書を確認してください。</p></div>
+          <div class="labelled"><b>この図鑑が提案するアレンジ（公式ルールではありません）</b><p>${esc(g.arrange)}</p></div>
+          <p class="note-text">ほかにも、練習ラウンドを入れる、大人と子どものペアで参加する、時間を区切るなどの工夫ができます。</p>
+        </section>
+
+        <section class="a-sec" id="d-care"><h2>苦手なことへの配慮</h2>
+          <ul class="care">${careFor(g).map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
+          <p class="note-text">得意・不得意は一人ひとり異なります。ここでの工夫は一例で、診断や特性を決めつけるものではありません。</p>
+        </section>
+
+        <section class="a-sec" id="d-school"><h2>学校での活用</h2>
+          <p>1卓${g.school.group}人の場合、30人のクラスなら${sets30}セットが必要です。</p>
+          <table class="timetable"><caption class="sr-only">活動時間の目安</caption><tbody>
+            <tr><th scope="row">準備（配布・卓分け）</th><td>${p.prep}分</td></tr>
+            <tr><th scope="row">ルール説明</th><td>${p.rule}分</td></tr>
+            <tr><th scope="row">プレイ</th><td>${p.play}分</td></tr>
+            <tr><th scope="row">振り返り</th><td>${p.reflect}分</td></tr>
+            <tr><th scope="row">片付け</th><td>${p.clean}分</td></tr>
+            <tr class="total"><th scope="row">合計</th><td>${p.total}分</td></tr>
+          </tbody></table>
+          <p class="fit ${p.total <= 45 ? 'ok' : 'ng'}">${p.total <= 45 ? '45分の活動枠に収まる目安です。' : `45分には収まりにくい目安です（${p.total}分）。2コマ使う、ルール説明を前の時間にすませるなどの工夫が必要です。`}</p>
+          <p><b>先生の役割</b>　${g.school.selfRun ? 'ルール説明のあとは各卓を回って見守り、困っている卓を手伝います。慣れれば子どもだけで進められます。' : '最初は先生や大人が卓に入り、進め方を一緒に確認しながら遊ぶのがおすすめです。'}</p>
+          <p class="note-text">時間はこの図鑑の目安です。初めて遊ぶときは、説明とプレイに時間がかかりやすくなります。</p>
+        </section>
+
+        <section class="a-sec" id="d-reflect"><h2>振り返りの質問</h2>
+          <p class="note-text">毎回すべてを聞く必要はありません。自然な会話のきっかけとして使ってください。</p>
+          <ul class="qs">${['どんな場面が楽しかった？', 'どんなことを考えていた？', 'うまくいったと感じたことは？', '次はどうしてみたい？', ...g.reflect].map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
+        </section>
+
+        <section class="a-sec" id="d-src"><h2>出典・参考情報</h2>
+          <dl class="basic">
+            <dt>人数・年齢・時間</dt><dd>${SRC_LABEL[g.src.status]}。${esc(g.src.note)}</dd>
+            <dt>確認日</dt><dd>${CHECKED_ON}</dd>
+            <dt>独自の目安</dt><dd>ルール説明時間、難しさ、大人のサポート、学校での卓の人数、「力を使う機会」の点</dd>
+          </dl>
+          <p class="note-text">購入前に、メーカー公式サイトや製品のパッケージで最新の表記を確認してください。<a href="#research">確認状況の一覧</a></p>
+        </section>
+
+        <section class="a-sec" id="d-log"><h2>遊びの足あとを残す</h2>${logFormHTML(g)}</section>
       </div>
     </div>
-    <nav class="toc" aria-label="このページの目次">${toc.map(([a, t]) => `<a href="#${a}" data-jump>${t}</a>`).join('')}</nav>
 
-    <section class="d-sec" id="d-what"><h2>どんな遊び？</h2><p class="prose">${esc(g.summary)}</p></section>
-
-    <section class="d-sec" id="d-scenes"><h2>遊びの中で注目したい場面</h2>
-      <p class="small muted">点は「力を使う機会」の目安です（<a href="#skills">基準</a>）。教育効果を示すものではありません。</p>
-      <ul class="uses">${uses.map(([k, n]) => `<li><div class="k"><b>${meeple(k)}${SKILLS[k].name}</b><span>${lv(n, k)} ${LEVEL[n]}</span></div><p>${esc(g.uses[k] || '')}</p></li>`).join('')}</ul>
-    </section>
-
-    <section class="d-sec" id="d-adult"><h2>大人の関わり方</h2>
-      <div class="talk">${['遊ぶ前', '遊んでいるとき', '遊んだあと'].map((l, i) => `<div><small>${l}</small><p>${esc(g.talk[i])}</p></div>`).join('')}</div>
-      <p><b>見守るだけでよい場面：</b>${esc(g.watchOnly)}</p>
-      <p class="small"><b>気をつけたいこと：</b>${esc(g.watch)}</p>
-    </section>
-
-    <section class="d-sec" id="d-arrange"><h2>年齢や興味に合わせる工夫</h2>
-      <div class="arrange">
-        <div class="box"><b>公式ルール</b>まずは説明書どおりに遊ぶのが基本です。ルールの詳細は、製品に付属の説明書を確認してください。</div>
-        <div class="box"><b>この図鑑が提案するアレンジ（公式ルールではありません）</b>${esc(g.arrange)}</div>
-        <p class="small muted">ほかにも、練習ラウンドを入れる、大人と子どものペアで参加する、時間を区切るなどの工夫ができます。</p>
-      </div>
-    </section>
-
-    <section class="d-sec" id="d-care"><h2>苦手なことへの配慮</h2>
-      <ul class="care">${careFor(g).map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
-      <p class="small muted">得意・不得意は一人ひとり異なります。ここでの工夫は一例で、診断や特性を決めつけるものではありません。</p>
-    </section>
-
-    <section class="d-sec" id="d-school"><h2>学校での活用</h2>
-      <div class="stack prose">
-        <p>1卓${g.school.group}人の場合、30人のクラスなら${sets30}セットが必要です。</p>
-        <table class="school-table"><caption class="sr-only">活動時間の目安</caption><tbody>
-          <tr><th scope="row">準備（配布・卓分け）</th><td>${p.prep}分</td></tr>
-          <tr><th scope="row">ルール説明</th><td>${p.rule}分</td></tr>
-          <tr><th scope="row">プレイ</th><td>${p.play}分</td></tr>
-          <tr><th scope="row">振り返り</th><td>${p.reflect}分</td></tr>
-          <tr><th scope="row">片付け</th><td>${p.clean}分</td></tr>
-          <tr class="total"><th scope="row">合計</th><td>${p.total}分</td></tr>
-        </tbody></table>
-        <p class="fit ${p.total <= 45 ? 'ok' : 'ng'}">${p.total <= 45 ? '45分の活動枠に収まる目安です。' : `45分には収まりにくい目安です（${p.total}分）。2コマ使う、ルール説明を前の時間にすませるなどの工夫が必要です。`}</p>
-        <p><b>先生の役割：</b>${g.school.selfRun ? 'ルール説明のあとは各卓を回って見守り、困っている卓を手伝います。慣れれば子どもだけで進められます。' : '最初は先生や大人が卓に入り、進め方を一緒に確認しながら遊ぶのがおすすめです。'}</p>
-        <p class="small muted">時間はこの図鑑の目安です。初めて遊ぶときは、説明とプレイに時間がかかりやすくなります。</p>
-      </div>
-    </section>
-
-    <section class="d-sec" id="d-reflect"><h2>振り返りの質問</h2>
-      <p class="small muted">毎回すべてを聞く必要はありません。自然な会話のきっかけとして使ってください。</p>
-      <ul style="padding-left:1.2em">${['どんな場面が楽しかった？', 'どんなことを考えていた？', 'うまくいったと感じたことは？', '次はどうしてみたい？', ...g.reflect].map((q) => `<li>${esc(q)}</li>`).join('')}</ul>
-    </section>
-
-    <section class="d-sec" id="d-src"><h2>出典・参考情報</h2>
-      <div class="sources">
-        <p><b>人数・年齢・時間：</b>${SRC_LABEL[g.src.status]}。${esc(g.src.note)}</p>
-        <p><b>確認日：</b>${CHECKED_ON}</p>
-        <p><b>この図鑑独自の目安：</b>ルール説明時間、難しさ、大人のサポート、学校での卓の人数、「力を使う機会」の点。</p>
-        <p>購入前に、メーカー公式サイトや製品のパッケージで最新の表記を確認してください。<a href="#research">確認状況の一覧</a></p>
-      </div>
-    </section>
-
-    <section class="d-sec" id="d-log"><h2>遊びの足あとを残す</h2>${logFormHTML(g)}</section>
-
-    ${related.length ? `<section class="sec"><div class="sec-head"><h2>${SKILLS[topKey].name}を使う機会があるほかのゲーム</h2></div><div class="cards">${related.map((o) => card(o)).join('')}</div></section>` : ''}
-  </div>`;
+    ${related.length ? `<section class="related" aria-labelledby="h-related"><div class="sec-head rule-top"><h2 id="h-related" class="feature-title">${SKILLS[topKey].name}を使う機会があるほかのゲーム</h2></div><div class="gallery">${related.map(entry).join('')}</div></section>` : ''}
+  </article>`;
   bindLogForm(g);
 }
 
@@ -746,24 +740,24 @@ function renderGame(id) {
 function childOptions(val) {
   return [['', '指定しない'], ...state.children.map((c) => [c, c])].map(([v, t]) => `<option value="${esc(v)}"${val === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
 }
-function logFormHTML(g, entry) {
-  const e = entry || { date: today(), skills: [], memo: '', words: '', next: '', child: state.logView.child || '' };
-  const pre = entry ? `e-${entry.id}` : 'lf';
-  return `<form class="logform" data-logform="${entry ? entry.id : ''}" data-game="${g.id}">
-    ${entry ? '' : '<p class="small muted">遊んでいて気づいた、その子らしい姿を残せます。力を測るためのものではありません。</p>'}
-    <div class="row">
+function logFormHTML(g, e0) {
+  const e = e0 || { date: today(), skills: [], memo: '', words: '', next: '', child: state.logView.child || '' };
+  const pre = e0 ? `e-${e0.id}` : 'lf';
+  return `<form class="logform" data-logform="${e0 ? e0.id : ''}" data-game="${g.id}">
+    ${e0 ? '' : '<p class="note-text">遊んでいて気づいた、その子らしい姿を残せます。力を測るためのものではありません。</p>'}
+    <div class="row3">
       <label class="field"><span>日付</span><input type="date" id="${pre}-date" value="${esc(e.date)}" required></label>
-      <label class="field"><span>だれと遊んだ？ <span class="hint">ニックネーム・任意</span></span><select id="${pre}-child">${childOptions(e.child)}</select></label>
-      <label class="field"><span>ニックネームを追加</span><input type="text" id="${pre}-newchild" maxlength="20" placeholder="例：はるくん" autocomplete="off"></label>
+      <label class="field"><span>だれと遊んだ？ <span class="hint">任意</span></span><select id="${pre}-child">${childOptions(e.child)}</select></label>
+      <label class="field"><span>ニックネームを追加 <span class="hint">任意</span></span><input type="text" id="${pre}-newchild" maxlength="20" placeholder="例：はるくん" autocomplete="off"></label>
     </div>
     <label class="field"><span>気づいた場面・子どもの様子</span><textarea id="${pre}-memo" placeholder="例：タワーが崩れたあと、自分から「もう1回」と言っていた">${esc(e.memo)}</textarea></label>
     <label class="field"><span>印象に残った言葉 <span class="hint">任意</span></span><input type="text" id="${pre}-words" value="${esc(e.words)}" placeholder="例：「カレーくらい好き」"></label>
     <fieldset class="field"><legend>関連しそうな力 <span class="hint">任意・いくつでも</span></legend>
       <div class="chips">${Object.keys(g.skills).map((k) => `<label class="chip k" style="--gc:${gc(k)}"><input type="checkbox" name="${pre}-skill" value="${k}"${e.skills.includes(k) ? ' checked' : ''}><span>${SKILLS[k].name}</span></label>`).join('')}</div></fieldset>
     <label class="field"><span>次に試したい遊び <span class="hint">任意</span></span><input type="text" id="${pre}-next" value="${esc(e.next)}" placeholder="例：協力ゲームもやってみたい"></label>
-    <div class="btn-row"><button type="submit" class="btn primary">${entry ? '変更を保存' : '足あとを残す'}</button>${entry ? '<button type="button" class="btn quiet" data-cancel-edit>やめる</button>' : ''}</div>
+    <div class="btn-row"><button type="submit" class="btn primary">${e0 ? '変更を保存' : '足あとを残す'}</button>${e0 ? '<button type="button" class="textbtn" data-cancel-edit>やめる</button>' : ''}</div>
     <p class="saved-msg" aria-live="polite"></p>
-    ${storageOK ? '' : '<p class="notice">このブラウザでは保存できない設定になっています。プライベートモードなどでは記録が残りません。</p>'}
+    ${storageOK ? '' : '<p class="note warn">このブラウザでは保存できない設定になっています。プライベートモードなどでは記録が残りません。</p>'}
   </form>`;
 }
 function readLogForm(form) {
@@ -785,12 +779,13 @@ function bindLogForm(g) {
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const d = readLogForm(form);
-    if (!d.memo && !d.words && !d.skills.length) { $('.saved-msg', form).textContent = '気づいた場面か、印象に残った言葉を入れてください。'; $('.saved-msg', form).style.color = 'var(--warn)'; return; }
+    const msg = $('.saved-msg', form);
+    if (!d.memo && !d.words && !d.skills.length) { msg.style.color = 'var(--warn)'; msg.textContent = '気づいた場面か、印象に残った言葉を入れてください。'; return; }
     state.logs.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), game: g.id }, d));
     save();
     form.outerHTML = logFormHTML(g);
     bindLogForm(g);
-    const msg = $('form[data-logform=""] .saved-msg'); msg.innerHTML = '足あとを残しました。<a href="#log">遊びの足あとを見る</a>';
+    $('form[data-logform=""] .saved-msg').innerHTML = '足あとを残しました。<a href="#log">遊びの足あとを見る</a>';
   });
 }
 function csvOf(logs) {
@@ -798,66 +793,64 @@ function csvOf(logs) {
   const head = ['日付', 'ニックネーム', 'ゲーム', '気づいた場面', '印象に残った言葉', '関連しそうな力', '次に試したい遊び'];
   return [head.map(q).join(','), ...logs.map((l) => [l.date, l.child, byId[l.game]?.name || l.game, l.memo, l.words, (l.skills || []).map((k) => SKILLS[k]?.name || k).join(' / '), l.next].map(q).join(','))].join('\n');
 }
+const WD = ['日', '月', '火', '水', '木', '金', '土'];
 function renderLog() {
   const lvw = state.logView;
   const all = [...state.logs].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
   const logs = all.filter((l) => !lvw.child || l.child === lvw.child);
   const gamesPlayed = new Set(logs.map((l) => l.game));
   const counts = {}; logs.forEach((l) => (l.skills || []).forEach((k) => { counts[k] = (counts[k] || 0) + 1; }));
-  const entryHTML = (l) => {
-    const g = byId[l.game]; const d = new Date(l.date + 'T00:00:00');
-    return `<article class="entry" id="entry-${l.id}">
-      <div class="date">${isNaN(d) ? esc(l.date) : `${d.getMonth() + 1}月${d.getDate()}日`}<small>${esc(l.child || '')}</small></div>
+  const dayHTML = (l) => {
+    const g = byId[l.game]; const d = new Date(l.date + 'T00:00:00'); const ok = !isNaN(d);
+    return `<article class="day" id="entry-${l.id}">
+      <p class="d">${ok ? `<b>${d.getDate()}</b><span>${d.getMonth() + 1}月・${WD[d.getDay()]}</span>` : esc(l.date)}</p>
       <div class="bd">
-        <h4><a href="#game-${l.game}">${esc(g ? g.name : l.game)}</a></h4>
-        ${l.skills?.length ? `<div class="tags">${l.skills.filter((k) => SKILLS[k]).map((k) => `<span class="tag" style="--gc:${gc(k)}">${SKILLS[k].name}</span>`).join('')}</div>` : ''}
+        <h3><a href="#game-${l.game}">${esc(g ? g.name : l.game)}</a>${l.child ? `<small>${esc(l.child)}と</small>` : ''}</h3>
         ${l.memo ? `<p class="memo">${esc(l.memo)}</p>` : ''}
-        ${l.words ? `<p class="quote">${esc(l.words)}</p>` : ''}
-        ${l.next ? `<p class="nextp">次に試したい：${esc(l.next)}</p>` : ''}
-        <div class="ops"><button type="button" class="btn small quiet" data-edit="${l.id}">編集</button><button type="button" class="btn small danger" data-del="${l.id}">削除</button></div>
+        ${l.words ? `<p class="words">${esc(l.words)}</p>` : ''}
+        ${l.skills?.length ? `<p class="sub">関連しそうな力：${l.skills.filter((k) => SKILLS[k]).map((k) => SKILLS[k].name).join('・')}</p>` : ''}
+        ${l.next ? `<p class="sub">次に試したい：${esc(l.next)}</p>` : ''}
+        <div class="ops"><button type="button" class="textbtn" data-edit="${l.id}">編集</button><button type="button" class="textbtn danger" data-del="${l.id}">削除</button></div>
         <div data-editslot="${l.id}"></div>
       </div></article>`;
   };
   let body = '';
   if (!logs.length) {
     body = `<div class="empty"><p>${all.length ? 'この条件の足あとはありません。' : 'まだ足あとはありません。'}</p>
-      <p class="small">ゲームのページの「遊びの足あとを残す」から、気づいた場面や印象に残った言葉を残せます。</p><a class="btn" href="#zukan">図鑑からゲームを選ぶ</a></div>`;
+      <p class="note-text">ゲームのページの「遊びの足あとを残す」から、気づいた場面や印象に残った言葉を残せます。</p><a class="btn" href="#zukan">図鑑からゲームを選ぶ</a></div>`;
   } else if (lvw.by === 'game') {
     const by = {}; logs.forEach((l) => { (by[l.game] = by[l.game] || []).push(l); });
-    body = `<div class="timeline">${Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([gid, ls]) => `<div class="month"><h3>${esc(byId[gid]?.name || gid)}（${ls.length}回）</h3>${ls.map(entryHTML).join('')}</div>`).join('')}</div>`;
+    body = `<div class="diary">${Object.entries(by).sort((a, b) => b[1].length - a[1].length).map(([gid, ls]) => `<section class="month"><h2>${esc(byId[gid]?.name || gid)}<span class="meta">　${ls.length}回</span></h2>${ls.map(dayHTML).join('')}</section>`).join('')}</div>`;
   } else {
     const by = {}; logs.forEach((l) => { const m = l.date.slice(0, 7); (by[m] = by[m] || []).push(l); });
-    body = `<div class="timeline">${Object.entries(by).map(([m, ls]) => `<div class="month"><h3>${m.replace('-', '年')}月</h3>${ls.map(entryHTML).join('')}</div>`).join('')}</div>`;
+    body = `<div class="diary">${Object.entries(by).map(([m, ls]) => `<section class="month"><h2>${m.slice(0, 4)}年${+m.slice(5, 7)}月</h2>${ls.map(dayHTML).join('')}</section>`).join('')}</div>`;
   }
   $('#view-log').innerHTML = `
     <div class="sec">
-      <div class="sec-head"><h1>遊びの足あと</h1><p>遊びの中で見つけた、その子らしい姿の記録です。力を測ったり、比べたりするためのものではありません。</p></div>
-      <div class="log-summary"><span><b>${logs.length}</b>回の足あと</span><span><b>${gamesPlayed.size}</b>種類のゲーム</span></div>
-      <div class="log-tools">
-        <label class="field"><span>表示する子ども</span><select id="lv-child"><option value="">すべて</option>${state.children.map((c) => `<option value="${esc(c)}"${lvw.child === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-        <label class="field"><span>並べ方</span><select id="lv-by"><option value="date"${lvw.by === 'date' ? ' selected' : ''}>日付ごと</option><option value="game"${lvw.by === 'game' ? ' selected' : ''}>ゲームごと</option></select></label>
+      <div class="diary-head"><h1>遊びの足あと</h1><p class="muted">遊びの中で見つけた、その子らしい姿の記録です。力を測ったり、比べたりするためのものではありません。</p>
+        <p class="count">これまでに${logs.length}回、${gamesPlayed.size}種類のゲームで遊んだ足あとがあります。</p></div>
+      <div class="diary-tools">
+        <label class="field"><span class="hint">表示する子ども</span><select id="lv-child"><option value="">すべて</option>${state.children.map((c) => `<option value="${esc(c)}"${lvw.child === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <label class="field"><span class="hint">並べ方</span><select id="lv-by"><option value="date"${lvw.by === 'date' ? ' selected' : ''}>日付ごと</option><option value="game"${lvw.by === 'game' ? ' selected' : ''}>ゲームごと</option></select></label>
       </div>
     </div>
-    <div>${body}</div>
-    ${Object.keys(counts).length ? `<div class="count-note"><p class="small muted">関連しそうな力として記録した回数です（力の測定値ではありません）。</p><ul>${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<li><span class="tag" style="--gc:${gc(k)}">${SKILLS[k].name}</span> ${n}回</li>`).join('')}</ul></div>` : ''}
-    <section class="sec datatools" aria-labelledby="h-data">
-      <div class="sec-head"><h2 id="h-data">記録の保存先とバックアップ</h2>
+    ${body}
+    ${Object.keys(counts).length ? `<p class="count-note">関連しそうな力として記録した回数（力の測定値ではありません）：${Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${SKILLS[k].name} ${n}回`).join('、')}</p>` : ''}
+    <section class="backup" aria-labelledby="h-data">
+      <div class="sec-head rule-top"><h2 id="h-data">記録の保存先とバックアップ</h2>
         <p>足あとは、このブラウザの中だけに保存されています。外部には送信されません。ブラウザのデータを消したり、別の端末やブラウザを使ったりすると見られなくなるため、ときどきバックアップしてください。印刷するときは、ブラウザの印刷機能を使ってください。</p></div>
-      <div class="btn-row">
-        <button type="button" class="btn" data-export="csv">表計算用（CSV）のテキストを表示</button>
-        <button type="button" class="btn" data-export="json">バックアップ用のテキストを表示</button>
-      </div>
-      <div id="export-box" hidden class="stack">
+      <div class="btn-row"><button type="button" class="btn" data-export="csv">表計算用（CSV）のテキストを表示</button><button type="button" class="btn" data-export="json">バックアップ用のテキストを表示</button></div>
+      <div id="export-box" hidden style="display:grid;gap:var(--s3)">
         <label class="field"><span id="export-label">テキスト</span><textarea id="export-text" readonly></textarea></label>
         <div class="btn-row"><button type="button" class="btn primary" id="copy-export">コピーする</button></div>
-        <p class="small muted">コピーしたテキストを、メモ帳などに貼り付けて保存してください。CSVは表計算ソフトに貼り付けられます。</p>
+        <p class="note-text">コピーしたテキストを、メモ帳などに貼り付けて保存してください。CSVは表計算ソフトに貼り付けられます。</p>
       </div>
       <details class="more"><summary>バックアップから復元する</summary>
-        <div class="stack">
+        <div style="display:grid;gap:var(--s3);padding-top:var(--s4)">
           <label class="field"><span>バックアップ用のテキストを貼り付け</span><textarea id="restore-text" placeholder='{"version":2, ...}'></textarea></label>
           <label class="field"><span>またはファイルを選ぶ</span><input type="file" id="restore-file" accept=".json,.txt,application/json,text/plain"></label>
           <div class="btn-row"><button type="button" class="btn" id="restore-btn">足あとを復元する（今の記録に追加）</button></div>
-          <p class="small muted">同じ記録は重複して追加されません。今の記録は消えません。</p>
+          <p class="note-text">同じ記録は重複して追加されません。今の記録は消えません。</p>
           <p class="saved-msg" id="restore-msg" aria-live="polite"></p>
         </div>
       </details>
@@ -876,11 +869,11 @@ function renderLog() {
     const msg = $('#restore-msg');
     try {
       const data = JSON.parse($('#restore-text').value);
-      const logs = Array.isArray(data) ? data : data.logs;
-      if (!Array.isArray(logs)) throw new Error('logs');
+      const logs2 = Array.isArray(data) ? data : data.logs;
+      if (!Array.isArray(logs2)) throw new Error('logs');
       const ids = new Set(state.logs.map((l) => l.id));
       let added = 0;
-      logs.forEach((l) => { if (l && l.id && l.game && !ids.has(l.id)) { state.logs.push(Object.assign({ child: '', words: '', next: '', skills: [], memo: '', date: today() }, l)); ids.add(l.id); added++; } });
+      logs2.forEach((l) => { if (l && l.id && l.game && !ids.has(l.id)) { state.logs.push(Object.assign({ child: '', words: '', next: '', skills: [], memo: '', date: today() }, l)); ids.add(l.id); added++; } });
       (data.children || []).forEach((c) => { if (!state.children.includes(c)) state.children.push(c); });
       (data.fav || []).forEach((f) => { if (byId[f] && !state.fav.includes(f)) state.fav.push(f); });
       save(); renderLog(); toast(`${added}件の足あとを復元しました`);
@@ -908,7 +901,7 @@ document.addEventListener('click', (e) => {
   if (age) { state.find.mode = 'home'; state.find.home.age = age.dataset.age; save(); }
   if (e.target.closest('[data-zk-reset]')) { Object.assign(state.zukan, { q: '', age: '', type: '', skills: [], fav: false }); save(); renderZukan(); return; }
   const jump = e.target.closest('[data-jump]');
-  if (jump) { e.preventDefault(); const t = document.getElementById(jump.getAttribute('href').slice(1)); if (t) { t.scrollIntoView({ block: 'start' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); } return; }
+  if (jump) { e.preventDefault(); const t = document.getElementById(jump.getAttribute('href').slice(1)); if (t) { t.scrollIntoView({ block: 'start' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); const d = jump.closest('details'); if (d) d.open = false; } return; }
   const del = e.target.closest('[data-del]');
   if (del) {
     if (!del.classList.contains('armed')) {
@@ -932,7 +925,7 @@ document.addEventListener('click', (e) => {
   }
   const exp = e.target.closest('[data-export]');
   if (exp) {
-    const box = $('#export-box'); box.hidden = false;
+    $('#export-box').hidden = false;
     const json = exp.dataset.export === 'json';
     $('#export-label').textContent = json ? 'バックアップ用のテキスト' : '表計算用（CSV）のテキスト';
     $('#export-text').value = json ? JSON.stringify({ version: 2, exported: today(), logs: state.logs, children: state.children, fav: state.fav }, null, 1) : csvOf([...state.logs].sort((a, b) => a.date.localeCompare(b.date)));
@@ -949,7 +942,7 @@ function route() {
   if (h.startsWith('skill-')) view = 'skills';
   if (h.startsWith('study-')) view = 'research';
   if (h === 'about') view = 'home';
-  if (h.startsWith('d-') && last === 'game') return; // 詳細ページ内の移動
+  if ((h.startsWith('d-') && last === 'game') || (h === 'results' && last === 'find')) return;
   $$('.view[id^="view-"]').forEach((s) => { s.hidden = s.id !== `view-${view}`; });
   $('#hero').hidden = view !== 'home';
   const navKey = view === 'game' ? 'zukan' : view === 'research' ? 'skills' : view;
