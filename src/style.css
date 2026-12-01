@@ -92,3 +92,14 @@ svg.graph { width: 100%; height: auto; aspect-ratio: 1; background: var(--card);
   .layout { display: block; }
   .card { border-color: #ccc; break-inside: avoid; }
 }
+
+/* パスワード画面 */
+.gate { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 16px; }
+.gate[hidden] { display: none; }
+.gate-card { width: 100%; max-width: 360px; display: grid; gap: 10px; }
+.gate-card input[type=password] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; }
+.gate-err { color: var(--advanced); font-size: 13px; min-height: 1.2em; margin: 0; }
+.sr-only { position: absolute; left: -9999px; }
+.forget { font-size: 12px; color: var(--sub); text-align: center; margin-top: 24px; }
+.forget button { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 0; }
+@media print { .gate { display: none !important; } }

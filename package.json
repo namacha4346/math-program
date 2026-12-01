@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node tests/m1-3.test.mjs",
     "docs": "node scripts/build-curriculum-doc.mjs",
-    "start": "python3 -m http.server 8000"
+    "start": "python3 -m http.server 8000",
+    "set-password": "node scripts/set-password.mjs"
   }
 }

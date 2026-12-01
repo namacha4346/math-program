@@ -7,10 +7,22 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <link rel="stylesheet" href="src/style.css">
+<script type="module" src="src/gate.js"></script>
 <script type="module" src="src/app.js"></script>
 </head>
 <body>
-<div class="wrap">
+<div id="gate" class="gate" hidden>
+  <form id="gate-form" class="card gate-card">
+    <h1>数学問題メーカー</h1>
+    <p class="muted">利用にはパスワードが必要です。</p>
+    <label for="gate-pw" class="sr-only">パスワード</label>
+    <input id="gate-pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="パスワード" required>
+    <label class="check"><input id="gate-remember" type="checkbox"> この端末に保存する（次回から入力不要）</label>
+    <p id="gate-err" class="gate-err" role="alert"></p>
+    <button type="submit" class="btn primary">開く</button>
+  </form>
+</div>
+<div class="wrap" id="app" hidden>
   <header class="top">
     <h1>数学問題メーカー <span class="beta">試作版</span></h1>
     <p class="muted">分野・難度・内容・問題数を選ぶと問題を自動で作ります。答え・解説・類題つき。グラフを動かして調べることもできます。</p>
