@@ -87,7 +87,8 @@ const top = [
   B("bookmark", "", { url: DASH, title: "進捗ダッシュボード" }),
   B("bookmark", "", { url: "https://github.com/namacha4346/math-program", title: "GitHub リポジトリ" }),
 ];
-pages.unshift({ id: TOP, mp: true, parent: null, space: "me", title: "数学問題アプリ 進捗", icon: "📐", order: CREATED, created: CREATED, updated: now, blocks: top });
+// ひらき帳の本棚の「開発」の棚に並べる（kind: "event" ＋ cat: "dev"。place は「リンク・置き場所」）
+pages.unshift({ id: TOP, mp: true, kind: "event", cat: "dev", place: APP, eventDate: "", parent: null, space: "me", title: "数学問題アプリ 進捗", icon: "📐", order: CREATED, created: CREATED, updated: now, blocks: top });
 
 const dir = new URL("progress/hiraki/", root);
 rmSync(dir, { recursive: true, force: true });
