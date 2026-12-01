@@ -24,10 +24,10 @@ const paramTheme = {
   name: "文字を含む放物線",
   description: "f(x) = x² − 2ax + a + c を題材に、代入した計算から、最小値の場合分け・解の配置まで",
   build(r) {
-    const r2 = r.pick([2, 3, 4]), c = r2 * (r2 - 1), r1 = 1 - r2; // a^2 - a - c = (a - r1)(a - r2)
+    const r2 = r.pick([2, 3, 4, 5]), c = r2 * (r2 - 1), r1 = 1 - r2; // a^2 - a - c = (a - r1)(a - r2)
     const cand = [];
-    for (let a = -6; a <= 6; a++) if (a !== 0 && (a < r1 || a > r2)) cand.push(a);
-    return { r1, r2, c, a0: r.pick(cand), L: r.pick([2, 3]) };
+    for (let a = -8; a <= 8; a++) if (a !== 0 && (a < r1 || a > r2)) cand.push(a);
+    return { r1, r2, c, a0: r.pick(cand), L: r.pick([2, 3, 4]) };
   },
   intro: ({ c }) => `$a$ を定数とし、$f(x) = x^2 - 2ax + a ${signed(c)}$ とする。放物線 $y = f(x)$ について、次の問いに答えよ。`,
   graph: ({ c, L, r1 }) => ({
@@ -118,6 +118,39 @@ const paramTheme = {
       },
     },
     {
+      id: "touch", name: "x 軸に接する条件と接点", b: 56,
+      make({ r1, r2, c }) {
+        return {
+          question: "放物線 $y = f(x)$ が $x$ 軸に接するような $a$ の値と、そのときの接点の座標を求めよ。",
+          answer: `$a = ${r1}$ のとき接点 $${pt(r1, 0)}$、$a = ${r2}$ のとき接点 $${pt(r2, 0)}$`,
+          steps: [
+            { text: "$x$ 軸に接する条件は、$f(x) = 0$ の判別式 $D$ が $D = 0$ となること。" },
+            { text: "$\\frac{D}{4}$ を計算する。", math: `\\frac{D}{4} = a^2 - (a ${signed(c)}) = ${factor(r1, "a")}${factor(r2, "a")} = 0` },
+            { text: `よって $a = ${r1},\\ ${r2}$。` },
+            { text: "接点は放物線の頂点なので、接点の $x$ 座標は軸の位置 $x = a$ と等しい。" },
+            { text: `$a = ${r1}$ のとき接点 $${pt(r1, 0)}$、$a = ${r2}$ のとき接点 $${pt(r2, 0)}$。` },
+          ],
+          check: { type: "paramRoots", coefFn: (t) => [1, -2 * t, t + c], cond: "touch", pred: (t) => t === r1 || t === r2, tRange: [r1 - 5, r2 + 5],
+            contact: { r1, r2 } },
+        };
+      },
+    },
+    {
+      id: "split", name: "解の配置（1 をはさむ）", b: 63,
+      make({ r1, c }) {
+        return {
+          question: "方程式 $f(x) = 0$ が $1$ より大きい解と $1$ より小さい解を1つずつもつような $a$ の値の範囲を求めよ。",
+          answer: `$a > ${1 + c}$`,
+          steps: [
+            { text: "$y = f(x)$ のグラフは下に凸。$x = 1$ のときの値が負なら、グラフは $x = 1$ の左右で必ず $x$ 軸と交わる。" },
+            { text: "よって条件は $f(1) < 0$ だけでよい（判別式を調べる必要はない）。", math: `f(1) = 1 - 2a + a ${signed(c)} = ${poly1(-1, 1 + c, "a")} < 0` },
+            { text: `これを解いて $a > ${1 + c}$。` },
+          ],
+          check: { type: "paramRoots", coefFn: (t) => [1, -2 * t, t + c], cond: "split", threshold: 1, pred: (t) => t > 1 + c, tRange: [r1 - 5, c + 6] },
+        };
+      },
+    },
+    {
       id: "min-case", name: "最小値の場合分け", b: 60,
       make({ c, L }) {
         const f0 = poly1(1, c, "a"), fv = poly2(-1, 1, c, "a"), fL = poly1(1 - 2 * L, L * L + c, "a");
@@ -179,30 +212,38 @@ const paramTheme = {
 // =====================================================================
 // テーマ2：長方形の面積（文章題）  周の長さ 2P、縦 x、面積 S = x(P - x)
 // =====================================================================
+// 場面（単位も変わる）
+const SCENES = [
+  { unit: "cm", intro: (L) => `周の長さが $${L}$ cm の長方形がある。縦の長さを $x$ cm、面積を $S$ cm² とする。` },
+  { unit: "cm", intro: (L) => `長さ $${L}$ cm のひもを使って長方形を作る。縦の長さを $x$ cm、面積を $S$ cm² とする。` },
+  { unit: "m", intro: (L) => `長さ $${L}$ m のロープで、長方形の花だんを囲む。縦の長さを $x$ m、面積を $S$ m² とする。` },
+];
+
 const areaTheme = {
   id: "m1-3-set-area",
   unitId: UNIT,
   name: "長方形の面積（文章題）",
   description: "周の長さが決まった長方形の面積を二次関数で表し、最大値・不等式・動く範囲の最大値まで",
   build(r) {
-    const P = r.pick([8, 10, 12, 14, 16, 20]);
+    const P = r.pick([6, 8, 10, 12, 14, 16, 18, 20, 24]);
     const x1 = r.int(1, P / 2 - 1);
     const u = r.int(1, P / 2 - 2);
     const v = r.int(u + 2, P - 2);
-    return { P, x1, u, v };
+    const scene = r.pick(SCENES);
+    return { P, x1, u, v, scene, unit: scene.unit };
   },
-  intro: ({ P }) => `周の長さが $${2 * P}$ cm の長方形がある。縦の長さを $x$ cm、面積を $S$ cm² とする。`,
+  intro: ({ P, scene }) => scene.intro(2 * P),
   graph: ({ P }) => ({ f: (x) => -x * x + P * x, domain: () => [0, P] }),
   items: [
     {
       id: "width", name: "横の長さを式で表す", b: 36,
-      make({ P }) {
+      make({ P, unit }) {
         return {
           question: "横の長さを $x$ を用いて表せ。",
-          answer: `$${P} - x$（cm）`,
+          answer: `$${P} - x$（${unit}）`,
           steps: [
             { text: "縦と横の長さの和は、周の長さの半分。", math: `x + (\\text{横}) = ${2 * P} \\div 2 = ${P}` },
-            { text: `よって横の長さは $${P} - x$ cm。` },
+            { text: `よって横の長さは $${P} - x$ ${unit}。` },
           ],
           check: { type: "perimeter", P, width: (x) => P - x },
         };
@@ -224,11 +265,11 @@ const areaTheme = {
     },
     {
       id: "area-max", name: "面積の最大値", b: 50,
-      make({ P }) {
+      make({ P, unit }) {
         const h = P / 2, top = (P * P) / 4;
         return {
           question: "$S$ が最大となる $x$ の値と、$S$ の最大値を求めよ。",
-          answer: `$x = ${h}$ のとき最大値 $${top}$（cm²）`,
+          answer: `$x = ${h}$ のとき最大値 $${top}$（${unit}²）`,
           steps: [
             { text: "平方完成する。", math: `S = ${poly2(-1, P, 0)} = -(x - ${h})^2 + ${top}` },
             { text: `$0 < x < ${P}$ の範囲に頂点 $x = ${h}$ が含まれるので、$x = ${h}$ のとき最大値 $${top}$。このとき縦と横が等しく、正方形になる。` },
@@ -255,10 +296,10 @@ const areaTheme = {
     },
     {
       id: "area-ineq", name: "面積が一定以上になる範囲", b: 57,
-      make({ P, x1 }) {
+      make({ P, x1, unit }) {
         const A = x1 * (P - x1), x2 = P - x1;
         return {
-          question: `面積 $S$ が $${A}$ cm² 以上となるような $x$ の値の範囲を求めよ。`,
+          question: `面積 $S$ が $${A}$ ${unit}² 以上となるような $x$ の値の範囲を求めよ。`,
           answer: `$${x1} \\leqq x \\leqq ${x2}$`,
           steps: [
             { text: "不等式をつくって整理する。", math: `${poly2(-1, P, 0)} \\geqq ${A} \\quad \\Rightarrow \\quad ${poly2(1, -P, A)} \\leqq 0` },

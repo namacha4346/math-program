@@ -110,6 +110,52 @@ export const checks = {
       assert.equal(c.pred(t), rootCond(c.cond, realRoots(c.coefFn(t)), c.threshold), `条件 ${c.cond} (t=${t})`);
     }
   },
+  reflect(c) {
+    const f = F(c.orig), g = F(c.ans);
+    const h = { x: (x) => -f(x), y: (x) => f(-x), o: (x) => -f(-x) }[c.sym];
+    for (const x of SAMPLE) near(g(x), h(x), `対称移動 (${c.sym})`);
+  },
+  translateReflect(c) {
+    const f = F(c.orig), g = F(c.ans);
+    const m = (x) => f(x - c.s) + c.t;
+    const h = { x: (x) => -m(x), y: (x) => m(-x), o: (x) => -m(-x) }[c.sym];
+    for (const x of SAMPLE) near(g(x), h(x), "平行移動してから対称移動");
+  },
+  moveThrough(c) {
+    // C を (s, t) だけ平行移動した放物線が2点を通るか
+    const f = (x) => c.A * (x - c.p) ** 2 + c.q;
+    const g = (x) => f(x - c.s) + c.t;
+    for (const [x, y] of c.pts) near(g(x), y, "移動後の放物線が点を通る");
+  },
+  tangentThrough(c) {
+    assert.equal(c.answers.length, 2, "答えは2つ");
+    for (const co of c.answers) {
+      assert.equal(co[0], c.A, "x^2 の係数は変わらない");
+      assert.equal(realRoots(co).length, 1, "x 軸に接する");
+      near(F(co)(c.x0), c.y0, "点を通る");
+    }
+    assert.notDeepEqual(c.answers[0], c.answers[1], "2つの答えは異なる");
+  },
+  paramIneq(c) {
+    for (let a = -4; a <= 6; a += 0.25)
+      for (let x = -6; x <= 8; x += 0.25) assert.equal(c.pred(a, x), c.truth(a, x), `不等式の解 (a=${a}, x=${x})`);
+  },
+  existsX(c) {
+    for (let a = c.m - 4; a <= c.r2 + 3; a += 0.25) {
+      let ok = false;
+      for (let x = c.r1 - 2; x <= c.r2 + 2 && !ok; x += 0.001) {
+        ok = x > c.r1 && x < c.r2 && (x - c.m) * (x - a) <= 0;
+      }
+      assert.equal(c.pred(a), ok, `同時に満たす x の存在 (a=${a})`);
+    }
+  },
+  intCount(c) {
+    for (let a = c.m - 4; a <= c.r2 + 3; a += 0.25) {
+      let n = 0;
+      for (let x = c.r1 - 5; x <= c.r2 + 5; x++) if (x > c.r1 && x < c.r2 && (x - c.m) * (x - a) <= 0) n++;
+      assert.equal(c.pred(a), n === c.count, `整数解の個数 (a=${a}, ${n}個)`);
+    }
+  },
   perimeter(c) {
     for (let x = 0.5; x < c.P; x += 0.5) near(2 * (x + c.width(x)), 2 * c.P, "周の長さ");
   },

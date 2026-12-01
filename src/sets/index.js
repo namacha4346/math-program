@@ -1,6 +1,8 @@
 // 大問テーマの一覧。新しい単元の大問を作ったらここに追加する
 import m13 from "./m1-3.js";
+import m13move from "./m1-3-move.js";
+import m13ineq from "./m1-3-ineq.js";
 
-export const THEMES = [...m13];
+export const THEMES = [...m13, ...m13move, ...m13ineq];
 export const themesOf = (unitId) => THEMES.filter((t) => t.unitId === unitId);
 export const themeById = (id) => THEMES.find((t) => t.id === id);
