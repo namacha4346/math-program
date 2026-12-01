@@ -24,6 +24,7 @@
   --g-heart: #c75a26;
   --g-open: #7c55b8;
   --danger: #b3362d;
+  --water: #d6eaf0; --water-deep: #b9dbe5; --ice: #ffffff; --bar-other: #a7b2b0; --grid: #e3e8e2;
   --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
   --font-body: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
   --radius: 14px;
@@ -33,14 +34,16 @@
   :root:not([data-theme="light"]) {
     --bg: #111a1b; --surface: #192426; --sunk: #213032; --ink: #e5eeec; --muted: #9fb2b0; --line: #2d3d3f;
     --accent: #5cb6bf; --accent-ink: #0c1718;
-    --g-goal: #6ea3e0; --g-people: #5fbf86; --g-heart: #ef8f5c; --g-open: #b195e6; --danger: #ef7a70;
+    --g-goal: #5a93d4; --g-people: #4bab73; --g-heart: #de7a47; --g-open: #a083d6; --danger: #ef7a70;
+    --water: #173540; --water-deep: #10272f; --ice: #2b3c3f; --bar-other: #5f6e6e; --grid: #2a383a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #111a1b; --surface: #192426; --sunk: #213032; --ink: #e5eeec; --muted: #9fb2b0; --line: #2d3d3f;
   --accent: #5cb6bf; --accent-ink: #0c1718;
-  --g-goal: #6ea3e0; --g-people: #5fbf86; --g-heart: #ef8f5c; --g-open: #b195e6; --danger: #ef7a70;
+  --g-goal: #5a93d4; --g-people: #4bab73; --g-heart: #de7a47; --g-open: #a083d6; --danger: #ef7a70;
+    --water: #173540; --water-deep: #10272f; --ice: #2b3c3f; --bar-other: #5f6e6e; --grid: #2a383a;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -166,7 +169,8 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 /* 非認知能力 */
 .group { display: grid; gap: 14px; }
 .group-title { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
-.group-title h2 { font-size: 22px; color: var(--gc); }
+.group-title h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+.group-title h2::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--gc); }
 .skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
 .skill { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--gc); border-radius: 12px; padding: 16px; display: grid; gap: 10px; align-content: start; }
 .skill h3 { font-size: 18px; }
@@ -189,7 +193,7 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 .block h2 { font-size: 18px; margin-bottom: 10px; }
 .grows { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
 .grows li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.grows b { font-family: var(--font-display); color: var(--gc); display: block; }
+.grows b { font-family: var(--font-display); display: block; }
 .talk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
 .bubble small { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .08em; }
@@ -217,12 +221,135 @@ textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
 footer { border-top: 1px solid var(--line); padding-block: 20px 32px; font-size: 12.5px; color: var(--muted); }
 footer .wrap { display: grid; gap: 6px; }
 
+
+/* ===== はじめに（なぜ非認知能力？） ===== */
+.why-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 28px; align-items: center; }
+.why-hero h1 { font-size: clamp(28px, 4.4vw, 42px); font-weight: 900; word-break: keep-all; overflow-wrap: anywhere; }
+.why-hero .lead { font-size: 16px; max-width: 30em; }
+.figure { display: grid; gap: 10px; min-width: 0; }
+.figure svg { width: 100%; height: auto; display: block; }
+.figcap { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.svg-text { fill: var(--ink); font-family: var(--font-body); }
+.svg-muted { fill: var(--muted); font-family: var(--font-body); }
+.svg-display { fill: var(--ink); font-family: var(--font-display); font-weight: 900; }
+
+.chapter { display: grid; gap: 18px; padding-top: 8px; border-top: 1px solid var(--line); }
+.chapter-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: baseline; }
+.chapter-num { grid-row: span 2; font-family: var(--font-display); font-weight: 900; font-size: 15px; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 3px 12px; align-self: start; margin-top: 4px; white-space: nowrap; }
+.chapter-head h2 { font-size: clamp(21px, 3vw, 26px); }
+.chapter-head p { max-width: 44em; }
+.two { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+
+/* ペリー就学前計画の棒グラフ */
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.chart h3 { font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 10px; border-radius: 3px; background: var(--c); }
+.hbars { display: grid; gap: 16px; }
+.hb-row { display: grid; gap: 6px; }
+.hb-label { font-size: 14px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; }
+.hb-label small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.hb-track { position: relative; padding-right: 48px; background-origin: content-box; background-clip: content-box; display: grid; gap: 2px; background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px); background-size: 25% 100%; padding-block: 2px; }
+.hb { display: flex; align-items: center; gap: 8px; height: 22px; }
+.hb i { display: block; height: 16px; background: var(--c); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hb b { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.hb-axis { padding-right: 48px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.datatable { font-size: 13px; }
+.datatable summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+.datatable table { border-collapse: collapse; margin-top: 8px; width: 100%; font-variant-numeric: tabular-nums; }
+.datatable th, .datatable td { border-bottom: 1px solid var(--line); padding: 5px 8px; text-align: left; }
+.datatable td + td, .datatable th + th { text-align: right; }
+
+.callout { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display: grid; gap: 8px; }
+.callout h3 { font-size: 16px; }
+.callout .big { font-family: var(--font-display); font-weight: 900; font-size: 18px; line-height: 1.5; }
+.callout .src { font-size: 12px; color: var(--muted); }
+
+/* 学びのサイクル・流れ図 */
+.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px; counter-reset: step; }
+.flow li { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: grid; gap: 8px; align-content: start; }
+.flow li::after { content: ""; position: absolute; right: -17px; top: 50%; width: 10px; height: 10px; border-top: 2.5px solid var(--muted); border-right: 2.5px solid var(--muted); transform: translateY(-50%) rotate(45deg); }
+.flow li:last-child::after { display: none; }
+.flow .scene { font-size: 13px; color: var(--muted); }
+.flow b { font-family: var(--font-display); font-size: 15px; line-height: 1.4; }
+.reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.reason { display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; background: var(--sunk); }
+.reason h3 { font-size: 16px; }
+.reason p { font-size: 14px; }
+.formula { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.formula > div { flex: 1 1 180px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.formula > span { align-self: center; font-family: var(--font-display); font-weight: 900; font-size: 24px; color: var(--muted); }
+.formula small { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .08em; }
+.formula b { font-family: var(--font-display); font-size: 16px; }
+.formula p { font-size: 13.5px; }
+.formula .f-result { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.formula .f-result small, .formula .f-result p { color: var(--accent-ink); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* ===== 10の力：地図・対応表・ステップ ===== */
+.skillmap { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.skillmap .hub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 132px; height: 132px; border-radius: 50%; background: var(--ink); color: var(--bg); display: grid; place-items: center; text-align: center; font-family: var(--font-display); font-weight: 900; font-size: 17px; line-height: 1.35; z-index: 1; box-shadow: 0 0 0 8px var(--bg); }
+.zone { border-radius: 18px; padding: 18px; display: grid; gap: 10px; align-content: start; background: color-mix(in srgb, var(--gc) 11%, var(--surface)); border: 1.5px solid color-mix(in srgb, var(--gc) 45%, transparent); min-height: 150px; }
+.zone:nth-child(2) { padding-right: 84px; } .zone:nth-child(3) { padding-left: 84px; }
+.zone:nth-child(4) { padding-right: 84px; } .zone:nth-child(5) { padding-left: 84px; }
+.zone h3 { font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.zone h3::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--gc); }
+.zone p { font-size: 13px; color: var(--muted); }
+.zone .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.zone .pills a { text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent); border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 700; }
+.zone .pills a:hover { background: color-mix(in srgb, var(--gc) 20%, var(--surface)); }
+
+.matrix-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.matrix { border-collapse: separate; border-spacing: 0; font-size: 13px; min-width: 640px; width: 100%; }
+.matrix th, .matrix td { padding: 0; text-align: center; border-bottom: 1px solid var(--grid); }
+.matrix thead th { background: var(--surface); }
+.matrix .gband th { height: 8px; background: var(--gc); border-bottom: 0; }
+.matrix .sk th { writing-mode: vertical-rl; text-orientation: upright; font-weight: 700; padding: 8px 0; height: 7.5em; vertical-align: bottom; letter-spacing: .02em; font-size: 12.5px; }
+.matrix .sk th a { color: var(--ink); text-decoration: none; }
+.matrix .sk th a:hover { color: var(--accent); }
+.matrix tbody th { position: sticky; left: 0; background: var(--surface); text-align: left; padding: 6px 12px; white-space: nowrap; font-weight: 700; z-index: 1; border-right: 1px solid var(--line); }
+.matrix tbody th a { color: var(--ink); text-decoration: none; }
+.matrix tbody th small { color: var(--muted); font-weight: 400; margin-left: 6px; font-variant-numeric: tabular-nums; }
+.matrix tbody tr:hover th, .matrix tbody tr:hover td { background: var(--sunk); }
+.matrix td { width: 44px; height: 34px; }
+.matrix td.gstart, .matrix th.gstart { border-left: 1px solid var(--line); }
+.mdot { display: inline-block; border-radius: 50%; vertical-align: middle; }
+.mdot.w3 { width: 18px; height: 18px; background: var(--gc); }
+.mdot.w2 { width: 12px; height: 12px; background: var(--gc); }
+.mdot.w1 { width: 10px; height: 10px; border: 2px solid var(--gc); }
+.mlegend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; align-items: center; }
+.mlegend span { display: inline-flex; align-items: center; gap: 6px; --gc: var(--muted); }
+
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 2px; }
+.steps div { position: relative; padding: 8px 10px 8px 12px; font-size: 12.5px; line-height: 1.55; background: color-mix(in srgb, var(--gc) calc(var(--k) * 1%), var(--surface)); border: 1px solid color-mix(in srgb, var(--gc) 30%, transparent); }
+.steps div + div { border-left: 0; }
+.steps div:first-child { border-radius: 10px 0 0 10px; } .steps div:last-child { border-radius: 0 10px 10px 0; }
+.steps small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); }
+
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 12.5px; line-height: 1.5; padding: 6px 10px; border-radius: 8px; max-width: 260px; box-shadow: 0 6px 20px -8px rgba(0,0,0,.4); }
+
 @media (max-width: 860px) {
+  .why-hero, .two { grid-template-columns: minmax(0, 1fr); }
+  .flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .flow li:nth-child(3)::after { display: none; }
+  .reasons { grid-template-columns: minmax(0, 1fr); }
   .hero, .detail-grid, .log-layout { grid-template-columns: minmax(0, 1fr); }
   .filters .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters .row .search { grid-column: 1 / -1; }
 }
 @media (max-width: 560px) {
+  .flow { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .chapter-head { grid-template-columns: minmax(0, 1fr); }
+  .chapter-head .chapter-num { grid-row: auto; width: fit-content; }
+  .flow li:nth-child(3)::after { display: block; }
+  .flow li::after { right: auto; left: 24px; top: auto; bottom: -15px; transform: rotate(135deg); }
+  .skillmap { grid-template-columns: minmax(0, 1fr); }
+  .skillmap .hub { position: static; transform: none; width: auto; height: auto; border-radius: 14px; padding: 12px; box-shadow: none; }
+  .zone:nth-child(n) { padding: 16px; min-height: 0; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps div + div { border-left: 1px solid color-mix(in srgb, var(--gc) 30%, transparent); border-top: 0; }
+  .steps div:first-child { border-radius: 10px 10px 0 0; } .steps div:last-child { border-radius: 0 0 10px 10px; }
   .row { grid-template-columns: minmax(0, 1fr); }
   .wizard .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .talk { grid-template-columns: minmax(0, 1fr); }
@@ -238,15 +365,16 @@ footer .wrap { display: grid; gap: 6px; }
 
 <header class="top gutter">
   <div class="wrap">
-    <a class="brand" href="#home" aria-label="育つボードゲーム図鑑 ホーム">
+    <a class="brand" href="#why" aria-label="育つボードゲーム図鑑 はじめに">
       <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       育つボードゲーム図鑑
     </a>
     <nav class="nav" aria-label="メニュー">
-      <a href="#home" data-nav="home">ホーム</a>
-      <a href="#find" data-nav="find">ゲームをさがす</a>
-      <a href="#skills" data-nav="skills">非認知能力とは</a>
-      <a href="#log" data-nav="log">ふりかえり記録</a>
+      <a href="#why" data-nav="why">はじめに</a>
+      <a href="#home" data-nav="home">おすすめ</a>
+      <a href="#find" data-nav="find">ゲーム一覧</a>
+      <a href="#skills" data-nav="skills">10の力</a>
+      <a href="#log" data-nav="log">記録</a>
     </nav>
   </div>
 </header>
@@ -254,8 +382,106 @@ footer .wrap { display: grid; gap: 6px; }
 <main class="gutter">
   <div class="wrap">
 
+    <!-- はじめに -->
+    <section id="view-why" class="view" aria-label="はじめに" hidden>
+      <div class="why-hero">
+        <div class="hero-copy">
+          <span class="eyebrow">はじめに</span>
+          <h1>なぜ、いま<wbr>「非認知能力」<wbr>なのか。</h1>
+          <p class="lead">テストの点数や知識のように、目に見えて測りやすい力を「認知能力」といいます。その下で支えているのが、やり抜く力、がまんする力、人と協力する力、気持ちを立て直す力などの「非認知能力」です。氷山にたとえると、水の上に見えている部分はほんの一部です。</p>
+          <div class="cta"><a class="btn primary" href="#why-1">なぜ大切なのかを見る</a><a class="btn" href="#home">ゲームを探す</a></div>
+        </div>
+        <figure class="figure" style="margin:0">
+          <svg viewBox="0 0 480 410" role="img" aria-labelledby="ice-t ice-d">
+            <title id="ice-t">氷山モデル</title>
+            <desc id="ice-d">水の上に見える小さな部分が認知能力（テストの点・知識）、水の下の大きな部分が非認知能力（目標に向かう力、人と関わる力、気持ちと付き合う力、世界をひろげる力）。</desc>
+            <rect x="0" y="118" width="480" height="292" rx="16" fill="var(--water)"/>
+            <rect x="0" y="300" width="480" height="110" rx="16" fill="var(--water-deep)" opacity=".6"/>
+            <path d="M0 118 Q 30 112 60 118 T 120 118 T 180 118 T 240 118 T 300 118 T 360 118 T 420 118 T 480 118" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            <polygon points="236,118 282,46 300,30 322,52 352,82 378,118" fill="var(--ice)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+            <polygon points="160,134 236,118 378,118 436,150 462,232 440,318 362,384 186,392 74,330 52,236 92,168" fill="var(--ice)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" opacity=".92"/>
+            <text x="20" y="46" class="svg-display" font-size="19">見える力＝認知能力</text>
+            <text x="20" y="72" class="svg-muted" font-size="15">テストの点・知識・IQ</text>
+            <text x="20" y="94" class="svg-muted" font-size="15">数字で測りやすい</text>
+            <line x1="190" y1="60" x2="268" y2="78" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <text x="257" y="166" text-anchor="middle" class="svg-display" font-size="19">見えにくい力＝非認知能力</text>
+            <g font-size="17" class="svg-text">
+              <circle cx="128" cy="204" r="8" fill="var(--g-goal)"/><text x="144" y="210" class="svg-text">目標に向かう力</text>
+              <circle cx="128" cy="244" r="8" fill="var(--g-people)"/><text x="144" y="250" class="svg-text">人と関わる力</text>
+              <circle cx="128" cy="284" r="8" fill="var(--g-heart)"/><text x="144" y="290" class="svg-text">気持ちと付き合う力</text>
+              <circle cx="128" cy="324" r="8" fill="var(--g-open)"/><text x="144" y="330" class="svg-text">世界をひろげる力</text>
+            </g>
+          </svg>
+          <figcaption class="figcap">非認知能力は、認知能力と対立するものではありません。水の下の土台が大きいほど、上に見える力も伸びやすくなります。</figcaption>
+        </figure>
+      </div>
+
+      <div class="chapter" id="why-1">
+        <div class="chapter-head"><span class="chapter-num">理由 1</span>
+          <h2>大人になってからの暮らしに、長く影響する</h2>
+          <p class="muted">1960年代のアメリカで、3〜4歳の子ども123人を2つのグループに分け、片方だけに質の高い幼児教育を行い、40歳まで追いかけた研究があります（ペリー就学前計画）。</p>
+        </div>
+        <div class="two">
+          <div class="chart" id="perry-chart"></div>
+          <div style="display:grid;gap:14px">
+            <div class="callout">
+              <h3>ふしぎな結果</h3>
+              <p class="big">IQの差は、10歳ごろにはほとんど消えていました。</p>
+              <p>それでも、学歴や収入、逮捕歴の差は40歳まで続きました。経済学者のジェームズ・ヘックマン（ノーベル経済学賞）らは、この差を生んだのは、意欲や粘り強さ、自制心などの非認知能力だと考えました。</p>
+            </div>
+            <div class="callout">
+              <h3>ほかの研究でも</h3>
+              <p>ニュージーランドで約1000人を生まれてから32歳まで追いかけた研究では、子どものころの自制心が高い人ほど、大人になってからの健康や経済的な安定につながっていました。</p>
+              <p class="src">Moffitt ほか（2011）ダニーデン研究</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chapter" id="why-2">
+        <div class="chapter-head"><span class="chapter-num">理由 2</span>
+          <h2>幼いころほど育ちやすく、積み重なる</h2>
+          <p class="muted">ヘックマンは、幼いころに身につけた力が次の学びの土台になり、「力が力を生む」と説明しました。早くから育てるほど、その後に積み重なる分が大きくなります。もちろん、何歳からでも伸ばすことはできます。</p>
+        </div>
+        <div class="two">
+          <figure class="chart" style="margin:0" id="curve-fig"></figure>
+          <figure class="chart" style="margin:0" id="cycle-fig"></figure>
+        </div>
+      </div>
+
+      <div class="chapter" id="why-3">
+        <div class="chapter-head"><span class="chapter-num">理由 3</span>
+          <h2>ボードゲームは、力を使う場面のかたまり</h2>
+          <p class="muted">非認知能力は、ドリルや説明だけでは育ちにくく、実際に「使う場面」が必要です。ボードゲームの1回には、その場面がぎゅっと詰まっています。</p>
+        </div>
+        <ol class="flow" id="flow"></ol>
+        <div class="reasons">
+          <div class="reason"><h3>安心して失敗できる</h3><p>負けても、失うのはゲームの勝ち負けだけ。悔しさや失敗を、安全な場所で何度も経験できます。</p></div>
+          <div class="reason"><h3>すぐに結果が出て、やり直せる</h3><p>1回が短いので、「次はこうしてみよう」をすぐに試せます。工夫と結果がつながりやすいのが強みです。</p></div>
+          <div class="reason"><h3>大人と子どもが対等になれる</h3><p>ルールの前ではみんな同じ。大人が負ける姿や、悔しさとの付き合い方を見せる機会にもなります。</p></div>
+        </div>
+      </div>
+
+      <div class="chapter" id="why-4">
+        <div class="chapter-head"><span class="chapter-num">大切なこと</span>
+          <h2>遊んだだけでは育たない。大人のひとことで力に変わる</h2>
+          <p class="muted">同じゲームでも、大人の関わり方で育つものが変わります。この図鑑では、ゲームごとに「遊ぶ前・遊んでいるとき・遊んだあと」の声かけをのせています。</p>
+        </div>
+        <div class="formula">
+          <div><small>遊ぶ前</small><b>めあてを伝える</b><p>「負けても、また次がある」「みんなで勝とう」</p></div>
+          <span aria-hidden="true">＋</span>
+          <div><small>遊んでいるとき</small><b>見守って、気づく</b><p>待てた、相談できた、などの瞬間を見逃さない</p></div>
+          <span aria-hidden="true">＋</span>
+          <div><small>遊んだあと</small><b>ふりかえる</b><p>「どうだった？」「次はどうする？」</p></div>
+          <span aria-hidden="true">＝</span>
+          <div class="f-result"><small>結果</small><b>経験が、力になる</b><p>できたことを自分で言葉にできると、次も使える力になります</p></div>
+        </div>
+        <div class="cta"><a class="btn primary" href="#home">年齢と伸ばしたい力から探す</a><a class="btn" href="#skills">10の力を図で見る</a></div>
+      </div>
+    </section>
+
     <!-- ホーム -->
-    <section id="view-home" class="view" aria-label="ホーム">
+    <section id="view-home" class="view" aria-label="おすすめ" hidden>
       <div class="hero">
         <div class="hero-copy">
           <span class="eyebrow">ボードゲーム × 非認知能力</span>
@@ -353,14 +579,31 @@ footer .wrap { display: grid; gap: 6px; }
     </section>
 
     <!-- 非認知能力とは -->
-    <section id="view-skills" class="view" aria-label="非認知能力とは" hidden>
+    <section id="view-skills" class="view" aria-label="10の力" hidden>
       <div class="section-head">
-        <span class="eyebrow">非認知能力とは</span>
+        <span class="eyebrow">10の力</span>
         <h2>点数では測りにくい「生きる力」</h2>
         <p style="max-width:44em">非認知能力は、テストの点数のような「認知能力」とは別の、目標に向かって取り組む力や、人と関わる力、気持ちと付き合う力のことです。OECD（経済協力開発機構）は「社会情動的スキル」と呼び、学業や仕事、健康や幸福に関わると報告しています。この図鑑では、ボードゲームで使う場面が多い10の力を、4つのまとまりに分けて紹介します。</p>
       </div>
-      <div id="skills-list" class="view"></div>
-      <p class="note">参考：OECD『Skills for Social Progress: The Power of Social and Emotional Skills』（2015年）、日本語版『社会情動的スキル　学びに向かう力』（明石書店）。この図鑑の10の力の分け方は、ボードゲームで観察しやすいように整理したもので、OECDの分類そのものではありません。</p>
+      <div>
+        <div class="section-head"><span class="eyebrow">全体の地図</span><h2>非認知能力は4つのまとまり、10の力</h2>
+          <p class="muted small">力の名前を押すと、その力の説明に移動します。</p></div>
+        <div class="skillmap" id="skillmap"></div>
+      </div>
+      <div>
+        <div class="section-head"><span class="eyebrow">ゲームと力の対応表</span><h2>どのゲームで、どの力を使う？</h2>
+          <p class="muted small">丸が大きいほど、その力をよく使います。ゲーム名を押すと詳しいページへ移動します。横にスクロールできます。</p></div>
+        <div style="display:grid;gap:10px">
+          <div class="mlegend"><span><i class="mdot w3"></i>とても使う</span><span><i class="mdot w2"></i>よく使う</span><span><i class="mdot w1"></i>少し使う</span></div>
+          <div class="matrix-wrap" id="matrix"></div>
+        </div>
+      </div>
+      <div>
+        <div class="section-head"><span class="eyebrow">ひとつずつ見る</span><h2>10の力と、育ちの3ステップ</h2>
+          <p class="muted small">ステップは年齢ではなく、その子のペースの目安です。行ったり来たりしながら育ちます。</p></div>
+        <div id="skills-list" class="view"></div>
+      </div>
+      <p class="note">参考：ペリー就学前計画の数値は HighScope の40歳時点の報告（Schweinhart ほか, 2005）より。ヘックマンの図は、考え方を表す概念図です。<br>OECD『Skills for Social Progress: The Power of Social and Emotional Skills』（2015年）、日本語版『社会情動的スキル　学びに向かう力』（明石書店）。この図鑑の10の力の分け方は、ボードゲームで観察しやすいように整理したもので、OECDの分類そのものではありません。</p>
     </section>
 
     <!-- ふりかえり記録 -->
@@ -405,43 +648,43 @@ const GROUPS = {
 };
 
 const SKILLS = {
-  grit: { group: 'goal', name: 'やり抜く力',
+  grit: { short: 'やり抜く', group: 'goal', name: 'やり抜く力',
     desc: 'うまくいかなくても、あきらめずに最後まで取り組む力。',
     signs: '「もう1回やる」と言う。不利になっても最後まで手を考える。',
     adult: '結果より「最後までやったこと」を言葉にして認める。' },
-  control: { group: 'goal', name: '自制心',
+  control: { short: '自制心', group: 'goal', name: '自制心',
     desc: 'やりたい気持ちをいったん止めて、順番やルールを守る力。すぐ手を出さずに待つ力。',
     signs: '自分の番まで待てる。焦って出しそうになっても止まれる。',
     adult: '止まれた瞬間を見逃さずに「いま待てたね」と伝える。' },
-  plan: { group: 'goal', name: '計画する力',
+  plan: { short: '計画', group: 'goal', name: '計画する力',
     desc: '先を見通して、何手か先のために今の行動を選ぶ力。',
     signs: '「次はこうしたいから、今はこれ」と理由を話す。',
     adult: '「次はどうするつもり？」と、考えを言葉にする機会をつくる。' },
-  focus: { group: 'goal', name: '集中する力',
+  focus: { short: '集中', group: 'goal', name: '集中する力',
     desc: '目の前のことに注意を向け続ける力。気が散っても戻ってこられる力。',
     signs: '周りがにぎやかでも手元に集中できる。じっくり見比べる。',
     adult: '短いゲームから始め、集中できた時間を少しずつのばす。' },
-  coop: { group: 'people', name: '協力する力',
+  coop: { short: '協力', group: 'people', name: '協力する力',
     desc: '同じ目標に向けて、自分の役割を考えながら仲間と力を合わせる力。',
     signs: '「こうしたらどう？」と提案する。人の提案も試してみる。',
     adult: '大人が決めすぎず、子どもの案を採用する場面をつくる。' },
-  talk: { group: 'people', name: '伝える・聴く力',
+  talk: { short: '伝える・聴く', group: 'people', name: '伝える・聴く力',
     desc: '自分の考えを相手にわかるように話し、相手の話を最後まで聴く力。',
     signs: '理由をつけて話せる。相手が話し終わるのを待ってから答える。',
     adult: '「それってどういうこと？」と、もう一歩くわしく聞く。' },
-  empathy: { group: 'people', name: '相手の気持ちを考える力',
+  empathy: { short: '相手の気持ち', group: 'people', name: '相手の気持ちを考える力',
     desc: '相手が何を考え、どう感じているかを想像する力。',
     signs: '「あの人はこれを待っていそう」と相手の立場で考える。',
     adult: '「相手はどう思ったかな？」と、視点を変える問いかけをする。' },
-  reset: { group: 'heart', name: '気持ちの切り替え',
+  reset: { short: '切り替え', group: 'heart', name: '気持ちの切り替え',
     desc: '負けや失敗の悔しさを受け止めて、次に気持ちを向ける力。',
     signs: '負けても「次は勝つ」と言える。泣いても戻ってこられる。',
     adult: '悔しさを否定せず「悔しいよね」と受け止めてから、次を誘う。' },
-  confidence: { group: 'heart', name: '自信',
+  confidence: { short: '自信', group: 'heart', name: '自信',
     desc: '「自分はできる」「自分の考えには価値がある」と感じる力。',
     signs: '自分から手を挙げる。新しいゲームにも挑戦したがる。',
     adult: '勝ち負けよりも、工夫したところを具体的にほめる。' },
-  imagine: { group: 'open', name: '想像する力',
+  imagine: { short: '想像', group: 'open', name: '想像する力',
     desc: '見えないものを思い描き、新しいアイデアやお話をつくる力。',
     signs: '独自の名前やルールを思いつく。たとえ話をする。',
     adult: 'アイデアの「正しさ」より「おもしろさ」に反応する。' },
@@ -689,6 +932,8 @@ const GAMES = [
     watch: '子どもがつくった「不公平なルール」も、まずは遊んでみましょう。遊んでから一緒に直すことが学びになります。' },
 ];
 
+const STEPS = {"grit": ["大人と一緒なら、最後まで遊べる", "負けそうでも、最後までやる", "「もう1回」と自分から挑戦する"], "control": ["声をかけられて、順番を待てる", "ゲームの中なら、自分で待てる", "悔しい場面でも、ルールを守れる"], "plan": ["いまの番のことを考える", "次の番のことまで考える", "「だからこうする」と理由を話せる"], "focus": ["短いゲームを最後まで遊べる", "まわりがにぎやかでも手元に集中できる", "気がそれても、自分で戻ってこられる"], "coop": ["頼まれた役割をやる", "自分から「こうしよう」と提案する", "人の案も取り入れて決められる"], "talk": ["自分の思いを言える", "理由をつけて伝えられる", "相手の話を最後まで聴いて答えられる"], "empathy": ["自分の気持ちに気づく", "相手の気持ちを想像できる", "相手の立場で作戦を考えられる"], "reset": ["泣いても、大人と一緒に落ち着ける", "「悔しい」と言葉にできる", "「次は」と気持ちを向けられる"], "confidence": ["ほめられて、うれしいと感じる", "できたことを自分で言える", "初めてのことにも挑戦できる"], "imagine": ["見立て遊びを楽しむ", "自分だけのアイデアを出す", "アイデアで遊びやルールをつくる"]};
+
 /* ===== 保存（このブラウザだけ） ===== */
 const KEY = 'sodatsu-boardgame-v1';
 const state = (() => {
@@ -854,6 +1099,7 @@ function renderSkills() {
         return `<article class="skill" id="skill-${k}">
           <h3>${s.name}</h3>
           <p>${s.desc}</p>
+          <div class="steps" aria-label="育ちの3ステップ">${STEPS[k].map((t, i) => `<div style="--k:${[6, 14, 24][i]}"><small>ステップ${i + 1}</small>${t}</div>`).join('')}</div>
           <dl>
             <div><dt>育っているサイン</dt><dd>${s.signs}</dd></div>
             <div><dt>大人ができること</dt><dd>${s.adult}</dd></div>
@@ -875,7 +1121,7 @@ function renderGame(id) {
     .sort((a, b) => b.skills[topKey] - a.skills[topKey]).slice(0, 3);
   const today = new Date(); const ymd = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   v.innerHTML = `<div class="detail">
-    <a class="back" href="#find">← ゲームの一覧へ</a>
+    <a class="back" href="#find">← ゲーム一覧へ</a>
     <div class="detail-head">
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <span class="type ${g.type === '協力' ? 'coop' : ''}">${g.type === '協力' ? 'みんなで協力' : '対戦'}</span>
@@ -979,11 +1225,158 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-reset]')) resetFilters();
 });
 
+
+/* ===== はじめに：図とグラフ ===== */
+const PERRY = [
+  { label: '高校を卒業した', note: '', p: 77, n: 60 },
+  { label: '40歳で年収2万ドル以上', note: '', p: 60, n: 40 },
+  { label: '40歳までに5回以上逮捕された', note: '少ないほうがよい', p: 36, n: 55 },
+];
+function renderPerry() {
+  const C1 = 'var(--accent)', C2 = 'var(--bar-other)';
+  $('#perry-chart').innerHTML = `
+    <h3>40歳時点のくらし（割合）</h3>
+    <div class="legend"><span style="--c:${C1}"><i></i>幼児教育を受けたグループ</span><span style="--c:${C2}"><i></i>受けなかったグループ</span></div>
+    <div class="hbars">${PERRY.map((r) => `
+      <div class="hb-row">
+        <div class="hb-label">${r.label}${r.note ? `<small>（${r.note}）</small>` : ''}</div>
+        <div class="hb-track">
+          <div class="hb" data-tip="${r.label}｜受けたグループ：${r.p}%"><i style="--c:${C1};width:${r.p}%"></i><b>${r.p}%</b></div>
+          <div class="hb" data-tip="${r.label}｜受けなかったグループ：${r.n}%"><i style="--c:${C2};width:${r.n}%"></i><b>${r.n}%</b></div>
+        </div>
+      </div>`).join('')}
+      <div class="hb-axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+    </div>
+    <details class="datatable"><summary>数値を表で見る</summary>
+      <table><thead><tr><th>項目</th><th>受けた</th><th>受けなかった</th></tr></thead>
+      <tbody>${PERRY.map((r) => `<tr><td>${r.label}</td><td>${r.p}%</td><td>${r.n}%</td></tr>`).join('')}</tbody></table>
+    </details>
+    <p class="figcap">出典：HighScope Perry Preschool Study（40歳時点の追跡、Schweinhart ほか 2005）。受けたグループ58人、受けなかったグループ65人。</p>`;
+}
+
+function renderCurve() {
+  const W = 480, H = 300, L = 52, R = 20, T = 30, B = 70;
+  const pw = W - L - R, ph = H - T - B;
+  const pts = [];
+  for (let i = 0; i <= 40; i++) {
+    const x = i / 40; const y = 0.1 + 0.85 * Math.exp(-3.2 * x);
+    pts.push([L + x * pw, T + (1 - y) * ph]);
+  }
+  const d = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const area = `${d} L${L + pw} ${T + ph} L${L} ${T + ph} Z`;
+  const bands = [['就学前', 0, 0.28], ['学校', 0.28, 0.66], ['学校を出たあと', 0.66, 1]];
+  $('#curve-fig').innerHTML = `
+    <h3>何歳で力を育てると、効果が大きい？</h3>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ヘックマン曲線の概念図。就学前の効果がもっとも大きく、年齢が上がるにつれて小さくなる">
+      ${bands.map(([t, a, b], i) => `<rect x="${L + a * pw + (i ? 1 : 0)}" y="${T}" width="${(b - a) * pw - (i ? 1 : 0)}" height="${ph}" fill="${i % 2 ? 'var(--surface)' : 'var(--sunk)'}"/>
+        <text x="${L + ((a + b) / 2) * pw}" y="${T + ph + 24}" text-anchor="middle" class="svg-text" font-size="15">${t}</text>`).join('')}
+      <path d="${area}" fill="var(--accent)" opacity=".14"/>
+      <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="${pts[3][0]}" cy="${pts[3][1]}" r="6" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+      <text x="${pts[3][0] + 14}" y="${pts[3][1] + 4}" class="svg-text" font-size="14" font-weight="700">いちばん大きい</text>
+      <line x1="${L}" y1="${T}" x2="${L}" y2="${T + ph}" stroke="var(--muted)" stroke-width="1.5"/>
+      <line x1="${L}" y1="${T + ph}" x2="${L + pw}" y2="${T + ph}" stroke="var(--muted)" stroke-width="1.5"/>
+      <text transform="translate(${L - 16} ${T + ph / 2}) rotate(-90)" text-anchor="middle" class="svg-muted" font-size="13">育てたときの効果</text>
+      <text x="${L + pw}" y="${T + ph + 52}" text-anchor="end" class="svg-muted" font-size="13">年齢 →</text>
+    </svg>
+    <figcaption class="figcap">ヘックマンの図をもとにした概念図です。数値ではなく、考え方の傾向を表しています。</figcaption>`;
+}
+
+function renderCycle() {
+  const nodes = [
+    ['やってみる', '好奇心', 'open'],
+    ['うまくいかない', '悔しい・くじけそう', 'heart'],
+    ['気持ちを立て直す', '気持ちの切り替え', 'heart'],
+    ['工夫してもう一度', 'やり抜く力・計画', 'goal'],
+    ['できた！', '自信が次につながる', 'people'],
+  ];
+  const W = 480, H = 420, cx = 240, cy = 214, r = 150, bw = 168, bh = 60;
+  const pos = nodes.map((_, i) => { const a = (-90 + i * 72) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
+  const arcs = pos.map((_, i) => {
+    const a1 = (-90 + i * 72 + 22) * Math.PI / 180, a2 = (-90 + (i + 1) * 72 - 22) * Math.PI / 180;
+    const rr = r - 6;
+    return `<path d="M${cx + rr * Math.cos(a1)} ${cy + rr * Math.sin(a1)} A${rr} ${rr} 0 0 1 ${cx + rr * Math.cos(a2)} ${cy + rr * Math.sin(a2)}" fill="none" stroke="var(--muted)" stroke-width="2.5" marker-end="url(#arrow)"/>`;
+  }).join('');
+  const nodeColor = (g) => (g === 'people' ? 'var(--accent)' : GROUPS[g].color);
+  $('#cycle-fig').innerHTML = `
+    <h3>非認知能力が「学び」を回す</h3>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="学びのサイクル：やってみる、うまくいかない、気持ちを立て直す、工夫してもう一度、できた、そしてまたやってみる">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker></defs>
+      ${arcs}
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" class="svg-display" font-size="18">くり返すほど</text>
+      <text x="${cx}" y="${cy + 22}" text-anchor="middle" class="svg-display" font-size="18">力が育つ</text>
+      ${nodes.map(([t, sub, g], i) => { const [x, y] = pos[i]; return `
+        <g transform="translate(${x - bw / 2} ${y - bh / 2})">
+          <rect width="${bw}" height="${bh}" rx="12" fill="var(--surface)" stroke="${nodeColor(g)}" stroke-width="2"/>
+          <rect width="8" height="${bh}" rx="4" fill="${nodeColor(g)}"/>
+          <text x="${bw / 2 + 4}" y="26" text-anchor="middle" class="svg-display" font-size="17">${t}</text>
+          <text x="${bw / 2 + 4}" y="47" text-anchor="middle" class="svg-muted" font-size="13">${sub}</text>
+        </g>`; }).join('')}
+    </svg>
+    <figcaption class="figcap">勉強もスポーツも、このサイクルで伸びます。サイクルを回し続ける原動力が非認知能力です。</figcaption>`;
+}
+
+function renderFlow() {
+  const steps = [
+    ['ルールを聞く', '集中する力', 'focus'],
+    ['自分の番を待つ', '自制心', 'control'],
+    ['作戦を考える', '計画する力', 'plan'],
+    ['相手を読む・相談する', '相手の気持ち・協力', 'empathy'],
+    ['勝つ・負ける', '気持ちの切り替え・自信', 'reset'],
+    ['「どうだった？」と話す', '伝える・聴く力', 'talk'],
+  ];
+  $('#flow').innerHTML = steps.map(([scene, skill, k]) => `<li style="--gc:${gc(k)}">
+    <span class="scene">${scene}</span>
+    <span class="tag" style="--gc:${gc(k)};width:fit-content">${skill}</span></li>`).join('');
+  $$('#flow .scene').forEach((el) => { el.outerHTML = `<b>${el.textContent}</b>`; });
+}
+
+/* ===== 10の力：地図と対応表 ===== */
+function renderSkillMap() {
+  $('#skillmap').innerHTML = `<div class="hub">非認知<br>能力</div>` + Object.entries(GROUPS).map(([gk, gr]) => `
+    <div class="zone" style="--gc:${gr.color}">
+      <h3>${gr.name}</h3><p>${gr.desc}</p>
+      <div class="pills">${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => `<a href="#skill-${k}">${s.name}</a>`).join('')}</div>
+    </div>`).join('');
+}
+function renderMatrix() {
+  const groups = Object.keys(GROUPS);
+  const cols = groups.flatMap((gk) => Object.keys(SKILLS).filter((k) => SKILLS[k].group === gk));
+  const first = new Set(groups.map((gk) => cols.find((k) => SKILLS[k].group === gk)));
+  const games = [...GAMES].sort((a, b) => a.age - b.age || a.name.localeCompare(b.name, 'ja'));
+  const word = ['', '少し使う', 'よく使う', 'とても使う'];
+  $('#matrix').innerHTML = `<table class="matrix">
+    <thead>
+      <tr class="gband"><th style="background:var(--surface)"></th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" style="--gc:${gc(k)}"></th>`).join('')}</tr>
+      <tr class="sk"><th style="writing-mode:horizontal-tb;text-align:left;padding:8px 12px;vertical-align:bottom;font-size:12px;color:var(--muted)">ゲーム（対象年齢）</th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" scope="col"><a href="#skill-${k}" title="${SKILLS[k].name}">${SKILLS[k].short}</a></th>`).join('')}</tr>
+    </thead>
+    <tbody>${games.map((g) => `<tr>
+      <th scope="row"><a href="#game-${g.id}">${esc(g.name)}</a><small>${g.age}歳〜</small></th>
+      ${cols.map((k) => { const w = g.skills[k] || 0; return `<td class="${first.has(k) ? 'gstart' : ''}" ${w ? `data-tip="${esc(g.name)} × ${SKILLS[k].name}：${word[w]}"` : ''}>${w ? `<i class="mdot w${w}" style="--gc:${gc(k)}" aria-label="${word[w]}"></i>` : ''}</td>`; }).join('')}
+    </tr>`).join('')}</tbody></table>`;
+}
+
+/* ===== ツールチップ ===== */
+const tipEl = document.createElement('div'); tipEl.className = 'tip'; tipEl.hidden = true; document.body.appendChild(tipEl);
+function showTip(el, x, y) {
+  tipEl.textContent = el.dataset.tip; tipEl.hidden = false;
+  const w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  tipEl.style.left = Math.min(innerWidth - w - 8, Math.max(8, x + 12)) + 'px';
+  tipEl.style.top = Math.max(8, y - h - 12) + 'px';
+}
+document.addEventListener('pointermove', (e) => {
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (el) showTip(el, e.clientX, e.clientY); else tipEl.hidden = true;
+});
+document.addEventListener('scroll', () => { tipEl.hidden = true; }, { passive: true });
+
 /* ===== 画面の切り替え ===== */
-const VIEWS = ['home', 'find', 'skills', 'log'];
+const VIEWS = ['why', 'home', 'find', 'skills', 'log'];
+let whyDone = false, skillsDone = false;
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
-  let view = VIEWS.includes(h) ? h : 'home';
+  let view = VIEWS.includes(h) ? h : 'why';
+  if (h.startsWith('why-')) view = 'why';
   if (h.startsWith('game-')) view = 'game';
   if (h.startsWith('skill-')) view = 'skills';
   $$('.view[id^="view-"]').forEach((s) => { s.hidden = s.id !== `view-${view}`; });
@@ -993,10 +1386,11 @@ function route() {
   });
   if (view === 'home') { renderHomePicks(); runWizard(); }
   if (view === 'find') { applyFiltersToForm(); renderFind(); }
-  if (view === 'skills') renderSkills();
+  if (view === 'why' && !whyDone) { renderPerry(); renderCurve(); renderCycle(); renderFlow(); whyDone = true; }
+  if (view === 'skills' && !skillsDone) { renderSkillMap(); renderMatrix(); renderSkills(); skillsDone = true; }
   if (view === 'log') renderLog();
   if (view === 'game') renderGame(h.slice(5));
-  const target = h.startsWith('skill-') && document.getElementById(h);
+  const target = (h.startsWith('skill-') || h.startsWith('why-')) && document.getElementById(h);
   if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
