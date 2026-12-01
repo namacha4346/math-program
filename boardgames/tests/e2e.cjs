@@ -15,7 +15,7 @@ function check(name, ok, detail = '') {
   const errors = [];
   const newPage = async (width, seed) => {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
-    if (seed !== undefined) await ctx.addInitScript(([k, v]) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem(k, v); sessionStorage.setItem('seeded', '1'); } }, [KEY, JSON.stringify(seed)]);
+    if (seed !== undefined) await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem('__test_seeded')) { localStorage.setItem(k, v); localStorage.setItem('__test_seeded', '1'); } }, [KEY, JSON.stringify(seed)]);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push(`${width}px: ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g/.test(m.text())) errors.push(`${width}px console: ${m.text()}`); });

@@ -1,10 +1,12 @@
 /* 育つボードゲーム図鑑：データ
  * - 人数・対象年齢・プレイ時間は、メーカー公式または販売元の掲載で確認した値（src に確認状況を記録）。
  * - ルール説明時間・難易度・大人のサポートの目安・学校での卓の人数は、このアプリ独自の目安。
- * - skills の数字は「力を使う機会」の目安（教育効果や成長度ではない）。
- *   3：ゲームの中心的な行動として、くり返し使う機会がある
- *   2：通常のプレイ中に使う機会がある
- *   1：遊び方や周りの関わり方によって使う機会がある
+ * - skills の数字は「力を使う機会」の5段階の目安（教育効果や成長度ではない）。
+ *   5：ゲームの中心（毎回の番で、くり返し使う）
+ *   4：よく使う（1回のゲームで何度も使う）
+ *   3：ときどき使う（普通に遊んでいると使う場面がある）
+ *   2：場面によって使う（展開や相手によって使う）
+ *   1：関わり方しだい（大人の声かけや遊び方の工夫で使う）
  */
 (function () {
 'use strict';
@@ -110,14 +112,14 @@ const PARTS = {
 };
 const DIFF = ['', 'やさしい', 'ふつう', 'じっくり'];
 const SUPPORT = ['', '子どもだけでも遊びやすい', '最初は大人が一緒だと安心', '大人が一緒に遊ぶのがおすすめ'];
-const LEVEL = ['', '関わり方によって使う機会がある', '通常のプレイ中に使う機会がある', '中心的な行動としてくり返し使う機会がある'];
-const LEVEL_SHORT = ['', '関わり方しだい', '使う機会がある', '中心的に使う'];
+const LEVEL = ['', '大人の声かけや遊び方の工夫で使う', '展開や相手によって使う', '普通に遊んでいると使う場面がある', '1回のゲームで何度も使う', '毎回の番で、くり返し使う'];
+const LEVEL_SHORT = ['', '関わり方しだい', '場面によって使う', 'ときどき使う', 'よく使う', 'ゲームの中心'];
 
 /* src.status: 'official' メーカー公式で確認 / 'retail' 販売元・販売店の掲載で確認 / 'traditional' 伝統的な遊び（公式表記なし） */
 const GAMES = [
   { id: 'firstorchard', name: 'はじめての果樹園', sub: 'HABA「My Very First Games」シリーズ', players: [1, 4], age: 2, time: [10, 10],
     ruleTime: 2, type: '協力', diff: 1, read: 'なし', parts: 'wood', feat: [], support: 3, likes: ['color'],
-    skills: { coop: 3, control: 2, confidence: 2 },
+    skills: { coop: 4, control: 3, confidence: 3 },
     oneLine: 'サイコロの色の果物を、みんなでかごに集める協力ゲーム。',
     summary: 'サイコロを振って出た色の果物（木製の大きなコマ）を木から取り、カラスが果樹園に着く前に全部集めます。全員で勝ち、全員で負けます。',
     uses: { coop: 'みんなで「次はどの果物？」と一緒に喜んだり残念がったりする', control: 'ほかの人がサイコロを振るのを待つ', confidence: '自分で色を見つけて果物を取る' },
@@ -132,7 +134,7 @@ const GAMES = [
 
   { id: 'orchard', name: '果樹園', sub: 'HABA の協力ゲーム', players: [1, 8], age: 3, time: [10, 15],
     ruleTime: 3, type: '協力', diff: 1, read: 'なし', parts: 'wood', feat: [], support: 2, likes: ['color'],
-    skills: { coop: 3, reset: 2, control: 2, confidence: 1 },
+    skills: { coop: 5, reset: 3, control: 3, confidence: 1 },
     oneLine: 'サイコロで出た色の果物を、カラスより先にみんなで集める。',
     summary: 'サイコロで出た色の果物をみんなで収穫し、カラスのパズルが完成する前に全部集めます。全員で勝ち、全員で負けるゲームです。',
     uses: { coop: '「どの木から取る？」と全員で相談する', reset: 'カラスに負けても「みんなの負け」として受け止める', control: 'ほかの人がサイコロを振るのを見守る', confidence: '自分の提案した木から果物を取れる' },
@@ -146,7 +148,7 @@ const GAMES = [
 
   { id: 'animalupon', name: 'ワニに乗る？', sub: 'HABA「Animal Upon Animal」', players: [2, 4], age: 4, time: [15, 15],
     ruleTime: 2, type: '対戦', diff: 1, read: 'なし', parts: 'stack', feat: ['fine'], support: 2, likes: ['hands'],
-    skills: { focus: 3, reset: 2, control: 2, imagine: 1 },
+    skills: { focus: 5, reset: 3, control: 3, imagine: 2 },
     oneLine: '木の動物を、ワニの上にくずさないように積み上げる。',
     summary: 'サイコロの指示にしたがって、木でできた動物を順番に積み上げていきます。手持ちの動物を先に全部積めた人の勝ちです。',
     uses: { focus: '動物の形を見て、どこなら乗るかをじっと考える', reset: '崩れても、もう一度積み直す', control: '急がずに、そっと手を離す', imagine: '「どこに乗せたらおもしろい？」と積み方を工夫する' },
@@ -160,7 +162,7 @@ const GAMES = [
 
   { id: 'hootowl', name: 'フート・アウル・フート', sub: 'Peaceable Kingdom の協力ゲーム', players: [2, 4], age: 4, time: [15, 15],
     ruleTime: 3, type: '協力', diff: 1, read: 'なし', parts: 'board', feat: [], support: 2, likes: ['color'],
-    skills: { coop: 3, plan: 2, talk: 2 },
+    skills: { coop: 5, plan: 3, talk: 3 },
     oneLine: '色のカードでフクロウを動かし、朝が来る前に巣へ帰す。',
     summary: '色のカードを出して、フクロウをボード上の同じ色のマスへ進めます。太陽のカードが進みきる前に、全員でフクロウを巣へ帰せたら成功です。',
     uses: { coop: 'どのフクロウを進めるか、みんなで相談する', plan: '遠くまで進めるフクロウを選ぶ', talk: '「このフクロウを動かしたい、だって…」と理由を話す' },
@@ -174,7 +176,7 @@ const GAMES = [
 
   { id: 'dobblekids', name: 'ドブル・キッズ', sub: 'ドブルの子ども向け版', players: [2, 6], age: 4, time: [15, 15],
     ruleTime: 2, type: '対戦', diff: 1, read: 'なし', parts: 'cards', feat: ['speed'], support: 2, likes: ['color'],
-    skills: { focus: 3, reset: 2, confidence: 1 },
+    skills: { focus: 5, reset: 3, confidence: 2 },
     oneLine: '2枚のカードに共通する動物を見つけて言う。',
     summary: 'どの2枚のカードにも同じ動物がひとつだけ描かれています。それを見つけて言うゲームで、遊び方が何種類か入っています。',
     uses: { focus: '2枚のカードを見比べて、同じ動物を探す', reset: '1回の勝負が短く、負けてもすぐに次が来る', confidence: '見つけた動物の名前を自分で言う' },
@@ -188,7 +190,7 @@ const GAMES = [
 
   { id: 'doubutsu', name: 'どうぶつしょうぎ', sub: '3×4マスの小さな将棋', players: [2, 2], age: 4, time: [10, 15],
     ruleTime: 5, type: '対戦', diff: 2, read: 'なし', parts: 'board', feat: [], support: 2, likes: ['think'],
-    skills: { plan: 3, empathy: 2, reset: 2, control: 1 },
+    skills: { plan: 5, empathy: 4, reset: 3, control: 2 },
     oneLine: 'ライオンを取られないように、動物のコマを動かす。',
     summary: '3×4マスの盤で、ライオン・キリン・ゾウ・ヒヨコのコマを動かします。相手のライオンを取るか、自分のライオンを相手の陣地の奥まで進めたら勝ちです。',
     uses: { plan: '「ここに動いたら次はどうなる？」と先を考える', empathy: '相手が次にどこを狙っているか考える', reset: 'コマを取られても、次の手を探す', control: '取りたいコマがあっても、危なくないか確かめてから動かす' },
@@ -202,7 +204,7 @@ const GAMES = [
 
   { id: 'shinkei', name: '神経衰弱', sub: 'トランプで遊べる記憶ゲーム', players: [2, 6], age: 4, time: [10, 20],
     ruleTime: 1, type: '対戦', diff: 1, read: '数字', parts: 'cards', feat: [], support: 1, likes: ['number'],
-    skills: { focus: 3, reset: 2, control: 1 },
+    skills: { focus: 5, reset: 3, control: 2 },
     oneLine: '裏返したカードから、同じ数字のペアを探す。',
     summary: 'トランプを裏向きに並べ、2枚ずつめくって同じ数字ならもらえます。家にあるトランプ1組で遊べます。',
     uses: { focus: 'どこに何のカードがあったか覚えておく', reset: 'ペアがそろわなくても、次の番を楽しみに待つ', control: '自分の番まで、めくりたい気持ちをおさえる' },
@@ -216,7 +218,7 @@ const GAMES = [
 
   { id: 'nanja', name: 'ナンジャモンジャ', sub: '名前をつけて呼ぶカードゲーム', players: [2, 6], age: 4, time: [15, 15],
     ruleTime: 3, type: '対戦', diff: 1, read: 'なし', parts: 'cards', feat: ['speed'], support: 1, likes: ['words'],
-    skills: { imagine: 3, focus: 2, reset: 2, talk: 1, confidence: 1 },
+    skills: { imagine: 5, focus: 4, reset: 3, talk: 2, confidence: 1 },
     oneLine: '不思議な生き物に名前をつけ、出てきたら早く呼ぶ。',
     summary: '不思議な生き物のカードに自由に名前をつけ、同じ生き物が出たら、その名前をいちばん早く言った人がカードをもらえます。',
     uses: { imagine: '見た目から名前を考える', focus: 'だれがどんな名前をつけたかを覚えておく', reset: '名前を思い出せなくても、笑って次へ進む', talk: 'つけた名前をみんなに伝える', confidence: '自分のつけた名前で場が盛り上がる' },
@@ -230,7 +232,7 @@ const GAMES = [
 
   { id: 'rhino', name: 'キャプテン・リノ', sub: 'カードを積み上げるバランスゲーム', players: [2, 5], age: 5, time: [5, 15],
     ruleTime: 3, type: '対戦', diff: 1, read: 'なし', parts: 'stack', feat: ['fine'], support: 1, likes: ['hands'],
-    skills: { focus: 3, reset: 3, control: 2, confidence: 1 },
+    skills: { focus: 5, reset: 4, control: 3, confidence: 1 },
     oneLine: 'カードでビルを建て、てっぺんにサイを移動させる。',
     summary: '壁カードと屋根カードで高いビルを建て、てっぺんにサイのコマを移動させます。ビルを崩した人の負けです。',
     uses: { focus: 'ぐらぐらする屋根に、そっとカードを置く', reset: 'ビルが崩れたあと、もう一度建て始める', control: '急ぎたい気持ちをおさえて、落ち着いてから置く', confidence: '何階まで建てられたかを自分で数える' },
@@ -244,7 +246,7 @@ const GAMES = [
 
   { id: 'shichi', name: '七並べ', sub: 'トランプで遊べる定番ゲーム', players: [3, 6], age: 5, time: [15, 20],
     ruleTime: 3, type: '対戦', diff: 1, read: '数字', parts: 'cards', feat: [], support: 1, likes: ['number'],
-    skills: { control: 3, empathy: 2, plan: 2 },
+    skills: { control: 4, empathy: 3, plan: 3 },
     oneLine: '7を起点に、同じマークの続きの数を並べていく。',
     summary: '7を起点に、同じマークの続きの数を順に並べます。出せないときはパスができます。トランプ1組で遊べます。',
     uses: { control: '出せるカードをあえて止める／止められても待つ', empathy: '「だれがどのカードを待っていそう」と想像する', plan: 'どのカードから出し、どれを残すか考える' },
@@ -258,7 +260,7 @@ const GAMES = [
 
   { id: 'sugoroku', name: '手づくりすごろく', sub: '紙とペンでつくるオリジナルゲーム', players: [2, 6], age: 3, time: [15, 30],
     ruleTime: 2, type: '対戦', diff: 1, read: 'なし', parts: 'paper', feat: ['luck'], support: 3, likes: ['words', 'color'],
-    skills: { imagine: 3, confidence: 3, reset: 2 },
+    skills: { imagine: 5, confidence: 4, reset: 3 },
     oneLine: 'マスやルールを、子どもと一緒につくって遊ぶ。',
     summary: '紙にマスを描き、「3つ進む」「好きな歌をうたう」などのマスを子どもと一緒につくって遊びます。サイコロがなければ、数字を書いた紙を引いても遊べます。',
     uses: { imagine: 'どんなマスがあったら楽しいかを考える', confidence: '自分の考えたマスでみんなが笑う', reset: '「ふりだしに戻る」に止まっても、笑って続ける' },
@@ -272,7 +274,7 @@ const GAMES = [
 
   { id: 'dobble', name: 'ドブル', sub: '同じ絵を見つける反射ゲーム', players: [2, 8], age: 6, time: [15, 15],
     ruleTime: 3, type: '対戦', diff: 1, read: 'なし', parts: 'cards', feat: ['speed'], support: 1, likes: ['color'],
-    skills: { focus: 3, reset: 2, confidence: 2 },
+    skills: { focus: 5, reset: 3, confidence: 3 },
     oneLine: '2枚のカードに共通する絵を、先に見つけて言う。',
     summary: 'どの2枚のカードにも、同じ絵がちょうど1つだけあります。それを先に見つけて言った人がカードをもらいます。遊び方が何種類か入っています。',
     uses: { focus: '2枚のカードを見比べて、共通の絵を探す', reset: '1回が数秒で終わり、負けてもすぐ次のチャンスが来る', confidence: '観察の勝負なので、年下の子が大人に勝つ場面もある' },
@@ -286,7 +288,7 @@ const GAMES = [
 
   { id: 'jenga', name: 'ジェンガ', sub: 'ブロックを抜いて積むバランスゲーム', players: [1, 6], age: 6, time: [10, 20],
     ruleTime: 2, type: '対戦', diff: 1, read: 'なし', parts: 'stack', feat: ['fine'], support: 1, likes: ['hands'],
-    skills: { focus: 3, reset: 3, control: 2 },
+    skills: { focus: 5, reset: 4, control: 3 },
     oneLine: 'タワーからブロックを抜いて、上に積む。',
     summary: '積み上げたブロックのタワーから1本ずつ抜き、いちばん上に積みます。タワーを倒した人の負けです。',
     uses: { focus: '指先で少しずつ押して、動くブロックを探す', control: '固いブロックを無理に抜かず、別のブロックに変える', reset: 'タワーが倒れた驚きや悔しさのあと、もう一度組み立てる' },
@@ -300,7 +302,7 @@ const GAMES = [
 
   { id: 'dixitkids', name: 'ディクシット・キッズ', sub: 'ディクシットの子ども向け版', players: [3, 6], age: 6, time: [20, 20],
     ruleTime: 5, type: '対戦', diff: 1, read: 'なし', parts: 'cards', feat: [], support: 2, likes: ['words', 'color'],
-    skills: { imagine: 3, talk: 2, empathy: 2 },
+    skills: { imagine: 5, talk: 3, empathy: 3 },
     oneLine: '絵カードとことばで、お話や連想を楽しむ。',
     summary: '絵カードを見て、ことばやヒントからどの絵のことかを考えます。ディクシットの考え方を、子ども向けにしたゲームです。',
     uses: { imagine: '絵からお話や気持ちを思い浮かべる', talk: '絵に合うことばを探して伝える', empathy: 'ほかの人がどの絵を思い浮かべたか考える' },
@@ -314,7 +316,7 @@ const GAMES = [
 
   { id: 'blokus', name: 'ブロックス', sub: '陣地を広げるパズルゲーム', players: [2, 4], age: 7, time: [20, 30],
     ruleTime: 3, type: '対戦', diff: 2, read: 'なし', parts: 'tiles', feat: [], support: 1, likes: ['think', 'color'],
-    skills: { plan: 3, grit: 2, reset: 2 },
+    skills: { plan: 5, grit: 3, reset: 3 },
     oneLine: '自分の色のピースを、角どうしでつなげて置いていく。',
     summary: '自分の色のピースを、角どうしだけが触れるようにつなげて盤に置いていきます。最後にたくさんのピースを置けた人の勝ちです。',
     uses: { plan: '広い場所へ先に伸ばす、大きいピースから使う', grit: '置き場所が減っていく終盤に、最後の1手を探す', reset: '道をふさがれても、別のルートを考え直す' },
@@ -328,7 +330,7 @@ const GAMES = [
 
   { id: 'ghost', name: 'おばけキャッチ', sub: 'ひっかけに気をつける早取りゲーム', players: [2, 8], age: 8, time: [20, 20],
     ruleTime: 5, type: '対戦', diff: 2, read: 'なし', parts: 'wood', feat: ['speed'], support: 1, likes: ['color'],
-    skills: { control: 3, focus: 3, reset: 2 },
+    skills: { control: 5, focus: 5, reset: 3 },
     oneLine: 'カードを見て、正しいコマを早取りする。',
     summary: 'カードに描かれた絵を見て、場の5つのコマから正しいものを早取りします。色も形もカードどおりのコマがあればそれを、なければカードに描かれていないものを取ります。',
     uses: { control: '目に入ったものにすぐ飛びつかず、ルールに照らして止まる', focus: 'カードがめくられた瞬間に、色と形の両方を確かめる', reset: 'ひっかかって間違えても、笑って次へ進む' },
@@ -342,7 +344,7 @@ const GAMES = [
 
   { id: 'vulture', name: 'ハゲタカのえじき', sub: '同時に出して読み合うカードゲーム', players: [2, 5], age: 8, time: [20, 20],
     ruleTime: 3, type: '対戦', diff: 1, read: '数字', parts: 'cards', feat: ['luck'], support: 1, likes: ['number', 'think'],
-    skills: { empathy: 3, plan: 2, reset: 2 },
+    skills: { empathy: 5, plan: 3, reset: 3 },
     oneLine: '同時に数字カードを出して、得点カードを取り合う。',
     summary: '全員が同じ1〜15のカードを持ち、場の得点カードを取るために一斉に1枚出します。いちばん大きい数の人が取りますが、同じ数を出した人どうしは無効になります。',
     uses: { empathy: '「あの人はこの得点に何を出しそう？」と相手の考えを想像する', plan: '大きいカードをどこで使うか見通す', reset: '数がかぶって取れなくても、みんなで笑い合う' },
@@ -356,7 +358,7 @@ const GAMES = [
 
   { id: 'cockroach', name: 'ごきぶりポーカー', sub: 'うそと本当を見抜くカードゲーム', players: [2, 6], age: 8, time: [20, 20],
     ruleTime: 3, type: '対戦', diff: 1, read: 'なし', parts: 'cards', feat: ['bluff'], support: 2, likes: ['think'],
-    skills: { empathy: 3, control: 2, reset: 2, talk: 1 },
+    skills: { empathy: 5, control: 4, reset: 3, talk: 2 },
     oneLine: '虫のカードを渡しながら、うそか本当かを当て合う。',
     summary: '虫のカードを裏向きで渡しながら「これはカエルです」などと宣言します。受け取った人は、それが本当かうそかを当てます。同じ虫が4枚たまった人の負けです。',
     uses: { empathy: '相手の顔、声、間の取り方から気持ちを読もうとする', control: '自分の表情や声に気持ちが出ないようにする', reset: 'カードを押しつけられても、次の番で切り返す', talk: '宣言のことばを工夫する' },
@@ -370,7 +372,7 @@ const GAMES = [
 
   { id: 'mind', name: 'ザ・マインド', sub: '話さずに息を合わせる協力ゲーム', players: [2, 4], age: 8, time: [15, 20],
     ruleTime: 3, type: '協力', diff: 1, read: '数字', parts: 'cards', feat: [], support: 1, likes: ['number'],
-    skills: { coop: 3, control: 3, empathy: 2 },
+    skills: { coop: 5, control: 5, empathy: 4 },
     oneLine: '話さずに、全員の数字カードを小さい順に出す。',
     summary: '1〜100のカードを配り、話し合いなしで、全員の手札を小さい順に場へ出していきます。数字を伝えることはできず、タイミングだけで息を合わせます。',
     uses: { coop: '言葉を使わず、仲間の「間」を感じとって合わせる', control: '「もう出したい」気持ちをおさえて待つ', empathy: '相手の表情や手の動きから「まだ待っていそう」を読み取る' },
@@ -384,7 +386,7 @@ const GAMES = [
 
   { id: 'ito', name: 'ito（イト）', sub: '数字を言葉で伝える協力ゲーム', players: [2, 10], age: 8, time: [30, 30],
     ruleTime: 5, type: '協力', diff: 1, read: '数字', parts: 'cards', feat: [], support: 1, likes: ['words', 'number'],
-    skills: { talk: 3, empathy: 3, coop: 2, imagine: 1 },
+    skills: { talk: 5, empathy: 4, coop: 4, imagine: 2 },
     oneLine: '自分の数字の大きさを、お題に合わせた言葉で伝え合う。',
     summary: '1〜100の数字カードを配ります。お題（例：人気の食べもの）に合わせて、自分の数字の大きさを言葉で表し、全員で小さい順に出していきます。',
     uses: { talk: '「70くらい」を「カレーくらい」と言葉に置きかえて伝える', empathy: '同じ言葉でも人によって感じ方がちがうことに気づく', coop: '出す順番を全員で相談する', imagine: 'お題に合うたとえを考える' },
@@ -398,7 +400,7 @@ const GAMES = [
 
   { id: 'dixit', name: 'ディクシット', sub: '絵とことばの連想ゲーム', players: [3, 8], age: 8, time: [30, 30],
     ruleTime: 5, type: '対戦', diff: 2, read: 'なし', parts: 'cards', feat: [], support: 2, likes: ['words', 'color'],
-    skills: { imagine: 3, empathy: 3, talk: 2 },
+    skills: { imagine: 5, empathy: 5, talk: 3 },
     oneLine: '絵カードに合うヒントを出し、どの絵かを当て合う。',
     summary: '語り手が手札の絵に合う言葉を言い、ほかの人は自分の手札から似合う絵を出します。全員に当てられても、だれにも当てられなくても語り手は得点できません。',
     uses: { imagine: '不思議な絵から、物語や気持ちを思い浮かべる', empathy: '「簡単すぎず難しすぎない」ヒントを、相手の受け取り方を考えて選ぶ', talk: '一言、歌、身ぶりなど、伝え方を工夫する' },
@@ -412,7 +414,7 @@ const GAMES = [
 
   { id: 'hanabi', name: '花火', sub: 'ヒントで導く協力カードゲーム', players: [2, 5], age: 8, time: [25, 30],
     ruleTime: 8, type: '協力', diff: 2, read: '数字', parts: 'cards', feat: [], support: 2, likes: ['think', 'number'],
-    skills: { coop: 3, talk: 3, control: 2, grit: 1 },
+    skills: { coop: 5, talk: 5, control: 3, grit: 2 },
     oneLine: '自分には見えない手札を、仲間のヒントで出していく。',
     summary: '自分の手札は見えず、ほかの人の手札だけが見えます。限られた回数のヒントを出し合い、色ごとに1から5の順に花火を完成させます。',
     uses: { talk: '「色」か「数字」だけのヒントで、何を伝えると役立つかを考える', coop: '仲間のヒントの意図をくみとって行動する', control: 'ヒント以外は話せないルールを守る', grit: 'うまくいかなくても最後まで手を考える' },
@@ -426,7 +428,7 @@ const GAMES = [
 
   { id: 'pandemic', name: 'パンデミック', sub: '役割を分担して世界を救うチーム戦', players: [2, 4], age: 8, time: [45, 45],
     ruleTime: 15, type: '協力', diff: 3, read: '文字', parts: 'board', feat: ['long'], support: 3, likes: ['think'],
-    skills: { coop: 3, plan: 3, talk: 2, grit: 2 },
+    skills: { coop: 5, plan: 5, talk: 4, grit: 3 },
     oneLine: '得意分野のちがう仲間と、病気の広がりを食い止める。',
     summary: '世界中に広がる4つの病気を、得意分野がちがうメンバーで協力して食い止め、治療薬を完成させます。',
     uses: { coop: 'メンバーごとの特別な能力を生かして動く', plan: '病気が広がる先を予想して、何手か先まで作戦を立てる', talk: '作戦を相談し、理由を説明する', grit: 'ピンチが続いても、打つ手を探し続ける' },
@@ -440,7 +442,7 @@ const GAMES = [
 
   { id: 'nimmt', name: 'ニムト', sub: '牛を引き取らないようにするカードゲーム', players: [2, 10], age: 8, time: [45, 45],
     ruleTime: 5, type: '対戦', diff: 1, read: '数字', parts: 'cards', feat: ['luck', 'long'], support: 1, likes: ['number'],
-    skills: { reset: 3, plan: 2, empathy: 1 },
+    skills: { reset: 5, plan: 3, empathy: 2 },
     oneLine: '同時にカードを出し、6枚目を置いたら列を引き取る。',
     summary: '1〜104のカードを全員同時に出し、数の順に4つの列へ並べます。列の6枚目を置いてしまった人は、その列を引き取って失点します。',
     uses: { reset: '予想外の失点のあと、気持ちを立て直して次のカードを選ぶ', plan: 'どの列が危ないかを考える', empathy: 'ほかの人が何を出しそうか想像する' },
@@ -454,7 +456,7 @@ const GAMES = [
 
   { id: 'dancing', name: '犯人は踊る', sub: 'カードの受け渡しで犯人を探す推理ゲーム', players: [3, 8], age: 8, time: [10, 10],
     ruleTime: 8, type: '対戦', diff: 2, read: '文字', parts: 'cards', feat: ['bluff'], support: 2, likes: ['think'],
-    skills: { empathy: 3, talk: 2, reset: 2 },
+    skills: { empathy: 5, talk: 3, reset: 3 },
     oneLine: 'カードをやり取りしながら、犯人カードの持ち主を当てる。',
     summary: '手札を交換したり、ほかの人の手札を見たりしながら、だれが「犯人」カードを持っているかを当てます。犯人も、味方をつくって逃げ切りを図れます。',
     uses: { empathy: 'カードの動きと人の表情から、だれが何を持っていそうかを推理する', talk: '「どうしてそう思ったの？」と推理の理由を話し合う', reset: '1ゲームが短く、立場が変わってもすぐ次の勝負に移る' },
@@ -468,7 +470,7 @@ const GAMES = [
 
   { id: 'catan', name: 'カタン', sub: '交渉しながら島を開拓するゲーム', players: [3, 4], age: 8, time: [60, 60],
     ruleTime: 15, type: '対戦', diff: 3, read: '文字', parts: 'board', feat: ['long', 'luck'], support: 3, likes: ['think', 'words'],
-    skills: { talk: 3, plan: 3, reset: 2, empathy: 1 },
+    skills: { talk: 5, plan: 5, reset: 3, empathy: 2 },
     oneLine: '資源を交換しながら、道や開拓地を広げる。',
     summary: 'サイコロで資源を手に入れ、ほかの人と交換しながら道や開拓地をつくって島を広げます。',
     uses: { talk: '「木2つと羊1つを交換しない？」と交渉する', plan: 'どこに開拓地をつくるか、長い目で考える', reset: 'サイコロの運で資源が入らない番をやり過ごす', empathy: '交換が相手にとっても得になるかを考える' },
@@ -482,7 +484,7 @@ const GAMES = [
 
   { id: 'splendor', name: '宝石の煌き', sub: '宝石を集めて発展させるゲーム', players: [2, 4], age: 10, time: [30, 30],
     ruleTime: 8, type: '対戦', diff: 2, read: '数字', parts: 'cards', feat: [], support: 2, likes: ['think', 'number'],
-    skills: { plan: 3, control: 2, grit: 2 },
+    skills: { plan: 5, control: 3, grit: 3 },
     oneLine: '宝石を集めてカードを買い、次の買い物を楽にしていく。',
     summary: '宝石チップを集めて開発カードを買います。買ったカードは次から割引として働きます。先に15点に届いた人の勝ちです。',
     uses: { plan: 'どのカードを買えば次が楽になるか、何手か先まで考える', control: '今すぐ点を取るより、あとで得をする選択をする', grit: '点が入らない序盤も、準備を積み上げる' },

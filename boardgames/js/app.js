@@ -14,7 +14,7 @@ const range = ([a, b], u) => (a === b ? `${a}${u}` : `${a}〜${b}${u}`);
 const players = (g) => (g.players[0] === g.players[1] ? `${g.players[0]}人` : g.id === 'jenga' ? '1人〜' : range(g.players, '人'));
 const topSkills = (g, n = 3) => Object.entries(g.skills).sort((a, b) => b[1] - a[1]).slice(0, n);
 const meeple = (gk) => `<span class="meeple" style="--gc:${GROUPS[gk].color}" aria-hidden="true"></span>`;
-const lv = (n, k) => `<span class="lv" style="--gc:${gc(k)}" role="img" aria-label="${LEVEL_SHORT[n]}">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+const lv = (n, k, size = '') => `<span class="lv ${size}" style="--gc:${gc(k)}" role="img" aria-label="5段階中${n}：${LEVEL_SHORT[n]}">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
 const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 const SRC_LABEL = { official: 'メーカー公式で確認', retail: '販売元・販売店の掲載で確認', traditional: '伝統的な遊び（公式表記なし）' };
 const typeLabel = (g) => (g.type === '協力' ? '協力ゲーム' : '対戦ゲーム');
@@ -77,7 +77,7 @@ function entry(g) {
     <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
     <p class="meta">${metaLine(g)}</p>
     <p class="one">${esc(g.oneLine)}</p>
-    <p class="skills">関連する力：${skillText(g)}</p>
+    <dl class="skillbars">${topSkills(g, 2).map(([k, n]) => `<dt>${SKILLS[k].name}</dt><dd>${lv(n, k, 'mid')}</dd>`).join('')}</dl>
     ${favBtn(g)}
   </article>`;
 }
@@ -91,6 +91,7 @@ function resultItem(g, reasons, extra) {
       <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
       <p class="meta">${metaLine(g)}${extra ? `　${extra}` : ''}</p>
       <p>${esc(g.oneLine)}</p>
+      <dl class="skillbars">${topSkills(g, 3).map(([k, n]) => `<dt>${SKILLS[k].name}</dt><dd>${lv(n, k, 'mid')}</dd>`).join('')}</dl>
       <div class="why"><b>選んだ理由</b><ul>${main.map((r) => `<li>${esc(r.t)}</li>`).join('')}</ul>${adult ? `<p class="meta">${esc(adult.t)}</p>` : ''}</div>
     </div>
     ${favBtn(g)}
@@ -285,7 +286,7 @@ function recommend(mode, f) {
       const l = g.skills[k] || 0;
       if (!l) return;
       score += l * 2;
-      if (l >= 2 && g.uses[k]) reasons.push({ t: `${SKILLS[k].name}：${g.uses[k]}` });
+      if (l >= 3 && g.uses[k]) reasons.push({ t: `${SKILLS[k].name}：${g.uses[k]}` });
     });
     scenes.forEach((s) => {
       if (s.prefer?.type && g.type === s.prefer.type) { score += 3; reasons.push({ t: '全員で勝ち負けを分かち合う協力ゲーム' }); }
@@ -492,7 +493,7 @@ function renderSkills() {
     <section class="chapter" style="--gc:${gr.color}" aria-labelledby="ch-${gk}">
       <div class="chapter-head"><h2 id="ch-${gk}">${meeple(gk)}${gr.name}</h2><p>${gr.desc}</p></div>
       ${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => {
-        const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 2).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
+        const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 3).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
         return `<article class="skill" id="skill-${k}">
           <div class="name"><h3>${s.name}</h3><p>${s.desc}</p></div>
           <dl>
@@ -509,23 +510,21 @@ function renderSkills() {
     <section class="sec" aria-labelledby="h-matrix">
       <div class="sec-head"><h2 id="h-matrix" class="feature-title">どのゲームで、どの力を使う機会がある？</h2>
         <p>「力を使う機会」の目安です。教育効果や、子どもの力の伸びを測ったものではありません。</p></div>
-      <dl class="criteria">
-        <dt>${lv(3, 'control')}</dt><dd>ゲームの中心的な行動として、くり返し使う機会がある</dd>
-        <dt>${lv(2, 'control')}</dt><dd>通常のプレイ中に使う機会がある</dd>
-        <dt>${lv(1, 'control')}</dt><dd>遊び方や周りの関わり方によって使う機会がある</dd>
+      <dl class="criteria" id="skills-criteria">
+        ${[5, 4, 3, 2, 1].map((n) => `<dt>${lv(n, 'control', 'mid')}</dt><dd><b>${LEVEL_SHORT[n]}</b>　${LEVEL[n]}</dd>`).join('')}
         <dt class="muted">空欄</dt><dd>はっきりした場面を特定できない</dd>
       </dl>
       <div class="only-wide">
-        <div class="mlegend" style="margin-bottom:var(--s3)"><span><i class="mdot w3"></i>中心的に使う</span><span><i class="mdot w2"></i>使う機会がある</span><span><i class="mdot w1"></i>関わり方しだい</span><span>表は横にスクロールできます</span></div>
+        <p class="mlegend" style="margin-bottom:var(--s3)">塗ったマスが多いほど、その力を使う機会が多いゲームです。表は横にスクロールできます。</p>
         <div class="matrix-wrap" tabindex="0" role="region" aria-label="ゲームと力の対応表">
           <table class="matrix">
-            <caption class="sr-only">行がゲーム、列が力。印の大きさが力を使う機会の目安です。</caption>
+            <caption class="sr-only">行がゲーム、列が力。5段階で、塗ったマスが多いほど力を使う機会が多いことを表します。</caption>
             <thead>
               <tr class="gband"><th></th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" style="--gc:${gc(k)}"></th>`).join('')}</tr>
               <tr class="sk"><th style="writing-mode:horizontal-tb;text-align:left;vertical-align:bottom;font-size:12.5px;color:var(--ink-2);font-weight:400">ゲーム（対象年齢）</th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" scope="col"><a href="#skill-${k}" title="${SKILLS[k].name}">${SKILLS[k].short}</a></th>`).join('')}</tr>
             </thead>
             <tbody>${games.map((g) => `<tr><th scope="row"><a href="#game-${g.id}">${esc(g.name)}</a><small>${g.age}歳〜</small></th>
-              ${cols.map((k) => { const w = g.skills[k] || 0; return `<td class="${first.has(k) ? 'gstart' : ''}" ${w ? `title="${esc(g.name)} × ${SKILLS[k].name}：${LEVEL_SHORT[w]}。${esc(g.uses[k] || '')}"` : ''}>${w ? `<i class="mdot w${w}" style="--gc:${gc(k)}" role="img" aria-label="${LEVEL_SHORT[w]}"></i>` : ''}</td>`; }).join('')}</tr>`).join('')}</tbody>
+              ${cols.map((k) => { const w = g.skills[k] || 0; return `<td class="${first.has(k) ? 'gstart' : ''}" ${w ? `title="${esc(g.name)} × ${SKILLS[k].name}：${LEVEL_SHORT[w]}。${esc(g.uses[k] || '')}"` : ''}>${w ? lv(w, k, 'tiny') : ''}</td>`; }).join('')}</tr>`).join('')}</tbody>
           </table>
         </div>
       </div>
@@ -586,7 +585,7 @@ function renderResearch() {
         <dt>相関</dt><dd>2つのことが一緒に見られる関係。どちらが原因かはわかりません。</dd>
         <dt>因果</dt><dd>一方を変えるともう一方が変わる関係。比較実験などで確かめます。</dd>
         <dt>実行機能</dt><dd>注意を切り替える、衝動をおさえる、情報を覚えておくといった働き。非認知能力全般とは同じではありません。</dd>
-        <dt>力を使う機会</dt><dd>この図鑑の点の目安は、ゲームの中の行動から整理したもので、研究で測定した値ではありません。</dd>
+        <dt>力を使う機会</dt><dd>この図鑑の5段階のメーターは、ゲームの中の行動から整理したもので、研究で測定した値ではありません。</dd>
       </dl>
     </div>
     <section class="sec" aria-labelledby="h-long">
@@ -639,7 +638,7 @@ function renderGame(id) {
   const sets30 = Math.ceil(30 / g.school.group);
   const uses = Object.entries(g.skills).sort((a, b) => b[1] - a[1]);
   const topKey = uses[0][0];
-  const related = GAMES.filter((o) => o.id !== g.id && (o.skills[topKey] || 0) >= 2).sort((a, b) => b.skills[topKey] - a.skills[topKey] || a.age - b.age).slice(0, 4);
+  const related = GAMES.filter((o) => o.id !== g.id && (o.skills[topKey] || 0) >= 3).sort((a, b) => b.skills[topKey] - a.skills[topKey] || a.age - b.age).slice(0, 4);
   const toc = [['d-what', 'どんな遊び'], ['d-scenes', '遊びの中で使う力'], ['d-adult', '大人の関わり方'], ['d-arrange', '合わせる工夫'], ['d-care', '苦手への配慮'], ['d-school', '学校での活用'], ['d-reflect', '振り返りの質問'], ['d-src', '出典'], ['d-log', '足あとを残す']];
   const tocList = toc.map(([a, t]) => `<li><a href="#${a}" data-jump>${t}</a></li>`).join('');
   v.innerHTML = `<article class="sec" style="gap:var(--s7)">
@@ -677,8 +676,8 @@ function renderGame(id) {
         </section>
 
         <section class="a-sec" id="d-scenes"><h2>遊びの中で使う力</h2>
-          <ul class="uses">${uses.map(([k, n]) => `<li style="--gc:${gc(k)}"><b>${SKILLS[k].name}</b><span>${esc(g.uses[k] || '')}</span><span class="lvl">${lv(n, k)}${LEVEL[n]}</span></li>`).join('')}</ul>
-          <p class="note-text">点は「力を使う機会」の目安です（<a href="#skills">基準</a>）。教育効果を示すものではありません。</p>
+          <ul class="uses">${uses.map(([k, n]) => `<li style="--gc:${gc(k)}"><b>${SKILLS[k].name}</b><span>${esc(g.uses[k] || '')}</span><span class="lvl">${lv(n, k, 'big')}<span class="lvword">${LEVEL_SHORT[n]}</span></span></li>`).join('')}</ul>
+          <p class="note-text">メーターは「力を使う機会」の5段階の目安です（<a href="#skills-criteria">基準</a>）。教育効果や、子どもの力を測ったものではありません。</p>
         </section>
 
         <section class="a-sec" id="d-adult"><h2>大人の関わり方</h2>
@@ -722,7 +721,7 @@ function renderGame(id) {
           <dl class="basic">
             <dt>人数・年齢・時間</dt><dd>${SRC_LABEL[g.src.status]}。${esc(g.src.note)}</dd>
             <dt>確認日</dt><dd>${CHECKED_ON}</dd>
-            <dt>独自の目安</dt><dd>ルール説明時間、難しさ、大人のサポート、学校での卓の人数、「力を使う機会」の点</dd>
+            <dt>独自の目安</dt><dd>ルール説明時間、難しさ、大人のサポート、学校での卓の人数、「力を使う機会」の5段階</dd>
           </dl>
           <p class="note-text">購入前に、メーカー公式サイトや製品のパッケージで最新の表記を確認してください。<a href="#research">確認状況の一覧</a></p>
         </section>
@@ -939,7 +938,7 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let view = VIEWS.includes(h) ? h : 'home';
   if (h.startsWith('game-')) view = 'game';
-  if (h.startsWith('skill-')) view = 'skills';
+  if (h.startsWith('skill-') || h === 'skills-criteria') view = 'skills';
   if (h.startsWith('study-')) view = 'research';
   if (h === 'about') view = 'home';
   if ((h.startsWith('d-') && last === 'game') || (h === 'results' && last === 'find')) return;
@@ -957,7 +956,7 @@ function route() {
   const titles = { home: '', find: 'ゲーム探し', zukan: '図鑑', skills: '10の力', research: '研究・参考資料', log: '遊びの足あと', game: byId[h.slice(5)]?.name || '' };
   document.title = (titles[view] ? titles[view] + '｜' : '') + '育つボードゲーム図鑑';
   last = view;
-  const target = (h.startsWith('skill-') || h.startsWith('study-') || h === 'about') && document.getElementById(h);
+  const target = (h.startsWith('skill-') || h === 'skills-criteria' || h.startsWith('study-') || h === 'about') && document.getElementById(h);
   if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
