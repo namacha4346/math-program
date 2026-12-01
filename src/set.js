@@ -63,7 +63,7 @@ export function makeSet(theme, opts, seed = newSeed()) {
     unitId: theme.unitId,
     name: theme.name,
     intro: theme.intro(ctx),
-    graph: theme.graph(ctx),
+    graph: theme.graph ? theme.graph(ctx) : null,
     subs,
     mean,
     gap: opts.fixed ? 0 : gap,

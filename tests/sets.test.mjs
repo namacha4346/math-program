@@ -26,7 +26,8 @@ for (const th of THEMES) {
     const ctx = th.build(rng(seed));
     const where0 = `${th.id} / seed ${seed}`;
     assert.ok(!/undefined|NaN/.test(th.intro(ctx)), `${where0}: 導入文`);
-    checkGraph(th.graph(ctx), where0);
+    const gr = th.graph ? th.graph(ctx) : null; // グラフのない単元（三角比・確率など）は null
+    if (gr) checkGraph(gr, where0);
     for (const it of th.items) {
       const where = `${where0} / ${it.id}`;
       const p = it.make(ctx);

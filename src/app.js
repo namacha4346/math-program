@@ -246,7 +246,7 @@ function setCard(set, label) {
       ${blocksHtml(s.blocks)}</div></li>`).join("")}</ol>
     <div class="actions no-print">
       <button type="button" class="btn" data-act="ans">答え・解説</button>
-      <button type="button" class="btn" data-act="graph">グラフで調べる</button>
+      ${set.graph ? `<button type="button" class="btn" data-act="graph">グラフで調べる</button>` : ""}
       <span class="sim">類題：
         <button type="button" class="btn small" data-act="same">数値を変える</button>
         <button type="button" class="btn small" data-act="easier">正答率を上げる</button>
