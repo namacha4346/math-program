@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>育つボードゲーム図鑑</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+/* Layout: 箱の側面にある「人数・年齢・時間」の帯をモチーフにした図鑑。4つの力の色を、ダイスの目（ピップ）で表す。 */
+:root {
+  --bg: #f3f5f1;
+  --surface: #ffffff;
+  --sunk: #e8ece6;
+  --ink: #1c2a2c;
+  --muted: #5b6b6c;
+  --line: #d6ddd5;
+  --accent: #1d6a72;
+  --accent-ink: #ffffff;
+  --g-goal: #2c66a8;
+  --g-people: #2c8550;
+  --g-heart: #c75a26;
+  --g-open: #7c55b8;
+  --danger: #b3362d;
+  --font-display: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  --font-body: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+  --radius: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111a1b; --surface: #192426; --sunk: #213032; --ink: #e5eeec; --muted: #9fb2b0; --line: #2d3d3f;
+    --accent: #5cb6bf; --accent-ink: #0c1718;
+    --g-goal: #6ea3e0; --g-people: #5fbf86; --g-heart: #ef8f5c; --g-open: #b195e6; --danger: #ef7a70;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111a1b; --surface: #192426; --sunk: #213032; --ink: #e5eeec; --muted: #9fb2b0; --line: #2d3d3f;
+  --accent: #5cb6bf; --accent-ink: #0c1718;
+  --g-goal: #6ea3e0; --g-people: #5fbf86; --g-heart: #ef8f5c; --g-open: #b195e6; --danger: #ef7a70;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.75;
+}
+h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.35; text-wrap: balance; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+[hidden] { display: none !important; }
+
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1080px; margin: 0 auto; }
+
+/* ヘッダー */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 18px; }
+.brand-dice { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; padding: 5px; border-radius: 7px; background: var(--ink); }
+.brand-dice i { width: 9px; height: 9px; border-radius: 50%; }
+.brand-dice i:nth-child(1) { background: var(--g-goal); } .brand-dice i:nth-child(2) { background: var(--g-people); }
+.brand-dice i:nth-child(3) { background: var(--g-heart); } .brand-dice i:nth-child(4) { background: var(--g-open); }
+.nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.nav a { text-decoration: none; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-weight: 700; font-size: 14px; }
+.nav a:hover { color: var(--ink); background: var(--sunk); }
+.nav a[aria-current="page"] { color: var(--accent-ink); background: var(--accent); }
+
+main { padding-block: 28px 64px; }
+.view { display: grid; gap: 40px; }
+.section-head { display: grid; gap: 6px; margin-bottom: 16px; }
+.section-head h2 { font-size: 22px; }
+.eyebrow { font-size: 12px; letter-spacing: .12em; color: var(--muted); font-weight: 700; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ホーム */
+.hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.hero-copy { display: grid; gap: 16px; padding-top: 8px; }
+.hero h1 { font-size: clamp(28px, 4.6vw, 44px); font-weight: 900; letter-spacing: .01em; word-break: keep-all; overflow-wrap: anywhere; }
+.hero h1 em { font-style: normal; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--g-heart) 32%, transparent) 62%); }
+.hero-lead { font-size: 16px; max-width: 34em; }
+.groups-mini { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 4px; }
+.group-mini { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gc) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--gc) 30%, transparent); text-decoration: none; color: var(--ink); }
+.group-mini b { display: block; font-family: var(--font-display); font-size: 15px; }
+.group-mini span { font-size: 12.5px; color: var(--muted); line-height: 1.5; display: block; }
+.dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--gc); margin-top: 6px; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 0 var(--line), 0 10px 30px -18px color-mix(in srgb, var(--ink) 40%, transparent); }
+.wizard { display: grid; gap: 16px; }
+.wizard h2 { font-size: 20px; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > span, .field > legend { font-size: 13px; font-weight: 700; color: var(--muted); padding: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+select, input[type="text"], input[type="search"], input[type="date"], textarea {
+  width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg);
+}
+textarea { min-height: 84px; resize: vertical; line-height: 1.6; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { position: relative; }
+.chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.chip span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); font-size: 13.5px; cursor: pointer; user-select: none; }
+.chip span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--gc, var(--muted)); }
+.chip input:checked + span { background: color-mix(in srgb, var(--gc, var(--accent)) 18%, var(--surface)); border-color: var(--gc, var(--accent)); font-weight: 700; }
+.chip input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.chip input:disabled + span { opacity: .45; cursor: not-allowed; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 999px; font-weight: 700; cursor: pointer; text-decoration: none; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.ghost { background: transparent; }
+.btn.danger { color: var(--danger); }
+.btn.danger.armed { background: var(--danger); border-color: var(--danger); color: var(--surface); }
+
+.results { display: grid; gap: 10px; }
+.result { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.result:hover { border-color: var(--accent); }
+.rank { font-family: var(--font-display); font-weight: 900; font-size: 20px; color: var(--accent); width: 1.4em; text-align: center; }
+.result h3 { font-size: 16px; }
+.result p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.why { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: 12.5px; }
+
+/* ゲームカード */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.card { position: relative; display: grid; grid-template-rows: auto auto 1fr auto; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 16px 14px; text-decoration: none; color: var(--ink); transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.card-head { display: flex; align-items: flex-start; gap: 8px; padding-right: 34px; }
+.card h3 { font-size: 18px; }
+.card .sub { font-size: 12px; color: var(--muted); }
+.card .summary { font-size: 13.5px; color: var(--muted); line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.type { flex: none; font-size: 11.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; margin-top: 3px; }
+.type.coop { color: var(--g-people); border-color: color-mix(in srgb, var(--g-people) 50%, transparent); }
+.fav { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--muted); padding: 0; }
+.fav svg { width: 16px; height: 16px; }
+.fav[aria-pressed="true"] { color: var(--g-heart); border-color: var(--g-heart); }
+.fav[aria-pressed="true"] path { fill: currentColor; }
+
+/* 箱の側面の帯 */
+.spec { display: flex; flex-wrap: wrap; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; width: fit-content; max-width: 100%; font-variant-numeric: tabular-nums; }
+.spec div { display: flex; align-items: center; gap: 5px; padding: 3px 10px; font-size: 13px; font-weight: 700; }
+.spec div + div { border-left: 1.5px solid var(--ink); }
+.spec svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+.skillpips { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; }
+.sp { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.pips { display: inline-flex; gap: 2px; }
+.pips i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--gc); }
+.pips i.on { background: var(--gc); }
+
+/* さがす */
+.filters { display: grid; gap: 14px; }
+.filters .row { grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr)); }
+.filter-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.check { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; cursor: pointer; }
+.count { font-size: 13px; color: var(--muted); }
+.empty { padding: 32px 20px; text-align: center; border: 1.5px dashed var(--line); border-radius: var(--radius); color: var(--muted); display: grid; gap: 10px; justify-items: center; }
+
+/* 非認知能力 */
+.group { display: grid; gap: 14px; }
+.group-title { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.group-title h2 { font-size: 22px; color: var(--gc); }
+.skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 14px; }
+.skill { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--gc); border-radius: 12px; padding: 16px; display: grid; gap: 10px; align-content: start; }
+.skill h3 { font-size: 18px; }
+.skill dl { margin: 0; display: grid; gap: 8px; }
+.skill dt { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .06em; }
+.skill dd { margin: 0; font-size: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 6px; }
+.links a { font-size: 13px; padding: 2px 10px; border-radius: 999px; background: var(--sunk); text-decoration: none; color: var(--ink); }
+.links a:hover { background: color-mix(in srgb, var(--gc) 20%, var(--sunk)); }
+.note { font-size: 13px; color: var(--muted); border-left: 3px solid var(--line); padding-left: 12px; max-width: 60em; }
+
+/* 詳細 */
+.detail { display: grid; gap: 28px; }
+.back { font-size: 14px; text-decoration: none; font-weight: 700; width: fit-content; }
+.detail-head { display: grid; gap: 12px; }
+.detail-head h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 900; }
+.detail-head .lead { font-size: 16px; max-width: 40em; }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.detail-main, .detail-side { display: grid; gap: 24px; min-width: 0; }
+.block h2 { font-size: 18px; margin-bottom: 10px; }
+.grows { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.grows li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; padding: 12px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.grows b { font-family: var(--font-display); color: var(--gc); display: block; }
+.talk { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.bubble small { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .08em; }
+.bubble p { font-size: 14.5px; }
+.qs { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.tipbox { background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 12px; padding: 14px; display: grid; gap: 6px; }
+.tipbox.warn { background: color-mix(in srgb, var(--g-heart) 9%, var(--surface)); border-color: color-mix(in srgb, var(--g-heart) 35%, transparent); }
+.tipbox h3 { font-size: 15px; }
+.logform { display: grid; gap: 12px; }
+.saved-msg { font-size: 13px; color: var(--g-people); font-weight: 700; min-height: 1.4em; }
+
+/* 記録 */
+.log-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 24px; align-items: start; }
+.tally { display: grid; gap: 8px; }
+.tally-row { display: grid; grid-template-columns: 9em minmax(0, 1fr) 2.5em; gap: 8px; align-items: center; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.bar { height: 10px; border-radius: 999px; background: var(--sunk); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--gc); border-radius: 999px; }
+.entries { display: grid; gap: 10px; }
+.entry { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; }
+.entry-head { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; justify-content: space-between; }
+.entry-head a { font-family: var(--font-display); font-weight: 700; font-size: 16px; text-decoration: none; }
+.entry-memo { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; }
+.tag { font-size: 12px; padding: 1px 9px; border-radius: 999px; background: color-mix(in srgb, var(--gc) 15%, var(--surface)); color: var(--ink); }
+
+footer { border-top: 1px solid var(--line); padding-block: 20px 32px; font-size: 12.5px; color: var(--muted); }
+footer .wrap { display: grid; gap: 6px; }
+
+@media (max-width: 860px) {
+  .hero, .detail-grid, .log-layout { grid-template-columns: minmax(0, 1fr); }
+  .filters .row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters .row .search { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .wizard .row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .talk { grid-template-columns: minmax(0, 1fr); }
+  .groups-mini { grid-template-columns: minmax(0, 1fr); }
+  .nav { margin-left: 0; width: 100%; overflow-x: auto; flex-wrap: nowrap; }
+  .nav a { white-space: nowrap; }
+  .tally-row { grid-template-columns: 7.5em minmax(0, 1fr) 2em; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top gutter">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="育つボードゲーム図鑑 ホーム">
+      <span class="brand-dice" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      育つボードゲーム図鑑
+    </a>
+    <nav class="nav" aria-label="メニュー">
+      <a href="#home" data-nav="home">ホーム</a>
+      <a href="#find" data-nav="find">ゲームをさがす</a>
+      <a href="#skills" data-nav="skills">非認知能力とは</a>
+      <a href="#log" data-nav="log">ふりかえり記録</a>
+    </nav>
+  </div>
+</header>
+
+<main class="gutter">
+  <div class="wrap">
+
+    <!-- ホーム -->
+    <section id="view-home" class="view" aria-label="ホーム">
+      <div class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow">ボードゲーム × 非認知能力</span>
+          <h1>遊びの中で、<wbr><em>テストでは<wbr>測れない力</em>が<wbr>育つ。</h1>
+          <p class="hero-lead">順番を待つ、負けを受け止める、相手の気持ちを考える。ボードゲームには、こうした力を使う場面がたくさんあります。子どもの年齢と伸ばしたい力から、合うゲームと大人の声かけを探せます。</p>
+          <div class="groups-mini" id="groups-mini"></div>
+        </div>
+
+        <form class="panel wizard" id="wizard" aria-labelledby="wiz-title">
+          <h2 id="wiz-title">わが家・クラスに合うゲームを探す</h2>
+          <div class="row">
+            <label class="field"><span>子どもの年齢</span>
+              <select id="wz-age">
+                <option value="4">3〜4歳</option>
+                <option value="6">5〜6歳</option>
+                <option value="8" selected>7〜8歳</option>
+                <option value="10">9〜10歳</option>
+                <option value="12">11歳以上</option>
+              </select>
+            </label>
+            <label class="field"><span>遊ぶ人数</span>
+              <select id="wz-players">
+                <option value="2">2人</option>
+                <option value="3" selected>3人</option>
+                <option value="4">4人</option>
+                <option value="5">5人</option>
+                <option value="6">6人以上</option>
+              </select>
+            </label>
+            <label class="field"><span>使える時間</span>
+              <select id="wz-time">
+                <option value="15">15分</option>
+                <option value="30" selected>30分</option>
+                <option value="60">1時間</option>
+                <option value="999">じっくり</option>
+              </select>
+            </label>
+          </div>
+          <fieldset class="field">
+            <legend>伸ばしたい力（3つまで）</legend>
+            <div class="chips" id="wz-skills"></div>
+          </fieldset>
+          <div class="results" id="wz-results" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">はじめての1つに</span>
+          <h2>小さい子とも遊びやすいゲーム</h2>
+        </div>
+        <div class="grid" id="home-picks"></div>
+      </div>
+
+      <div class="note">
+        ゲームをすれば自然に力がつくわけではありません。遊ぶ前のひとこと、遊んでいる時の見守り、遊んだあとの「どうだった？」が、経験を力に変えます。各ゲームのページに、そのまま使える声かけをのせています。
+      </div>
+    </section>
+
+    <!-- さがす -->
+    <section id="view-find" class="view" aria-label="ゲームをさがす" hidden>
+      <div>
+        <div class="section-head">
+          <span class="eyebrow">全 <span id="total-count"></span> タイトル</span>
+          <h2>ゲームをさがす</h2>
+        </div>
+        <form class="panel filters" id="filters" role="search">
+          <div class="row">
+            <label class="field search"><span>名前・キーワード</span><input type="search" id="f-q" placeholder="例：協力、トランプ、手先"></label>
+            <label class="field"><span>年齢</span>
+              <select id="f-age"><option value="">指定なし</option><option value="4">3〜4歳</option><option value="6">5〜6歳</option><option value="8">7〜8歳</option><option value="10">9〜10歳</option><option value="12">11歳以上</option></select>
+            </label>
+            <label class="field"><span>人数</span>
+              <select id="f-players"><option value="">指定なし</option><option value="2">2人</option><option value="3">3人</option><option value="4">4人</option><option value="5">5人</option><option value="6">6人以上</option></select>
+            </label>
+            <label class="field"><span>勝ち負け</span>
+              <select id="f-type"><option value="">すべて</option><option value="協力">みんなで協力</option><option value="対戦">ひとりずつ対戦</option></select>
+            </label>
+            <label class="field"><span>並べ方</span>
+              <select id="f-sort"><option value="match">選んだ力に合う順</option><option value="age">対象年齢の低い順</option><option value="time">短い順</option><option value="name">名前順</option></select>
+            </label>
+          </div>
+          <fieldset class="field">
+            <legend>育てたい力</legend>
+            <div class="chips" id="f-skills"></div>
+          </fieldset>
+          <div class="filter-foot">
+            <label class="check"><input type="checkbox" id="f-fav"> お気に入りだけ表示</label>
+            <span class="count" id="f-count" aria-live="polite"></span>
+            <button type="button" class="btn ghost" id="f-reset">条件をクリア</button>
+          </div>
+        </form>
+      </div>
+      <div class="grid" id="find-grid"></div>
+    </section>
+
+    <!-- 非認知能力とは -->
+    <section id="view-skills" class="view" aria-label="非認知能力とは" hidden>
+      <div class="section-head">
+        <span class="eyebrow">非認知能力とは</span>
+        <h2>点数では測りにくい「生きる力」</h2>
+        <p style="max-width:44em">非認知能力は、テストの点数のような「認知能力」とは別の、目標に向かって取り組む力や、人と関わる力、気持ちと付き合う力のことです。OECD（経済協力開発機構）は「社会情動的スキル」と呼び、学業や仕事、健康や幸福に関わると報告しています。この図鑑では、ボードゲームで使う場面が多い10の力を、4つのまとまりに分けて紹介します。</p>
+      </div>
+      <div id="skills-list" class="view"></div>
+      <p class="note">参考：OECD『Skills for Social Progress: The Power of Social and Emotional Skills』（2015年）、日本語版『社会情動的スキル　学びに向かう力』（明石書店）。この図鑑の10の力の分け方は、ボードゲームで観察しやすいように整理したもので、OECDの分類そのものではありません。</p>
+    </section>
+
+    <!-- ふりかえり記録 -->
+    <section id="view-log" class="view" aria-label="ふりかえり記録" hidden>
+      <div class="section-head">
+        <span class="eyebrow">ふりかえり記録</span>
+        <h2>遊んだあとに気づいたこと</h2>
+        <p class="muted small">記録は、このブラウザの中だけに保存されます。ほかの端末や人とは共有されません。</p>
+      </div>
+      <div class="log-layout">
+        <div class="panel">
+          <h3 style="font-size:16px;margin-bottom:12px">よく見られた力</h3>
+          <div class="tally" id="log-tally"></div>
+        </div>
+        <div class="entries" id="log-entries"></div>
+      </div>
+    </section>
+
+    <!-- ゲーム詳細 -->
+    <section id="view-game" class="view" aria-label="ゲームの詳細" hidden></section>
+
+  </div>
+</main>
+
+<footer class="gutter">
+  <div class="wrap">
+    <p>人数・対象年齢・時間は目安です。版やメーカーによってパッケージの表記がちがうことがあります。</p>
+    <p>ゲーム名は各権利者の商標です。この図鑑は紹介と家庭・教室での活用のためのもので、各メーカーとは関係ありません。</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+'use strict';
+
+/* ===== データ ===== */
+const GROUPS = {
+  goal:   { name: '目標に向かう力', desc: 'やり抜く・がまんする・見通す', color: 'var(--g-goal)' },
+  people: { name: '人と関わる力',   desc: '協力する・伝える・思いやる',   color: 'var(--g-people)' },
+  heart:  { name: '気持ちと付き合う力', desc: '切り替える・自信をもつ',   color: 'var(--g-heart)' },
+  open:   { name: '世界をひろげる力', desc: '想像する・おもしろがる',     color: 'var(--g-open)' },
+};
+
+const SKILLS = {
+  grit: { group: 'goal', name: 'やり抜く力',
+    desc: 'うまくいかなくても、あきらめずに最後まで取り組む力。',
+    signs: '「もう1回やる」と言う。不利になっても最後まで手を考える。',
+    adult: '結果より「最後までやったこと」を言葉にして認める。' },
+  control: { group: 'goal', name: '自制心',
+    desc: 'やりたい気持ちをいったん止めて、順番やルールを守る力。すぐ手を出さずに待つ力。',
+    signs: '自分の番まで待てる。焦って出しそうになっても止まれる。',
+    adult: '止まれた瞬間を見逃さずに「いま待てたね」と伝える。' },
+  plan: { group: 'goal', name: '計画する力',
+    desc: '先を見通して、何手か先のために今の行動を選ぶ力。',
+    signs: '「次はこうしたいから、今はこれ」と理由を話す。',
+    adult: '「次はどうするつもり？」と、考えを言葉にする機会をつくる。' },
+  focus: { group: 'goal', name: '集中する力',
+    desc: '目の前のことに注意を向け続ける力。気が散っても戻ってこられる力。',
+    signs: '周りがにぎやかでも手元に集中できる。じっくり見比べる。',
+    adult: '短いゲームから始め、集中できた時間を少しずつのばす。' },
+  coop: { group: 'people', name: '協力する力',
+    desc: '同じ目標に向けて、自分の役割を考えながら仲間と力を合わせる力。',
+    signs: '「こうしたらどう？」と提案する。人の提案も試してみる。',
+    adult: '大人が決めすぎず、子どもの案を採用する場面をつくる。' },
+  talk: { group: 'people', name: '伝える・聴く力',
+    desc: '自分の考えを相手にわかるように話し、相手の話を最後まで聴く力。',
+    signs: '理由をつけて話せる。相手が話し終わるのを待ってから答える。',
+    adult: '「それってどういうこと？」と、もう一歩くわしく聞く。' },
+  empathy: { group: 'people', name: '相手の気持ちを考える力',
+    desc: '相手が何を考え、どう感じているかを想像する力。',
+    signs: '「あの人はこれを待っていそう」と相手の立場で考える。',
+    adult: '「相手はどう思ったかな？」と、視点を変える問いかけをする。' },
+  reset: { group: 'heart', name: '気持ちの切り替え',
+    desc: '負けや失敗の悔しさを受け止めて、次に気持ちを向ける力。',
+    signs: '負けても「次は勝つ」と言える。泣いても戻ってこられる。',
+    adult: '悔しさを否定せず「悔しいよね」と受け止めてから、次を誘う。' },
+  confidence: { group: 'heart', name: '自信',
+    desc: '「自分はできる」「自分の考えには価値がある」と感じる力。',
+    signs: '自分から手を挙げる。新しいゲームにも挑戦したがる。',
+    adult: '勝ち負けよりも、工夫したところを具体的にほめる。' },
+  imagine: { group: 'open', name: '想像する力',
+    desc: '見えないものを思い描き、新しいアイデアやお話をつくる力。',
+    signs: '独自の名前やルールを思いつく。たとえ話をする。',
+    adult: 'アイデアの「正しさ」より「おもしろさ」に反応する。' },
+};
+
+const GAMES = [
+  { id: 'orchard', name: '果樹園', sub: 'HABA の協力ゲーム', players: [1, 8], age: 3, time: [10, 15], type: '協力',
+    tags: 'サイコロ 色 協力 幼児',
+    skills: { coop: 3, reset: 2, control: 2, confidence: 1 },
+    summary: 'サイコロで出た色の果物をみんなで収穫し、カラスのパズルが完成する前に全部集めます。全員で勝ち、全員で負けるゲームです。',
+    grows: [['coop', '「どの木から取る？」と全員で相談します。勝ち負けがひとりのものではないので、小さな子でも参加しやすいです。'],
+            ['reset', 'カラスに負けても「みんなの負け」。ひとりで悔しさを背負わずにすむので、負けを受け止める練習の入口になります。'],
+            ['control', '自分の番を待ち、ほかの人がサイコロを振るのを見守ります。']],
+    talk: ['「カラスにみんなで勝とうね」', '「どの木から取ったらいいと思う？」と子どもに決めてもらう', '「負けちゃったけど、どこがおしかった？」'],
+    reflect: ['だれのどんな手が助かった？', '次はどの木から取りたい？'],
+    tip: '3歳ならカラスのパズルを数枚増やして、勝ちやすくして始めます。慣れたら元のルールに戻します。',
+    watch: '大人が全部決めてしまうと、協力ではなく「指示待ち」になります。決めるのは子どもに任せましょう。' },
+
+  { id: 'rhino', name: 'キャプテン・リノ', sub: 'カードを積み上げるバランスゲーム', players: [2, 5], age: 5, time: [5, 15], type: '対戦',
+    tags: '手先 バランス 積み木',
+    skills: { focus: 3, reset: 3, control: 2, confidence: 1 },
+    summary: '壁カードと屋根カードで高いビルを建て、てっぺんにサイのコマを移動させます。ビルを崩した人の負けです。',
+    grows: [['focus', 'ぐらぐらする屋根にカードを置く瞬間、手元に全神経を集中させます。'],
+            ['reset', 'ビルは必ずいつか崩れます。崩れた瞬間に笑って建て直す経験が、失敗との付き合い方を育てます。'],
+            ['control', '急いで置きたい気持ちをおさえて、深呼吸してから手を出します。']],
+    talk: ['「崩れても、また建てればいいよ」', '「深呼吸してからでいいよ」', '「何階まで建てられたか、みんなの記録にしよう」'],
+    reflect: ['いちばんドキドキしたのはどの階？', '手が震えないようにどんな工夫をした？'],
+    tip: '崩しても負けにせず「みんなで何階まで建てられるか」を競う協力ルールにすると、小さな子も楽しめます。',
+    watch: '崩した子を責める空気になりやすいゲームです。崩れた瞬間の大人の反応（笑う、拍手する）が、そのまま子どもの手本になります。' },
+
+  { id: 'nanja', name: 'ナンジャモンジャ', sub: '名前をつけて呼ぶカードゲーム', players: [2, 6], age: 4, time: [15, 20], type: '対戦',
+    tags: '記憶 言葉 名前 笑い',
+    skills: { imagine: 3, focus: 2, reset: 2, talk: 1, confidence: 1 },
+    summary: '不思議な生き物のカードに自由に名前をつけ、同じ生き物が出たら、その名前をいちばん早く叫んだ人がカードをもらえます。',
+    grows: [['imagine', '見た目から名前を考えます。おかしな名前ほど盛り上がり、自分のアイデアが場を笑わせる体験ができます。'],
+            ['focus', 'だれがどの生き物にどんな名前をつけたかを、覚えておく必要があります。'],
+            ['reset', '名前を思い出せず、口から出てきたのは別の名前。その悔しさが、すぐに笑いに変わります。']],
+    talk: ['「へんな名前ほど覚えやすいよ」', '「その名前、どうして思いついたの？」', '「いちばん気に入った名前はどれ？」'],
+    reflect: ['いちばん笑った名前はどれ？', '覚えるためにどんな工夫をした？'],
+    tip: '小さい子と遊ぶときは、使う生き物を3〜4種類にしぼると覚えやすくなります。',
+    watch: '早く言う勝負なので、年上が勝ち続けがちです。年上だけ「名前を言う前に手を1回たたく」などのハンデをつけましょう。' },
+
+  { id: 'dobble', name: 'ドブル', sub: '同じ絵を見つける反射ゲーム', players: [2, 8], age: 6, time: [10, 15], type: '対戦',
+    tags: '反射 絵合わせ 観察 持ち運び',
+    skills: { focus: 3, reset: 2, confidence: 2 },
+    summary: 'どの2枚のカードにも、同じ絵がちょうど1つだけあります。それを先に見つけて言った人がカードをもらいます。遊び方が何種類か入っています。',
+    grows: [['focus', '2枚のカードを見比べ、共通の絵を探します。見つけるまでの数秒間、注意を集中させます。'],
+            ['reset', '1回の勝負が数秒で終わるので、負けてもすぐ次のチャンスが来ます。'],
+            ['confidence', '観察力の勝負なので、年下の子が大人に勝つ場面が多く、「できた」が積み重なります。']],
+    talk: ['「見つからなくても、次がすぐ来るよ」', '「いまの速かったね！どこを見てた？」', '「どの絵が見つけやすかった？」'],
+    reflect: ['見つけるコツはあった？', '見つけにくかった絵はどれ？'],
+    tip: '小さい子とは1対1で、ゆっくり遊びましょう。大人は「3つ数えてから探す」など待ち時間をつけると勝負になります。',
+    watch: '大人が本気を出しすぎないこと。勝つ経験も、子どもには必要です。' },
+
+  { id: 'ghost', name: 'おばけキャッチ', sub: 'ひっかけに耐える早取りゲーム', players: [2, 8], age: 8, time: [15, 20], type: '対戦',
+    tags: '反射 ひっかけ 色 早取り',
+    skills: { control: 3, focus: 3, reset: 2 },
+    summary: 'カードに描かれた絵を見て、場の5つのコマから正しいものを早取りします。色も形もカードどおりのコマがあればそれを、なければカードに描かれていないものを取ります。',
+    grows: [['control', '目に入ったものにすぐ飛びつかず、ルールに照らして「本当にこれ？」と止まる力を使います。'],
+            ['focus', 'カードがめくられた瞬間に、色と形の両方を確かめます。'],
+            ['reset', 'ひっかかって間違えるのが当たり前のゲーム。間違えても笑って次へ進めます。']],
+    talk: ['「まちがえて取っても大丈夫。それも練習」', '「いま止まれたね！」（取らなかったことをほめる）', '「ひっかかりやすいのは、どんなカードだった？」'],
+    reflect: ['いちばんひっかかったカードはどれ？', '止まるためにどんなことを考えた？'],
+    tip: '最初は「色も形もカードどおりのコマを取る」ルールだけで遊び、慣れてから全部のルールにします。',
+    watch: '間違いを怖がって手が出なくなる子もいます。間違いを笑い合える雰囲気づくりが大切です。' },
+
+  { id: 'jenga', name: 'ジェンガ', sub: 'ブロックを抜いて積むバランスゲーム', players: [1, 6], age: 6, time: [10, 20], type: '対戦',
+    tags: '手先 バランス 積み木 定番',
+    skills: { focus: 3, reset: 3, control: 2 },
+    summary: '積み上げたブロックのタワーから1本ずつ抜き、いちばん上に積みます。タワーを倒した人の負けです。',
+    grows: [['focus', '指先で少しずつ押し、ブロックの動き方を感じとります。'],
+            ['control', '固いブロックを無理に抜かず、あきらめて別のブロックを探す判断をします。'],
+            ['reset', '倒れるときは大きな音とともに一気に崩れます。驚きと悔しさを受け止める練習になります。']],
+    talk: ['「固いブロックは、やめてもいいんだよ」', '「どのブロックが動きそう？」', '「何段まで高くなったか数えてみよう」'],
+    reflect: ['動くブロックと動かないブロックはどう見分けた？', '倒れたとき、どんな気持ちだった？'],
+    tip: '倒しても負けにせず、みんなで「何段まで積めたか」を記録して、次の回に挑戦する協力ルールにもできます。',
+    watch: '倒れる音が苦手な子もいます。床に布を敷く、低いタワーから始めるなどの配慮を。' },
+
+  { id: 'vulture', name: 'ハゲタカのえじき', sub: '同時に出して読み合うカードゲーム', players: [2, 5], age: 8, time: [15, 20], type: '対戦',
+    tags: '読み合い 心理戦 数字',
+    skills: { empathy: 3, plan: 2, reset: 2 },
+    summary: '全員が同じ1〜15のカードを持ち、場の得点カードを取るために一斉に1枚出します。いちばん大きい数の人が取りますが、同じ数を出した人どうしは無効になります。',
+    grows: [['empathy', '「あの人はこの得点に何を出しそう？」と、相手の考えを想像する場面の連続です。'],
+            ['plan', '大きいカードは1回しか使えません。どこで使い、どこで捨てるかを見通します。'],
+            ['reset', '数がかぶって取れなくなる理不尽さを、みんなで笑い合えます。']],
+    talk: ['「かぶったら、みんなで笑おう」', '「いま、相手は何を出すと思った？」', '「どのカードを残しておけばよかった？」'],
+    reflect: ['相手の考えが読めた場面はあった？', '15のカードはどこで使うのがよかった？'],
+    tip: '初めての子とは、1回目は手札を見せ合いながら遊ぶ練習回にすると、ルールと考え方がつかめます。',
+    watch: '運で負けが続く子には「かぶったのは、みんな同じことを考えていたから。読みは合っていたんだよ」と伝えましょう。' },
+
+  { id: 'cockroach', name: 'ごきぶりポーカー', sub: 'うそと本当を見抜くカードゲーム', players: [2, 6], age: 8, time: [15, 20], type: '対戦',
+    tags: 'ブラフ 心理戦 表情',
+    skills: { empathy: 3, control: 2, reset: 2, talk: 1 },
+    summary: '虫のカードを裏向きで渡しながら「これはカエルです」などと宣言します。受け取った人は、それが本当かうそかを当てます。同じ虫が4枚たまった人の負けです。',
+    grows: [['empathy', '相手の顔、声、間の取り方から、気持ちを読み取ろうとします。'],
+            ['control', '自分の表情や声に気持ちが出ないよう、コントロールします。'],
+            ['reset', 'いやな虫を押しつけられても、次の番で切り返せます。']],
+    talk: ['「うそは、このゲームの中だけのルールだよ」', '「どうして本当だと思ったの？」', '「顔に出ちゃった人、いた？」'],
+    reflect: ['相手の気持ちが読めたのはどんなとき？', '自分の気持ちを隠すのは難しかった？'],
+    tip: 'うそをつくのが苦手な子には、「本当のことを言うのも立派な作戦」と伝えましょう。',
+    watch: 'ゲームの外にうそを持ち込まないよう、終わったら「今のはゲームの中のうそ」と区切りをつけます。' },
+
+  { id: 'blokus', name: 'ブロックス', sub: '陣地を広げるパズルゲーム', players: [2, 4], age: 7, time: [20, 30], type: '対戦',
+    tags: 'パズル 図形 陣取り 空間',
+    skills: { plan: 3, grit: 2, reset: 2 },
+    summary: '自分の色のピースを、角どうしだけが触れるようにつなげて盤に置いていきます。最後にたくさんのピースを置けた人の勝ちです。',
+    grows: [['plan', '広い場所へ先に伸ばす、大きいピースから使うなど、先の展開を見通して置きます。'],
+            ['grit', '置き場所が減っていく終盤、最後の1手を粘り強く探します。'],
+            ['reset', '相手に道をふさがれても、別のルートを考え直します。']],
+    talk: ['「大きいピースから使うといいかもね」', '「どこへ伸ばしたい？」', '「ふさがれたとき、どうやって抜け出した？」'],
+    reflect: ['最後まで残ったピースはどれ？なぜ置けなかった？', '次はどの方向へ伸ばしたい？'],
+    tip: '2人から始めるのがおすすめです。年少の子は「角でつなぐ」ルールだけ守れれば十分です。',
+    watch: '道をふさぐ攻め方が続くと泣いてしまう子もいます。大人は最初はふさがず、広げ方の見本を見せましょう。' },
+
+  { id: 'mind', name: 'ザ・マインド', sub: '話さずに心を合わせる協力ゲーム', players: [2, 4], age: 8, time: [15, 20], type: '協力',
+    tags: '協力 数字 非言語 タイミング',
+    skills: { coop: 3, control: 3, empathy: 2 },
+    summary: '1〜100のカードを配り、話し合いなしで、全員の手札を小さい順に場へ出していきます。数字を伝えることはできず、タイミングだけで息を合わせます。',
+    grows: [['coop', '言葉を使わず、仲間の「間」を感じとって合わせます。'],
+            ['control', '「もう出したい」と焦る気持ちをおさえて、待ちます。'],
+            ['empathy', '相手の表情や手の動きから「まだ待っていそう」を読み取ります。']],
+    talk: ['「急がなくていい。みんなのタイミングを感じよう」', '（話さないルールなので、終わるまで見守る）', '「どのくらい待ったら出していいと思った？」'],
+    reflect: ['息が合ったと感じた瞬間はあった？', '待つのがいちばん難しかったのは、どんな数字のとき？'],
+    tip: '年少の子が入るときは、レベル1を何回も遊んで成功体験を重ねましょう。',
+    watch: '失敗したときに「だれのせい」探しをしないこと。失敗はチーム全員のものです。' },
+
+  { id: 'ito', name: 'ito（イト）', sub: '数字を言葉で伝える協力ゲーム', players: [2, 10], age: 8, time: [20, 30], type: '協力',
+    tags: '協力 言葉 会話 大人数',
+    skills: { talk: 3, empathy: 3, coop: 2, imagine: 1 },
+    summary: '1〜100の数字カードを配ります。お題（例：人気の食べもの）に合わせて、自分の数字の大きさを言葉で表し、全員で小さい順に出していきます。',
+    grows: [['talk', '「70くらい」を「カレーくらい」と言葉に置きかえ、相手に伝わる表現を探します。'],
+            ['empathy', '同じ「カレー」でも、人によって好きの度合いがちがいます。相手の感覚で言葉を受けとります。'],
+            ['coop', '出す順番を全員で相談して決めます。']],
+    talk: ['「正解は人それぞれ。ちがっていいよ」', '「それって、どのくらい？」', '「自分とちがう感じ方をした人はいた？」'],
+    reflect: ['いちばんわかりやすかった表現は？', '意外だった人の感じ方は？'],
+    tip: 'お題は子どもが身近に感じるもの（おやつ、動物の大きさ、こわいもの）を選びましょう。',
+    watch: '人の感じ方を笑ったり否定したりしないよう、最初に約束しておきます。' },
+
+  { id: 'dixit', name: 'ディクシット', sub: '絵とことばの連想ゲーム', players: [3, 8], age: 8, time: [30, 30], type: '対戦',
+    tags: '連想 絵 言葉 想像',
+    skills: { imagine: 3, empathy: 3, talk: 2 },
+    summary: '語り手が手札の絵に合う言葉を言い、ほかの人は自分の手札から似合う絵を出します。全員に当てられても、だれにも当てられなくても語り手は得点できません。対応人数は版によってちがいます。',
+    grows: [['imagine', '不思議な絵から、物語や気持ちを思い浮かべます。'],
+            ['empathy', '「簡単すぎず難しすぎない」ヒントを出すには、相手がどう受け取るかを考える必要があります。'],
+            ['talk', '一言、歌、身ぶりなど、伝え方を工夫します。']],
+    talk: ['「ヒントは一言でも、歌でも、まねでもいいよ」', '「どうしてその絵を選んだの？」', '「いちばん好きな絵とヒントはどれ？」'],
+    reflect: ['自分のヒントは、みんなにどう伝わった？', 'だれのヒントがおもしろかった？'],
+    tip: '得点を数えず、ヒントと絵を楽しむだけの遊び方でも十分です。',
+    watch: '抽象的なヒントが難しい子には、大人がまず「色」や「気持ち」など具体的なヒントの見本を見せましょう。' },
+
+  { id: 'hanabi', name: '花火', sub: 'ヒントで導く協力カードゲーム', players: [2, 5], age: 8, time: [25, 30], type: '協力',
+    tags: '協力 推理 記憶 ヒント',
+    skills: { coop: 3, talk: 3, control: 2, grit: 1 },
+    summary: '自分の手札は見えず、ほかの人の手札だけが見えます。限られた回数のヒントを出し合い、色ごとに1から5の順に花火を完成させます。',
+    grows: [['talk', '1回のヒントで伝えられるのは「色」か「数字」だけ。どれを伝えるといちばん役立つかを考えます。'],
+            ['coop', '仲間のヒントの意図をくみとって行動します。'],
+            ['control', 'ヒント以外は話せません。言いたい気持ちをがまんします。']],
+    talk: ['「ヒントは大事に使おう」', '（ルールで話せる量が少ないので、見守る）', '「どのヒントがいちばん役に立った？」'],
+    reflect: ['仲間のヒントの意味がわかった瞬間は？', '次はどんなヒントを出したい？'],
+    tip: '子どもと遊ぶときは、使う色を減らしたり、手札を見せ合う練習回をはさんだりしましょう。',
+    watch: '大人が「察してほしい」と求めすぎると、子どもが萎縮します。伝わらなかったら、伝え方を一緒に考えます。' },
+
+  { id: 'pandemic', name: 'パンデミック', sub: '世界を救うチーム戦', players: [2, 4], age: 8, time: [45, 45], type: '協力',
+    tags: '協力 戦略 役割 地図',
+    skills: { coop: 3, plan: 3, talk: 2, grit: 2 },
+    summary: '世界中に広がる4つの病気を、得意分野がちがうメンバーで協力して食い止め、治療薬を完成させます。',
+    grows: [['coop', 'メンバーごとに特別な能力があり、それぞれの強みを生かして動きます。'],
+            ['plan', '病気が広がる先を予想して、何手か先まで作戦を立てます。'],
+            ['grit', 'ピンチが何度も訪れますが、最後まであきらめずに打つ手を探します。']],
+    talk: ['「みんなで作戦会議しよう。決めるのはその番の人」', '「あなたの役割なら、どう動ける？」', '「いちばんいい作戦だった手は？」'],
+    reflect: ['自分の役割が役に立った場面は？', 'ピンチのとき、だれのアイデアで助かった？'],
+    tip: '最初は入門用の難しさで遊びます。9歳くらいまでは大人と2人で1つの役割を担当してもよいです。',
+    watch: '協力ゲームは、くわしい人が全部指示してしまいがちです。その番の人が自分で決められるよう、大人は口を出しすぎないように。' },
+
+  { id: 'nimmt', name: 'ニムト', sub: '牛を引き取らないようにするカードゲーム', players: [2, 10], age: 8, time: [30, 45], type: '対戦',
+    tags: '数字 大人数 同時出し',
+    skills: { reset: 3, plan: 2, empathy: 1 },
+    summary: '1〜104のカードを全員同時に出し、数の順に4つの列へ並べます。列の6枚目を置いてしまった人は、その列を引き取って失点します。',
+    grows: [['reset', 'うまく考えたつもりでも、ほかの人の出したカードで予想外に失点します。そこから気持ちを立て直します。'],
+            ['plan', 'どの列が危ないか、ほかの人が何を出しそうかを考えます。'],
+            ['empathy', '人数が多いほど、みんなの手を想像する楽しさが増えます。']],
+    talk: ['「牛を引き取っても、まだ取り返せるよ」', '「次はどの列が危なそう？」', '「いちばんびっくりした場面は？」'],
+    reflect: ['予想どおりにいった手は？', '大量に引き取ったとき、どうやって気持ちを切り替えた？'],
+    tip: '人数が多いほど予想外の展開が増えます。子どもとは3〜4人で始めましょう。',
+    watch: '失点が続くと投げやりになる子もいます。大人がまず笑って引き取る姿を見せましょう。' },
+
+  { id: 'splendor', name: '宝石の煌き', sub: '宝石を集めて発展させるゲーム', players: [2, 4], age: 10, time: [30, 30], type: '対戦',
+    tags: '戦略 拡大 計算',
+    skills: { plan: 3, control: 2, grit: 2 },
+    summary: '宝石チップを集めて開発カードを買います。買ったカードは次から割引として働きます。先に15点に届いた人の勝ちです。',
+    grows: [['plan', 'どのカードを買えば次が楽になるか、何手か先まで考えます。'],
+            ['control', '今すぐ点を取るより、あとで得をする選択をする「先の楽しみのためのがまん」が求められます。'],
+            ['grit', '序盤は点が入りません。地道に準備を積み上げます。']],
+    talk: ['「最初は点にならなくても、あとで効いてくるよ」', '「次は何を買うつもり？」', '「どの買い物がいちばん効いた？」'],
+    reflect: ['いちばん役に立ったカードはどれ？', '次に遊ぶなら、最初に何を集める？'],
+    tip: '9歳くらいなら、大人とペアを組んで一緒に考えるところから始めましょう。',
+    watch: '考える時間が長くなりがちです。人が考えるのを待つことも、このゲームの練習の一つです。' },
+
+  { id: 'catan', name: 'カタン', sub: '交渉しながら島を開拓するゲーム', players: [3, 4], age: 10, time: [60, 90], type: '対戦',
+    tags: '交渉 戦略 サイコロ 資源',
+    skills: { talk: 3, plan: 3, reset: 2, empathy: 1 },
+    summary: 'サイコロで資源を手に入れ、ほかの人と交換しながら道や開拓地をつくって島を広げます。',
+    grows: [['talk', '「木2つと羊1つを交換しない？」と交渉します。相手にとっての得も考えて提案します。'],
+            ['plan', 'どこに開拓地をつくるか、どの資源を集めるかを長い目で考えます。'],
+            ['reset', 'サイコロの運で資源が入らない番も多く、思いどおりにいかない時間をやり過ごします。']],
+    talk: ['「交換は、お互いに得になるのがいちばん」', '「その交換、相手にとってはどう？」', '「うまくいった交渉はどれ？」'],
+    reflect: ['いちばんうまくいった交渉は？', 'サイコロ運が悪かったとき、どうした？'],
+    tip: '最初は説明書のおすすめの初期配置を使い、勝利点を少なめにして時間を短くしましょう。',
+    watch: '交渉で年上が年下をまるめこまないよう、大人が公平さを見守りましょう。' },
+
+  { id: 'dancing', name: '犯人は踊る', sub: 'カードの受け渡しで犯人を探す推理ゲーム', players: [3, 8], age: 8, time: [10, 20], type: '対戦',
+    tags: '推理 心理戦 大人数 短時間',
+    skills: { empathy: 3, talk: 2, reset: 2 },
+    summary: '手札を交換したり、ほかの人の手札を見たりしながら、だれが「犯人」カードを持っているかを当てます。犯人も、味方をつくって逃げ切りを図れます。',
+    grows: [['empathy', 'カードの動きと人の表情から、だれが何を持っていそうかを推理します。'],
+            ['talk', '「どうしてそう思ったの？」と推理の理由を話し合います。'],
+            ['reset', '1ゲームが短く、立場がころころ変わるので、すぐに次の勝負に切り替えられます。']],
+    talk: ['「犯人役は、ゲームの中の役だよ」', '「だれが持っていそう？どうしてそう思う？」', '「だまされた場面、見破った場面は？」'],
+    reflect: ['推理が当たったのはどんなとき？', 'カードの動きで、手がかりになったものは？'],
+    tip: '初回は、大人がカードを見せながら1回通して実演すると、ルールがすぐに伝わります。',
+    watch: '疑われると傷つく子もいます。「ゲームの中の役」と区切り、終わったら役から抜ける時間をつくります。' },
+
+  { id: 'shichi', name: '七並べ', sub: 'トランプで遊べる定番ゲーム', players: [3, 6], age: 5, time: [15, 20], type: '対戦',
+    tags: 'トランプ 定番 数字 家にあるもの',
+    skills: { control: 3, empathy: 2, plan: 2 },
+    summary: '7を起点に、同じマークの続きの数を順に並べます。出せないときはパスでき、パスの回数を使い切るか手札を出し切るかで勝負が決まります。トランプ1組で遊べます。',
+    grows: [['control', 'あえてカードを止めて相手を困らせる作戦も、それをされたときにがまんすることも経験します。'],
+            ['empathy', '「だれがどのカードを待っていそう」と、相手の手札を想像します。'],
+            ['plan', 'どのカードから出し、どれを最後まで止めておくかを考えます。']],
+    talk: ['「止めるのも作戦。止められても怒らない約束ね」', '「だれが何を待っていそう？」', '「止められたとき、どんな気持ちだった？」'],
+    reflect: ['止める作戦はうまくいった？', '止められたとき、どうやって待った？'],
+    tip: 'パスの回数を多めにして、年少の子が早々に抜けてしまわないようにしましょう。',
+    watch: '止める作戦が1人に集中すると泣いてしまうこともあります。様子を見てパス回数を足すなど調整を。' },
+
+  { id: 'sugoroku', name: '手づくりすごろく', sub: '紙とペンでつくるオリジナルゲーム', players: [2, 6], age: 3, time: [15, 30], type: '対戦',
+    tags: '手づくり 工作 サイコロ 家にあるもの 幼児',
+    skills: { imagine: 3, confidence: 3, reset: 2 },
+    summary: '紙にマスを描き、「3つ進む」「好きな歌をうたう」などのマスを子どもと一緒につくって遊びます。サイコロがなければ、数字を書いた紙を引いても遊べます。',
+    grows: [['imagine', 'どんなマスがあったら楽しいかを考え、自分たちだけのルールをつくります。'],
+            ['confidence', '自分が考えたマスでみんなが笑う。自分のアイデアが形になる体験です。'],
+            ['reset', '「ふりだしに戻る」に止まっても、自分でつくったマスなので笑って受け止めやすくなります。']],
+    talk: ['「どんなマスがあったら楽しい？」', '「このマスを考えた人、天才！」', '「次はどんなマスを足したい？」'],
+    reflect: ['いちばんおもしろかったマスは？', '直したいルールはある？'],
+    tip: '3歳ならマスは10〜15個で十分です。絵が描けない子は、シールを貼ってマスにしても。',
+    watch: '子どもがつくった「不公平なルール」も、まずは遊んでみましょう。遊んでから一緒に直すことが学びになります。' },
+];
+
+/* ===== 保存（このブラウザだけ） ===== */
+const KEY = 'sodatsu-boardgame-v1';
+const state = (() => {
+  let s = { fav: [], logs: [], filters: null };
+  try { const raw = localStorage.getItem(KEY); if (raw) s = Object.assign(s, JSON.parse(raw)); } catch (e) {}
+  if (!Array.isArray(s.fav)) s.fav = [];
+  if (!Array.isArray(s.logs)) s.logs = [];
+  return s;
+})();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ===== 小道具 ===== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const byId = Object.fromEntries(GAMES.map((g) => [g.id, g]));
+const gc = (skillKey) => GROUPS[SKILLS[skillKey].group].color;
+
+const ICON = {
+  people: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="5" r="2.6"/><path d="M3 14c0-3 2.2-4.6 5-4.6s5 1.6 5 4.6"/></svg>',
+  age: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="6.5" rx="1.2"/><path d="M8 7V4.5M8 2.2v.3M2.5 10h11"/></svg>',
+  clock: '<svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.8V8l2.2 1.5"/></svg>',
+  heart: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2 10 2 5.9C2 4 3.4 2.6 5.2 2.6c1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6C12.6 2.6 14 4 14 5.9c0 4.1-6 7.7-6 7.7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+};
+const range = ([a, b], unit) => (a === b ? `${a}${unit}` : `${a}〜${b}${unit}`);
+function spec(g) {
+  return `<div class="spec" aria-label="人数 ${range(g.players, '人')}、${g.age}歳以上、${range(g.time, '分')}">
+    <div>${ICON.people}${range(g.players, '人')}</div><div>${ICON.age}${g.age}歳〜</div><div>${ICON.clock}${range(g.time, '分')}</div></div>`;
+}
+function pips(n, color) {
+  return `<span class="pips" style="--gc:${color}" aria-label="${['', '少し', 'よく', 'とても'][n]}使う">${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function topSkills(g, n = 3) {
+  return Object.entries(g.skills).sort((a, b) => b[1] - a[1]).slice(0, n);
+}
+function skillLine(g, keys) {
+  const list = keys && keys.length ? keys.filter((k) => g.skills[k]).map((k) => [k, g.skills[k]]) : topSkills(g);
+  return `<div class="skillpips">${list.map(([k, v]) => `<span class="sp">${pips(v, gc(k))}${SKILLS[k].name}</span>`).join('')}</div>`;
+}
+function favBtn(g) {
+  const on = state.fav.includes(g.id);
+  return `<button type="button" class="fav" data-fav="${g.id}" aria-pressed="${on}" aria-label="${esc(g.name)}をお気に入り${on ? 'から外す' : 'に追加'}">${ICON.heart}</button>`;
+}
+function card(g, keys) {
+  return `<a class="card" href="#game-${g.id}">
+    <div class="card-head"><div><h3>${esc(g.name)}</h3><div class="sub">${esc(g.sub)}</div></div>
+    <span class="type ${g.type === '協力' ? 'coop' : ''}">${g.type === '協力' ? 'みんなで協力' : '対戦'}</span></div>
+    ${spec(g)}
+    <p class="summary">${esc(g.summary)}</p>
+    ${skillLine(g, keys)}
+  </a>`;
+}
+function wrapCard(g, keys) {
+  return `<div style="position:relative;display:grid">${card(g, keys)}${favBtn(g)}</div>`;
+}
+function skillChips(container, name, groupBy) {
+  container.innerHTML = Object.entries(SKILLS).map(([k, s]) =>
+    `<label class="chip" style="--gc:${GROUPS[s.group].color}"><input type="checkbox" name="${name}" value="${k}" id="${name}-${k}"><span>${s.name}</span></label>`).join('');
+}
+const fitsAge = (g, age) => !age || g.age <= age;
+const fitsPlayers = (g, p) => !p || (p >= 6 ? g.players[1] >= 6 : g.players[0] <= p && p <= g.players[1]);
+const matchScore = (g, keys) => keys.reduce((s, k) => s + (g.skills[k] || 0), 0);
+
+/* ===== ホーム ===== */
+$('#groups-mini').innerHTML = Object.entries(GROUPS).map(([k, gr]) =>
+  `<a class="group-mini" href="#skills" style="--gc:${gr.color}"><span class="dot"></span><span><b>${gr.name}</b><span>${gr.desc}</span></span></a>`).join('');
+
+skillChips($('#wz-skills'), 'wz');
+['control', 'reset'].forEach((k) => { $(`#wz-${k}`).checked = true; });
+
+function limitChips(container, max) {
+  const boxes = $$('input', container);
+  const n = boxes.filter((b) => b.checked).length;
+  boxes.forEach((b) => { b.disabled = !b.checked && n >= max; });
+}
+function runWizard() {
+  const age = +$('#wz-age').value, p = +$('#wz-players').value, t = +$('#wz-time').value;
+  const keys = $$('#wz-skills input:checked').map((b) => b.value);
+  limitChips($('#wz-skills'), 3);
+  const box = $('#wz-results');
+  if (!keys.length) { box.innerHTML = '<p class="muted small">伸ばしたい力を1つ以上選ぶと、おすすめが出ます。</p>'; return; }
+  let pool = GAMES.filter((g) => fitsAge(g, age) && fitsPlayers(g, p) && matchScore(g, keys) > 0);
+  let relaxed = false;
+  let fit = pool.filter((g) => g.time[0] <= t);
+  if (!fit.length) { fit = pool; relaxed = true; }
+  fit.sort((a, b) => matchScore(b, keys) - matchScore(a, keys) || a.time[0] - b.time[0]);
+  const top = fit.slice(0, 3);
+  if (!top.length) {
+    box.innerHTML = '<p class="muted small">この条件に合うゲームが見つかりませんでした。人数か年齢を変えてみてください。</p>'; return;
+  }
+  box.innerHTML = (relaxed ? '<p class="muted small">時間内に終わるゲームがないため、少し長めのゲームも含めています。</p>' : '') +
+    top.map((g, i) => `<a class="result" href="#game-${g.id}"><span class="rank">${i + 1}</span><span style="display:grid;gap:4px;min-width:0">
+      <h3>${esc(g.name)} <span class="type ${g.type === '協力' ? 'coop' : ''}" style="margin-left:4px">${g.type === '協力' ? 'みんなで協力' : '対戦'}</span></h3>
+      <p>${esc(g.grows.find(([k]) => keys.includes(k))?.[1] || g.summary)}</p>
+      <span class="why">${keys.filter((k) => g.skills[k]).map((k) => `<span class="sp">${pips(g.skills[k], gc(k))}${SKILLS[k].name}</span>`).join('')}<span class="muted">${range(g.time, '分')}</span></span>
+    </span></a>`).join('') +
+    `<a class="btn ghost" href="#find" id="wz-more">条件を引きついで、ほかのゲームも見る</a>`;
+  $('#wz-more').addEventListener('click', () => {
+    Object.assign(filters, { q: '', age: String(age), players: String(p), type: '', sort: 'match', skills: keys, fav: false });
+    applyFiltersToForm();
+  });
+}
+$('#wizard').addEventListener('change', runWizard);
+$('#wizard').addEventListener('submit', (e) => e.preventDefault());
+
+function renderHomePicks() {
+  const picks = ['orchard', 'nanja', 'rhino', 'dobble', 'sugoroku', 'shichi'].map((id) => byId[id]);
+  $('#home-picks').innerHTML = picks.map((g) => wrapCard(g)).join('');
+}
+
+/* ===== さがす ===== */
+const filters = Object.assign({ q: '', age: '', players: '', type: '', sort: 'match', skills: [], fav: false }, state.filters || {});
+skillChips($('#f-skills'), 'f');
+$('#total-count').textContent = GAMES.length;
+
+function applyFiltersToForm() {
+  $('#f-q').value = filters.q; $('#f-age').value = filters.age; $('#f-players').value = filters.players;
+  $('#f-type').value = filters.type; $('#f-sort').value = filters.sort; $('#f-fav').checked = filters.fav;
+  $$('#f-skills input').forEach((b) => { b.checked = filters.skills.includes(b.value); });
+}
+function readFilters() {
+  filters.q = $('#f-q').value.trim(); filters.age = $('#f-age').value; filters.players = $('#f-players').value;
+  filters.type = $('#f-type').value; filters.sort = $('#f-sort').value; filters.fav = $('#f-fav').checked;
+  filters.skills = $$('#f-skills input:checked').map((b) => b.value);
+  state.filters = filters; save();
+}
+function renderFind() {
+  const q = filters.q.toLowerCase();
+  let list = GAMES.filter((g) =>
+    fitsAge(g, +filters.age) && fitsPlayers(g, +filters.players) &&
+    (!filters.type || g.type === filters.type) &&
+    (!filters.fav || state.fav.includes(g.id)) &&
+    (!filters.skills.length || matchScore(g, filters.skills) > 0) &&
+    (!q || [g.name, g.sub, g.tags, g.summary, g.type].join(' ').toLowerCase().includes(q)));
+  const sorters = {
+    match: (a, b) => matchScore(b, filters.skills) - matchScore(a, filters.skills) || a.age - b.age,
+    age: (a, b) => a.age - b.age || a.time[0] - b.time[0],
+    time: (a, b) => a.time[0] - b.time[0] || a.age - b.age,
+    name: (a, b) => a.name.localeCompare(b.name, 'ja'),
+  };
+  list.sort(sorters[filters.sort] || sorters.match);
+  $('#f-count').textContent = `${list.length} 件`;
+  $('#find-grid').innerHTML = list.length ? list.map((g) => wrapCard(g, filters.skills)).join('') :
+    `<div class="empty" style="grid-column:1/-1"><p>条件に合うゲームがありません。</p><p class="small">${filters.fav ? 'お気に入りは、各ゲームの右上のハートで追加できます。' : '条件を少しゆるめてみてください。'}</p><button type="button" class="btn" data-reset>条件をクリア</button></div>`;
+}
+$('#filters').addEventListener('input', () => { readFilters(); renderFind(); });
+$('#filters').addEventListener('change', () => { readFilters(); renderFind(); });
+$('#filters').addEventListener('submit', (e) => e.preventDefault());
+function resetFilters() {
+  Object.assign(filters, { q: '', age: '', players: '', type: '', sort: 'match', skills: [], fav: false });
+  applyFiltersToForm(); readFilters(); renderFind();
+}
+$('#f-reset').addEventListener('click', resetFilters);
+
+/* ===== 非認知能力とは ===== */
+function renderSkills() {
+  $('#skills-list').innerHTML = Object.entries(GROUPS).map(([gk, gr]) => {
+    const skills = Object.entries(SKILLS).filter(([, s]) => s.group === gk);
+    return `<div class="group" style="--gc:${gr.color}">
+      <div class="group-title"><h2>${gr.name}</h2><span class="muted">${gr.desc}</span></div>
+      <div class="skills">${skills.map(([k, s]) => {
+        const games = GAMES.filter((g) => (g.skills[k] || 0) >= 2).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
+        return `<article class="skill" id="skill-${k}">
+          <h3>${s.name}</h3>
+          <p>${s.desc}</p>
+          <dl>
+            <div><dt>育っているサイン</dt><dd>${s.signs}</dd></div>
+            <div><dt>大人ができること</dt><dd>${s.adult}</dd></div>
+            <div><dt>この力を使うゲーム</dt><dd class="links">${games.map((g) => `<a href="#game-${g.id}">${esc(g.name)}</a>`).join('')}</dd></div>
+          </dl>
+        </article>`;
+      }).join('')}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ===== ゲーム詳細 ===== */
+function renderGame(id) {
+  const g = byId[id];
+  const v = $('#view-game');
+  if (!g) { v.innerHTML = '<div class="empty"><p>ゲームが見つかりませんでした。</p><a class="btn" href="#find">ゲームをさがす</a></div>'; return; }
+  const topKey = topSkills(g, 1)[0][0];
+  const related = GAMES.filter((o) => o.id !== g.id && (o.skills[topKey] || 0) >= 2)
+    .sort((a, b) => b.skills[topKey] - a.skills[topKey]).slice(0, 3);
+  const today = new Date(); const ymd = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  v.innerHTML = `<div class="detail">
+    <a class="back" href="#find">← ゲームの一覧へ</a>
+    <div class="detail-head">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <span class="type ${g.type === '協力' ? 'coop' : ''}">${g.type === '協力' ? 'みんなで協力' : '対戦'}</span>
+        <span class="muted small">${esc(g.sub)}</span>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center"><h1>${esc(g.name)}</h1>
+        <span style="position:relative;width:32px;height:32px;flex:none">${favBtn(g).replace('class="fav"', 'class="fav" style="top:0;right:0"')}</span></div>
+      ${spec(g)}
+      <p class="lead">${esc(g.summary)}</p>
+      ${skillLine(g, Object.keys(g.skills))}
+    </div>
+    <div class="detail-grid">
+      <div class="detail-main">
+        <div class="block"><h2>どこで力が育つ？</h2>
+          <ul class="grows">${g.grows.map(([k, t]) => `<li style="--gc:${gc(k)}"><span class="dot"></span><span><b>${SKILLS[k].name}</b>${esc(t)}</span></li>`).join('')}</ul>
+        </div>
+        <div class="block"><h2>声かけのヒント</h2>
+          <div class="talk">${['遊ぶ前', '遊んでいるとき', '遊んだあと'].map((l, i) => `<div class="bubble"><small>${l}</small><p>${esc(g.talk[i])}</p></div>`).join('')}</div>
+        </div>
+        <div class="block"><h2>ふりかえりの質問</h2>
+          <ol class="qs">${g.reflect.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>
+        </div>
+      </div>
+      <div class="detail-side">
+        <div class="tipbox"><h3>年齢や苦手に合わせる工夫</h3><p>${esc(g.tip)}</p></div>
+        <div class="tipbox warn"><h3>気をつけたいこと</h3><p>${esc(g.watch)}</p></div>
+        <form class="panel logform" id="logform">
+          <h3 style="font-size:16px">遊んだ記録をつける</h3>
+          <label class="field"><span>日付</span><input type="date" id="log-date" value="${ymd}" required></label>
+          <fieldset class="field"><legend>見られた力</legend>
+            <div class="chips">${Object.keys(g.skills).map((k) => `<label class="chip" style="--gc:${gc(k)}"><input type="checkbox" name="log-skill" value="${k}" id="log-skill-${k}"><span>${SKILLS[k].name}</span></label>`).join('')}</div>
+          </fieldset>
+          <label class="field"><span>気づいたこと（だれが、どんな場面で）</span><textarea id="log-memo" placeholder="例：負けたあと、自分から「もう1回やろう」と言えた"></textarea></label>
+          <button type="submit" class="btn primary">記録する</button>
+          <p class="saved-msg" id="log-msg" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+    ${related.length ? `<div><div class="section-head"><span class="eyebrow">${SKILLS[topKey].name}を使うほかのゲーム</span><h2>こちらもおすすめ</h2></div>
+      <div class="grid">${related.map((o) => wrapCard(o)).join('')}</div></div>` : ''}
+  </div>`;
+  $('#logform').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const skills = $$('input[name="log-skill"]:checked').map((b) => b.value);
+    const memo = $('#log-memo').value.trim();
+    if (!skills.length && !memo) { $('#log-msg').textContent = '見られた力か、気づいたことを入れてください。'; return; }
+    state.logs.push({ id: Date.now().toString(36), game: g.id, date: $('#log-date').value || ymd, skills, memo });
+    save();
+    $('#log-memo').value = ''; $$('input[name="log-skill"]').forEach((b) => { b.checked = false; });
+    $('#log-msg').innerHTML = '記録しました。<a href="#log">ふりかえり記録を見る</a>';
+  });
+}
+
+/* ===== ふりかえり記録 ===== */
+function renderLog() {
+  const logs = [...state.logs].sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
+  const tally = {};
+  logs.forEach((l) => l.skills.forEach((k) => { tally[k] = (tally[k] || 0) + 1; }));
+  const max = Math.max(1, ...Object.values(tally));
+  $('#log-tally').innerHTML = Object.keys(tally).length
+    ? Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([k, n]) =>
+        `<div class="tally-row" style="--gc:${gc(k)}"><span>${SKILLS[k].name}</span><span class="bar"><i style="width:${(n / max) * 100}%"></i></span><span>${n}回</span></div>`).join('')
+    : '<p class="muted small">記録すると、ここに力ごとの回数が出ます。</p>';
+  $('#log-entries').innerHTML = logs.length ? logs.map((l) => {
+    const g = byId[l.game];
+    return `<article class="entry">
+      <div class="entry-head"><a href="#game-${l.game}">${esc(g ? g.name : l.game)}</a><span class="muted small">${esc(l.date)}</span></div>
+      ${l.skills.length ? `<div class="chips">${l.skills.filter((k) => SKILLS[k]).map((k) => `<span class="tag" style="--gc:${gc(k)}">${SKILLS[k].name}</span>`).join('')}</div>` : ''}
+      ${l.memo ? `<p class="entry-memo">${esc(l.memo)}</p>` : ''}
+      <div><button type="button" class="btn ghost danger small" data-del="${l.id}">削除</button></div>
+    </article>`;
+  }).join('') : `<div class="empty"><p>まだ記録はありません。</p>
+      <p class="small">ゲームのページの「遊んだ記録をつける」から、見られた力と気づいたことを残せます。続けると、子どもの得意な力や伸びてきた力が見えてきます。</p>
+      <a class="btn" href="#find">ゲームをさがす</a></div>`;
+}
+document.addEventListener('click', (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    if (!del.classList.contains('armed')) {
+      del.classList.add('armed'); del.textContent = 'もう一度押すと削除';
+      setTimeout(() => { if (del.isConnected) { del.classList.remove('armed'); del.textContent = '削除'; } }, 3000);
+      return;
+    }
+    state.logs = state.logs.filter((l) => l.id !== del.dataset.del); save(); renderLog();
+    return;
+  }
+  const fav = e.target.closest('[data-fav]');
+  if (fav) {
+    e.preventDefault(); e.stopPropagation();
+    const id = fav.dataset.fav;
+    state.fav = state.fav.includes(id) ? state.fav.filter((x) => x !== id) : [...state.fav, id];
+    save();
+    const on = state.fav.includes(id);
+    $$(`[data-fav="${id}"]`).forEach((b) => {
+      b.setAttribute('aria-pressed', on);
+      b.setAttribute('aria-label', `${byId[id].name}をお気に入り${on ? 'から外す' : 'に追加'}`);
+    });
+    if (filters.fav && !$('#view-find').hidden) renderFind();
+    return;
+  }
+  if (e.target.closest('[data-reset]')) resetFilters();
+});
+
+/* ===== 画面の切り替え ===== */
+const VIEWS = ['home', 'find', 'skills', 'log'];
+function route() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  let view = VIEWS.includes(h) ? h : 'home';
+  if (h.startsWith('game-')) view = 'game';
+  if (h.startsWith('skill-')) view = 'skills';
+  $$('.view[id^="view-"]').forEach((s) => { s.hidden = s.id !== `view-${view}`; });
+  $$('[data-nav]').forEach((a) => {
+    const cur = a.dataset.nav === view || (view === 'game' && a.dataset.nav === 'find');
+    if (cur) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  if (view === 'home') { renderHomePicks(); runWizard(); }
+  if (view === 'find') { applyFiltersToForm(); renderFind(); }
+  if (view === 'skills') renderSkills();
+  if (view === 'log') renderLog();
+  if (view === 'game') renderGame(h.slice(5));
+  const target = h.startsWith('skill-') && document.getElementById(h);
+  if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+route();
+})();
+</script>
+</body>
+</html>
