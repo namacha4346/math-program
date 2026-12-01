@@ -1,15 +1,63 @@
-// 大問の作成：共通の設定をつくり、目標の正答率に合う小問を選んで並べる
+// 大問の作成
+//   1. 共通の設定（ctx）を乱数で決め、すべての小問の候補を作る
+//   2. 選んだ出題形式で出せる候補にしぼり、目標の正答率に合う小問の組み合わせを選ぶ
+//   3. 選んだ小問に出題形式を割り当てる（目標に合い、形式がなるべくばらけるように）
+//   4. 形式に合わせて問題文・答え・解説を変換する
 import { rng, newSeed } from "./lib/rng.js";
-import { selectItems, fixedItems } from "./lib/irt.js";
+import { selectItems, pCorrect } from "./lib/irt.js";
+import { formatsOf, variantsOf, formatOffset, applyFormat, FORMATS } from "./formats.js";
 
-// opts: { n: 小問数, T: 対象偏差値, target: 平均正答率(0〜1) か 小問ごとの配列, itemIds?: 小問を固定するとき }
+const ALL_FORMATS = FORMATS.map((f) => f.id);
+
+// opts:
+//   n: 小問数, T: 対象偏差値, target: 平均正答率(0〜1) か 小問ごとの配列
+//   formats: 使ってよい出題形式, spread: 形式をなるべくばらけさせるか
+//   avoid: { items: Set<小問id>, formats: Map<形式, 使った回数> }（前の大問で使ったもの）
+//   fixed: [{ id, format, variant }]（類題で小問と形式をそのまま使うとき）
 export function makeSet(theme, opts, seed = newSeed()) {
   const r = rng(seed);
   const ctx = theme.build(r);
-  const pick = opts.itemIds
-    ? fixedItems(theme.items, opts.itemIds, opts.T)
-    : selectItems(theme.items, Math.min(opts.n, theme.items.length), opts.T, opts.target, r);
-  const subs = pick.items.map((it, i) => ({ id: it.id, name: it.name, b: it.b, p: pick.ps[i], ...it.make(ctx) }));
+  const allowed = opts.formats?.length ? opts.formats : ALL_FORMATS;
+  const avoid = opts.avoid || { items: new Set(), formats: new Map() };
+
+  // 候補：使える形式（と、その中の種類）ごとの目安偏差値
+  const cands = [];
+  for (const it of theme.items) {
+    const sub = it.make(ctx);
+    const os = [];
+    for (const f of formatsOf(sub).filter((f) => allowed.includes(f)))
+      for (const v of variantsOf(sub, f)) os.push({ format: f, variant: v, b: it.b + formatOffset(f, v) });
+    if (os.length) cands.push({ id: it.id, name: it.name, sub, opts: os, b: avg(os.map((o) => o.b)) });
+  }
+
+  let chosen;
+  if (opts.fixed) {
+    chosen = opts.fixed
+      .map((fx) => {
+        const c = cands.find((x) => x.id === fx.id);
+        const o = c && (c.opts.find((o) => o.format === fx.format && o.variant === fx.variant) || c.opts[0]);
+        return c && { ...c, pick: o };
+      })
+      .filter(Boolean);
+  } else if (!cands.length) {
+    chosen = [];
+  } else {
+    const n = Math.min(opts.n, cands.length);
+    const sel = selectItems(cands, n, opts.T, opts.target, r, { avoid: avoid.items });
+    chosen = assignFormats(sel.items, opts, avoid, r);
+  }
+  chosen.sort((u, w) => u.pick.b - w.pick.b);
+
+  const subs = chosen.map((c) => ({
+    id: c.id,
+    name: c.name,
+    b: c.pick.b,
+    p: pCorrect(opts.T, c.pick.b),
+    ...applyFormat(c.sub, c.pick.format, r, c.pick.variant),
+  }));
+  const mean = subs.length ? avg(subs.map((s) => s.p)) : 0;
+  const each = Array.isArray(opts.target) ? [...opts.target].sort((u, w) => w - u) : null;
+  const gap = !subs.length ? 1 : each ? avg(subs.map((s, i) => Math.abs(s.p - (each[i] ?? each.at(-1))))) : Math.abs(mean - opts.target);
   return {
     themeId: theme.id,
     unitId: theme.unitId,
@@ -17,9 +65,43 @@ export function makeSet(theme, opts, seed = newSeed()) {
     intro: theme.intro(ctx),
     graph: theme.graph(ctx),
     subs,
-    mean: pick.mean,
-    gap: pick.gap,
+    mean,
+    gap: opts.fixed ? 0 : gap,
+    short: !opts.fixed && cands.length < opts.n ? cands.length : 0,
+    ctxKey: JSON.stringify(ctx, (k, v) => (typeof v === "function" ? undefined : v)),
     opts,
     seed,
   };
+}
+
+// 選んだ小問に出題形式を割り当てる。割り当て方を調べ、
+//   目標とのずれ − 形式の種類の多さ ＋ 前の大問で多く使った形式 が小さいものを選ぶ
+function assignFormats(items, opts, avoid, r) {
+  const each = Array.isArray(opts.target) ? [...opts.target].sort((u, w) => w - u) : null;
+  const spreadW = opts.spread === false ? 0 : 0.04;
+  const total = items.reduce((m, it) => m * it.opts.length, 1);
+  const LIMIT = 20000;
+  const pick = (k) => {
+    if (total <= LIMIT) {
+      let rest = k;
+      return items.map((it) => { const o = it.opts[rest % it.opts.length]; rest = Math.floor(rest / it.opts.length); return o; });
+    }
+    return items.map((it) => it.opts[Math.floor(r.next() * it.opts.length)]); // 多すぎるときはランダムに調べる
+  };
+  let best = null, bestScore = Infinity;
+  for (let k = 0; k < Math.min(total, LIMIT); k++) {
+    const os = pick(k);
+    const ps = os.map((o) => pCorrect(opts.T, o.b)).sort((u, w) => w - u);
+    const gap = each ? avg(ps.map((p, i) => Math.abs(p - each[i]))) : Math.abs(avg(ps) - opts.target);
+    const kinds = new Set(os.map((o) => o.format)).size;
+    const repeats = os.length - kinds; // 同じ形式が重なった数
+    const used = os.reduce((s, o) => s + (avoid.formats.get(o.format) || 0), 0);
+    const score = gap - spreadW * kinds + spreadW * 0.75 * repeats + 0.005 * used + r.next() * 0.01;
+    if (score < bestScore) { bestScore = score; best = os; }
+  }
+  return items.map((it, i) => ({ ...it, pick: best[i] }));
+}
+
+function avg(xs) {
+  return xs.reduce((s, x) => s + x, 0) / xs.length;
 }

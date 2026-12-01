@@ -23,7 +23,8 @@ function* combos(arr, k, start = 0, acc = []) {
 
 // pool から n 個選ぶ。target は平均正答率（0〜1）か、小問ごとの正答率の配列
 // 小問はやさしい順（b の小さい順）に並べ、配列の目標は大きい順にそろえて比べる
-export function selectItems(pool, n, T, target, r) {
+// avoid：前の大問で使った小問の id。なるべく選ばないようにする（同じような問題の羅列を防ぐ）
+export function selectItems(pool, n, T, target, r, { avoid = new Set() } = {}) {
   const each = Array.isArray(target) ? [...target].sort((u, v) => v - u) : null;
   const scored = [];
   for (const c of combos(pool, n)) {
@@ -34,6 +35,7 @@ export function selectItems(pool, n, T, target, r) {
     // 目安偏差値が近すぎる小問ばかりにならないようにする
     let penalty = 0;
     for (let i = 1; i < items.length; i++) if (items[i].b - items[i - 1].b < 3) penalty += 0.02;
+    for (const it of items) if (avoid.has(it.id)) penalty += 0.03;
     scored.push({ items, ps, mean, gap, score: gap + penalty });
   }
   const best = Math.min(...scored.map((s) => s.score));

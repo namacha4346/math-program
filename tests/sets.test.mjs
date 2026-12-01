@@ -5,6 +5,7 @@ import { THEMES } from "../src/sets/index.js";
 import { rng } from "../src/lib/rng.js";
 import { pCorrect, selectItems } from "../src/lib/irt.js";
 import { makeSet } from "../src/set.js";
+import { formatsOf, variantsOf, applyFormat } from "../src/formats.js";
 import { runCheck, checkText, checkGraph, near } from "./checks.mjs";
 
 // --- 想定正答率の式 ---
@@ -52,10 +53,63 @@ for (const th of THEMES) {
   // 小問ごとの指定
   const s = selectItems(th.items, 3, 55, [0.9, 0.6, 0.3], r);
   assert.ok(s.ps[0] > s.ps[1] && s.ps[1] > s.ps[2], "小問ごとの正答率が下がっていく");
-  // makeSet：小問固定で作り直すと同じ小問になる
+  // makeSet：小問と形式を固定して作り直すと、同じ小問・同じ形式になる
   const a = makeSet(th, { n: 3, T: 55, target: 0.6 }, 123);
-  const b = makeSet(th, { n: 3, T: 55, target: 0.6, itemIds: a.subs.map((x) => x.id) }, 456);
-  assert.deepEqual(a.subs.map((x) => x.id), b.subs.map((x) => x.id), "小問を固定した類題");
+  const b = makeSet(th, { n: 3, T: 55, target: 0.6, fixed: a.subs.map((x) => ({ id: x.id, format: x.format, variant: x.variant })) }, 456);
+  assert.deepEqual(a.subs.map((x) => x.id + x.format), b.subs.map((x) => x.id + x.format), "小問と形式を固定した類題");
 }
 
-console.log(`OK: 大問の小問 ${n} 問と、正答率の組み合わせ選びを検証しました`);
+// --- 出題形式の変換 ---
+const LEFT = /⟦|⟧|undefined|NaN|\[object/;
+const balanced = (s, where) => assert.equal(((s || "").match(/\$/g) || []).length % 2, 0, `${where}: $ の数が奇数: ${s}`);
+let nf = 0;
+for (const th of THEMES) {
+  for (let seed = 1; seed <= 60; seed++) {
+    const ctx = th.build(rng(seed));
+    for (const it of th.items) {
+      const sub = it.make(ctx);
+      for (const f of formatsOf(sub)) {
+        for (const v of variantsOf(sub, f)) {
+          const where = `${th.id}/${it.id}/seed ${seed}/${f}/${v}`;
+          const o = applyFormat(sub, f, rng(seed), v);
+          for (const s of [o.question, o.answer, ...o.blocks.map((b) => b.text), ...o.steps.map((s) => s.text)]) {
+            assert.ok(!LEFT.test(s || ""), `${where}: 変換し残し: ${s}`);
+            balanced(s, where);
+          }
+          for (const s of [...o.blocks.map((b) => b.math), ...o.steps.map((s) => s.math)]) assert.ok(!LEFT.test(s || ""), `${where}: 数式に変換し残し`);
+          if (f === "fill" || (f === "dialogue" && v === "fill")) {
+            assert.ok(/ア：/.test(o.answer), `${where}: 穴埋めの答え`);
+            const boxes = [...o.blocks.map((b) => (b.text || "") + (b.math || ""))].join("").match(/\\boxed/g) || [];
+            assert.ok(boxes.length >= 1 && boxes.length <= 4, `${where}: 空欄の数 ${boxes.length}`);
+          }
+          if (f === "written" || f === "proof") {
+            assert.ok(o.rubric?.length >= 2, `${where}: 採点の目安`);
+            assert.ok(o.rubric.every((x) => x.pts > 0 && !LEFT.test(x.text)), `${where}: 採点の目安の中身`);
+          }
+          if (f === "dialogue") assert.ok(o.blocks.some((b) => b.type === "say"), `${where}: 会話がある`);
+          nf++;
+        }
+      }
+    }
+  }
+}
+
+// --- 形式の割り当てと、同じような問題の羅列を防ぐしくみ ---
+for (const th of THEMES) {
+  const avoid = { items: new Set(), formats: new Map() };
+  const sets = [];
+  for (let i = 0; i < 4; i++) {
+    const s = makeSet(th, { n: 4, T: 55, target: 0.6, avoid }, 1000 + i);
+    for (const x of s.subs) { avoid.items.add(x.id); avoid.formats.set(x.format, (avoid.formats.get(x.format) || 0) + 1); }
+    sets.push(s);
+  }
+  // 形式は1つの大問の中でばらける
+  for (const s of sets) assert.ok(new Set(s.subs.map((x) => x.format)).size >= 2, `${th.id}: 形式がばらけていない ${s.subs.map((x) => x.format)}`);
+  // 4つの大問の小問の組み合わせがすべて同じにはならない
+  assert.ok(new Set(sets.map((s) => s.subs.map((x) => x.id).join())).size >= 2, `${th.id}: 4つの大問が同じ小問の組み合わせ`);
+  // 証明だけを選ぶと、証明問題だけになる
+  const p = makeSet(th, { n: 3, T: 55, target: 0.6, formats: ["proof"] }, 7);
+  assert.ok(p.subs.length >= 1 && p.subs.every((x) => x.format === "proof"), `${th.id}: 証明だけ`);
+}
+
+console.log(`OK: 大問の小問 ${n} 問、出題形式の変換 ${nf} 通り、正答率の組み合わせ選び・形式の割り当てを検証しました`);

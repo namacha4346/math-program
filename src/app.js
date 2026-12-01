@@ -5,6 +5,7 @@ import { generatorsOf } from "./generators/index.js";
 import { themesOf, themeById } from "./sets/index.js";
 import { makeProblem, makeSimilar, LEVEL_ORDER } from "./problem.js";
 import { makeSet } from "./set.js";
+import { FORMATS, FORMAT } from "./formats.js";
 import { createGraph, fmt } from "./lib/graph.js";
 import { rich, math } from "./lib/render.js";
 
@@ -113,12 +114,18 @@ dev.addEventListener("input", syncDev);
 avg.addEventListener("input", syncAvg);
 form.querySelectorAll("input[name=rate-mode]").forEach((r) => r.addEventListener("change", syncRateMode));
 
+// 出題形式のチェック
+$("#formats").innerHTML = FORMATS.map((f) =>
+  `<label class="chip"><input type="checkbox" name="fmt" value="${f.id}" checked> ${f.name}</label>`).join("");
+
 function setOpts() {
   const each = form.elements["rate-mode"].value === "each";
   return {
     n: +subCount.value,
     T: +dev.value,
     target: each ? [...eachBox.querySelectorAll("input")].map((i) => +i.value / 100) : +avg.value / 100,
+    formats: [...form.querySelectorAll("input[name=fmt]:checked")].map((c) => c.value),
+    spread: $("#spread").checked,
   };
 }
 
@@ -164,9 +171,21 @@ form.addEventListener("submit", (ev) => {
     const ths = currentThemes();
     if (!ths.length) { alert("この単元の大問はまだ準備中です"); return; }
     const opts = setOpts(), count = +$("#set-count").value;
+    if (!opts.formats.length) { alert("出題形式を1つ以上選んでください"); return; }
+    // 同じような問題が並ばないように：前の大問で使った小問・形式・設定を覚えておく
+    const avoid = { items: new Set(), formats: new Map() };
+    const seenCtx = new Set();
+    const order = shuffled(ths);
     for (let i = 0; i < count; i++) {
-      const th = ths[Math.floor(Math.random() * ths.length)]; // おまかせのときはテーマをランダムに
-      list.append(setCard(makeSet(th, opts), `大問${i + 1}`));
+      const th = order[i % order.length]; // おまかせのときはテーマを順番に（並びはランダム）
+      let set;
+      for (let k = 0; k < 8; k++) { set = makeSet(th, { ...opts, avoid }); if (!seenCtx.has(set.ctxKey)) break; }
+      seenCtx.add(set.ctxKey);
+      for (const s of set.subs) {
+        avoid.items.add(s.id);
+        avoid.formats.set(s.format, (avoid.formats.get(s.format) || 0) + 1);
+      }
+      list.append(setCard(set, `大問${i + 1}`));
     }
     const tgt = Array.isArray(opts.target) ? opts.target.map(pct).join("・") : pct(opts.target);
     summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ 対象偏差値 ${opts.T} ／ 目標正答率 ${tgt} ／ 小問${opts.n}問`;
@@ -184,6 +203,23 @@ form.addEventListener("submit", (ev) => {
 
 // ---------- 大問の表示 ----------
 const stepsHtml = (steps) => `<ol class="steps">${steps.map((s) => `<li><div>${rich(s.text)}</div>${s.math ? `<div class="math">${math(s.math, true)}</div>` : ""}</li>`).join("")}</ol>`;
+const shuffled = (xs) => xs.map((x) => [Math.random(), x]).sort((u, v) => u[0] - v[0]).map((p) => p[1]);
+
+// 形式に合わせた本文（会話・問題の枠・空欄つき解答）
+function blocksHtml(blocks) {
+  if (!blocks?.length) return "";
+  return `<div class="blocks">${blocks.map((b) => {
+    const m = b.math ? `<div class="math">${math(b.math, true)}</div>` : "";
+    if (b.type === "say") return `<div class="say"><span class="who">${esc(b.who)}</span><div class="line">${rich(b.text)}${m}</div></div>`;
+    if (b.type === "box") return `<div class="qbox">${rich(b.text)}</div>`;
+    return `<div class="fill-step">${rich(b.text)}${m}</div>`;
+  }).join("")}</div>`;
+}
+const rubricHtml = (rb) => rb ? `<div class="rubric"><strong>採点の目安（${rb.reduce((s, x) => s + x.pts, 0)}点）</strong><ul>${rb.map((x) => `<li><b>${x.pts}点</b> ${rich(x.text)}</li>`).join("")}</ul></div>` : "";
+const fmtLabel = (s) => {
+  const v = { mistake: "誤り指摘", fill: "空欄補充", why: "理由説明", process: "" }[s.variant] || "";
+  return `${FORMAT[s.format].name}${v ? `・${v}` : ""}`;
+};
 
 function setCard(set, label) {
   const el = document.createElement("article");
@@ -191,15 +227,23 @@ function setCard(set, label) {
   const show = $("#show-rate").checked;
   const T = set.opts.T;
   const tgt = Array.isArray(set.opts.target) ? null : set.opts.target;
-  const warn = !set.opts.itemIds && set.gap > 0.08
-    ? `<p class="warn">目標に近い小問の組み合わせがなかったため、いちばん近い組み合わせで作りました（平均 ${pct(set.mean)}）。小問の数や目標を変えると合わせやすくなります。</p>` : "";
+  const warn = [
+    set.short ? `<p class="warn">選んだ出題形式で出せる小問が ${set.short} 問しかないため、${set.short} 問で作りました。</p>` : "",
+    !set.opts.fixed && set.subs.length && set.gap > 0.08
+      ? `<p class="warn">目標に近い小問の組み合わせがなかったため、いちばん近い組み合わせで作りました（平均 ${pct(set.mean)}）。小問の数や目標、出題形式を変えると合わせやすくなります。</p>` : "",
+  ].join("");
+  if (!set.subs.length) {
+    el.innerHTML = `<header><span class="no">${esc(label)}</span><span class="tag">${esc(set.name)}</span></header><p class="warn">このテーマには、選んだ出題形式で出せる小問がありません。</p>`;
+    return el;
+  }
   el.innerHTML = `
     <header><span class="no">${esc(label)}</span><span class="tag">${esc(set.name)}</span>
       ${show ? `<span class="rate">偏差値 ${T} の想定平均正答率 <b>${pct(set.mean)}</b>${tgt !== null ? `（目標 ${pct(tgt)}）` : ""}</span>` : ""}</header>
     ${show ? warn : ""}
     <div class="intro">${rich(set.intro)}</div>
-    <ol class="subs">${set.subs.map((s) => `<li><span class="sub-no">(${set.subs.indexOf(s) + 1})</span>
-      <div class="sub-q">${rich(s.question)}${show ? `<span class="sub-rate" title="目安偏差値 ${s.b}（この偏差値の生徒の正答率が50%）">想定 ${pct(s.p)}</span>` : ""}</div></li>`).join("")}</ol>
+    <ol class="subs">${set.subs.map((s, i) => `<li><span class="sub-no">(${i + 1})</span>
+      <div class="sub-q"><span class="fmt fmt-${s.format}">${fmtLabel(s)}</span>${rich(s.question)}${show ? `<span class="sub-rate" title="目安偏差値 ${Math.round(s.b)}（この偏差値の生徒の正答率が50%）">想定 ${pct(s.p)}</span>` : ""}
+      ${blocksHtml(s.blocks)}</div></li>`).join("")}</ol>
     <div class="actions no-print">
       <button type="button" class="btn" data-act="ans">答え・解説</button>
       <button type="button" class="btn" data-act="graph">グラフで調べる</button>
@@ -210,9 +254,9 @@ function setCard(set, label) {
       </span>
     </div>
     <div class="ans" hidden>
-      ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) 答え</strong> ${rich(s.answer)}</div>${stepsHtml(s.steps)}</section>`).join("")}
-      ${show ? `<table class="rate-table"><thead><tr><th>小問</th><th>内容</th><th>目安偏差値</th><th>偏差値 ${T} の想定正答率</th></tr></thead><tbody>
-        ${set.subs.map((s, i) => `<tr><td>(${i + 1})</td><td>${esc(s.name)}</td><td>${s.b}</td><td>${pct(s.p)}</td></tr>`).join("")}
+      ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) ${s.format === "proof" ? "証明の要点" : "答え"}</strong> ${rich(s.answer)}</div>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
+      ${show ? `<table class="rate-table"><thead><tr><th>小問</th><th>内容</th><th>形式</th><th>目安偏差値</th><th>偏差値 ${T} の想定正答率</th></tr></thead><tbody>
+        ${set.subs.map((s, i) => `<tr><td>(${i + 1})</td><td>${esc(s.name)}</td><td>${fmtLabel(s)}</td><td>${Math.round(s.b)}</td><td>${pct(s.p)}</td></tr>`).join("")}
         </tbody></table><p class="muted">目安偏差値：その偏差値の生徒のちょうど半分が正解する、という見積もり（暫定）。</p>` : ""}
     </div>
     <div class="sims"></div>`;
@@ -231,12 +275,12 @@ function setCard(set, label) {
     const th = themeById(set.themeId);
     let opts, note;
     if (act === "same") {
-      opts = { ...set.opts, itemIds: set.subs.map((s) => s.id) };
+      opts = { ...set.opts, fixed: set.subs.map((s) => ({ id: s.id, format: s.format, variant: s.variant })) };
       note = "数値を変えた類題";
     } else {
       const d = act === "easier" ? 0.15 : -0.15;
       const clamp = (v) => Math.min(0.95, Math.max(0.05, v + d));
-      opts = { n: set.opts.n, T: set.opts.T, target: Array.isArray(set.opts.target) ? set.opts.target.map(clamp) : clamp(set.opts.target) };
+      opts = { ...set.opts, fixed: undefined, avoid: undefined, target: Array.isArray(set.opts.target) ? set.opts.target.map(clamp) : clamp(set.opts.target) };
       note = act === "easier" ? "正答率を上げた類題" : "正答率を下げた類題";
     }
     const c = setCard(makeSet(th, opts), `${label}の類題${++n}（${note}）`);

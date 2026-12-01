@@ -96,6 +96,28 @@ export const checks = {
     assert.equal(rs.length, c.roots.length, "解の個数");
     rs.forEach((x, i) => near(x, c.roots[i], "解"));
   },
+  fixedPoint(c) {
+    // a の値にかかわらず点を通る
+    for (let t = -6; t <= 6; t += 0.5) near(F(c.coefFn(t))(c.pt[0]), c.pt[1], `定点を通る (a=${t})`);
+    // ほかの x では a によって値が変わる（定点はただ1つ）
+    for (const x of [-2, 0, 1, 3]) assert.ok(Math.abs(F(c.coefFn(0))(x) - F(c.coefFn(1))(x)) > 1e-9, "定点はただ1つ");
+  },
+  uniqueCommon(c) {
+    // 2つの放物線 A(x-p)^2+q の差は一次式 → 共有点はただ1つ
+    const [A1, p1, q1] = c.f, [A2, p2, q2] = c.g;
+    const f = (x) => A1 * (x - p1) ** 2 + q1, g = (x) => A2 * (x - p2) ** 2 + q2;
+    near(f(c.pt[0]), c.pt[1], "共有点は C 上");
+    near(g(c.pt[0]), c.pt[1], "共有点は C' 上");
+    const h = (x) => f(x) - g(x);
+    near(h(0) - 2 * h(1) + h(2), 0, "差が一次式");
+    assert.ok(Math.abs(h(1) - h(0)) > 1e-9, "差の傾きが 0 でない");
+  },
+  existsAt(c) {
+    for (let a = c.aRange[0]; a <= c.aRange[1]; a += 0.25) {
+      assert.ok(c.x > c.r1 && c.x < c.r2, "① を満たす");
+      assert.ok((c.x - c.m) * (c.x - a) <= 0, `② を満たす (a=${a})`);
+    }
+  },
   ineq(c) {
     const f = F(c.coef);
     const ops = { ">": (v) => v > 0, "<": (v) => v < 0, "\\geqq": (v) => v >= 0, "\\leqq": (v) => v <= 0 };
