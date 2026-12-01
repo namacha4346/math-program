@@ -1,0 +1,58 @@
+[
+ {
+  "theme_id": "m1-3-set-param",
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "文字を含む放物線",
+  "subs": 10,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 3,
+  "fillable": 10,
+  "settings": "120",
+  "b_min": 38,
+  "b_max": 70
+ },
+ {
+  "theme_id": "m1-3-set-area",
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "長方形の面積（文章題）",
+  "subs": 7,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 0,
+  "fillable": 7,
+  "settings": "1717",
+  "b_min": 36,
+  "b_max": 68
+ },
+ {
+  "theme_id": "m1-3-set-move",
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "放物線の移動",
+  "subs": 7,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 0,
+  "fillable": 7,
+  "settings": "3000以上",
+  "b_min": 40,
+  "b_max": 66
+ },
+ {
+  "theme_id": "m1-3-set-ineq",
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "連立2次不等式",
+  "subs": 6,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 6,
+  "settings": "494",
+  "b_min": 42,
+  "b_max": 70
+ }
+]

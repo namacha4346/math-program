@@ -35,8 +35,20 @@
    - `README.md` の「いまできること」のテーマ一覧
    - `docs/ROADMAP.md` の該当項目に ✅ と日付
    - `docs/WORKLOG.md` に1行（日付・作ったもの・小問数・テスト結果）
-7. コミットして main にプッシュ（`git push origin main`、ネットワークエラーは最大4回まで間隔をあけて再試行）
-8. 最後に、何を追加したか・テスト結果・気になった点を日本語で短く報告する
+7. `node scripts/progress.mjs` で進捗データ（`progress/*.json`）を作り直す
+8. コミットして main にプッシュ（`git push origin main`、ネットワークエラーは最大4回まで間隔をあけて再試行）
+9. 進捗ダッシュボードを更新する（下の「ダッシュボードの更新」）
+10. 最後に、何を追加したか・テスト結果・気になった点を日本語で短く報告する
+
+## ダッシュボードの更新
+
+オーナーの進捗ダッシュボード：https://claude.ai/artifact/FkB2CF8oFd1E4rbmgPmQfB
+
+1. `Artifact` ツールで `action: "read"`、`url` に上のアドレスを指定して読む（読まないと書き込めない）
+2. `progress/roadmap.json`、`progress/worklog.json`、`progress/themes.json` を1つずつ、`Artifact` ツールの publish（`url` に上のアドレス、`asset: true`、`file_path`）でアップロードする。結果に新しい `/_blob/<id>` が出る
+3. `ArtifactData` ツール（なければ ToolSearch で読み込む）で `datasets` の `roadmap`・`worklog`・`themes` をそれぞれ `get` して version を見てから、`update` で `source.url` を新しい `/_blob/<id>` に、`updated` を `{ "at": 今の時刻（ISO 形式）, "by": "Claude（毎日の作業）" }` に書きかえる（`if_version` を付ける）
+4. 古いファイルは、どのデータからも使われなくなったら `Artifact` ツールの `action: "delete"`（`url` と古い id を `path`）で消してよい
+5. ページ（`files/index.html`）やほかのデータは変えない。ダッシュボードの更新に失敗しても、リポジトリの作業はそのままにして、失敗したことを報告する
 
 ## やってはいけないこと
 

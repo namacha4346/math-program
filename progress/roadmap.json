@@ -1,0 +1,218 @@
+[
+ {
+  "no": 0,
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "文字を含む放物線",
+  "status": "完了",
+  "done_on": "2026-12-01"
+ },
+ {
+  "no": 0,
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "長方形の面積（文章題）",
+  "status": "完了",
+  "done_on": "2026-12-01"
+ },
+ {
+  "no": 0,
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "放物線の移動",
+  "status": "完了",
+  "done_on": "2026-12-01"
+ },
+ {
+  "no": 0,
+  "unit": "m1-3",
+  "unit_name": "数学Ⅰ 二次関数",
+  "theme": "連立2次不等式",
+  "status": "完了",
+  "done_on": "2026-12-01"
+ },
+ {
+  "no": 1,
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量・三角比",
+  "theme": "三角比の値と相互関係",
+  "status": "次",
+  "done_on": null
+ },
+ {
+  "no": 2,
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量・三角比",
+  "theme": "正弦定理・余弦定理で三角形を解く",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 3,
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量・三角比",
+  "theme": "三角形の面積と内接円",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 4,
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量・三角比",
+  "theme": "測量の文章題",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 5,
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量・三角比",
+  "theme": "空間図形の計量",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 6,
+  "unit": "mA-2",
+  "unit_name": "数学A 場合の数と確率",
+  "theme": "順列",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 7,
+  "unit": "mA-2",
+  "unit_name": "数学A 場合の数と確率",
+  "theme": "組合せ",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 8,
+  "unit": "mA-2",
+  "unit_name": "数学A 場合の数と確率",
+  "theme": "確率の基本",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 9,
+  "unit": "mA-2",
+  "unit_name": "数学A 場合の数と確率",
+  "theme": "独立な試行・反復試行",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 10,
+  "unit": "mA-2",
+  "unit_name": "数学A 場合の数と確率",
+  "theme": "条件付き確率と期待値",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 11,
+  "unit": "m1-1",
+  "unit_name": "数学Ⅰ 数と式",
+  "theme": "式の展開と因数分解",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 12,
+  "unit": "m1-1",
+  "unit_name": "数学Ⅰ 数と式",
+  "theme": "実数と根号",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 13,
+  "unit": "m1-1",
+  "unit_name": "数学Ⅰ 数と式",
+  "theme": "1次不等式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 14,
+  "unit": "m1-1",
+  "unit_name": "数学Ⅰ 数と式",
+  "theme": "集合と命題",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 15,
+  "unit": "m1-4",
+  "unit_name": "数学Ⅰ データの分析",
+  "theme": "代表値・分散・標準偏差",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 16,
+  "unit": "m1-4",
+  "unit_name": "数学Ⅰ データの分析",
+  "theme": "散布図と相関係数",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 17,
+  "unit": "m1-4",
+  "unit_name": "数学Ⅰ データの分析",
+  "theme": "仮説検定の考え方",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 18,
+  "unit": "mA-1",
+  "unit_name": "数学A 図形の性質",
+  "theme": "三角形の性質",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 19,
+  "unit": "mA-1",
+  "unit_name": "数学A 図形の性質",
+  "theme": "円の性質",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 20,
+  "unit": "mA-1",
+  "unit_name": "数学A 図形の性質",
+  "theme": "空間図形",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 21,
+  "unit": "mA-3",
+  "unit_name": "数学A 数学と人間の活動",
+  "theme": "約数と倍数",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 22,
+  "unit": "mA-3",
+  "unit_name": "数学A 数学と人間の活動",
+  "theme": "ユークリッドの互除法と不定方程式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 23,
+  "unit": "mA-3",
+  "unit_name": "数学A 数学と人間の活動",
+  "theme": "n 進法",
+  "status": "未着手",
+  "done_on": null
+ }
+]
