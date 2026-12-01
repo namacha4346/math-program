@@ -25,24 +25,65 @@
 <div class="wrap" id="app" hidden>
   <header class="top">
     <h1>数学問題メーカー <span class="beta">試作版</span></h1>
-    <p class="muted">分野・難度・内容・問題数を選ぶと問題を自動で作ります。答え・解説・類題つき。グラフを動かして調べることもできます。</p>
+    <p class="muted">大問と、それにつながる小問を自動で作ります。小問の数や、対象の偏差値での正答率も決められます。答え・解説・類題つき。グラフを動かして調べることもできます。</p>
   </header>
 
   <div class="layout">
     <main>
       <form id="setup" class="card">
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" class="tab" data-mode="set" aria-selected="true">大問をつくる</button>
+          <button type="button" role="tab" class="tab" data-mode="single" aria-selected="false">小問を練習する</button>
+        </div>
         <div class="row">
           <label class="field"><span>学年・科目</span><select id="grade"></select></label>
           <label class="field"><span>単元</span><select id="unit"></select></label>
         </div>
-        <fieldset><legend>内容</legend><div id="kinds" class="chips"></div></fieldset>
-        <fieldset><legend>難度</legend><div id="levels" class="levels"></div></fieldset>
+
+        <div id="set-opts">
+          <div class="row">
+            <label class="field"><span>大問のテーマ</span><select id="theme"></select></label>
+          </div>
+          <p id="theme-desc" class="muted"></p>
+          <div class="row">
+            <label class="field small"><span>大問の数</span>
+              <select id="set-count"><option selected>1</option><option>2</option><option>3</option><option>5</option></select>
+            </label>
+            <label class="field small"><span>小問の数</span><select id="sub-count"></select></label>
+          </div>
+          <div class="field-block">
+            <label class="slider wide"><span class="name">対象の偏差値 <output id="dev-v"></output></span>
+              <input id="dev" type="range" min="35" max="75" step="1" value="55"></label>
+            <p id="dev-band" class="muted"></p>
+          </div>
+          <fieldset><legend>正答率の決め方（対象の偏差値の生徒が解いたときの想定）</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="rate-mode" value="avg" checked> 大問全体の平均で決める</label>
+              <label class="chip"><input type="radio" name="rate-mode" value="each"> 小問ごとに決める</label>
+            </div>
+            <div id="rate-avg" class="field-block">
+              <label class="slider wide"><span class="name">平均正答率 <output id="avg-v"></output></span>
+                <input id="avg" type="range" min="10" max="95" step="5" value="60"></label>
+            </div>
+            <div id="rate-each" class="rate-each" hidden></div>
+          </fieldset>
+          <label class="check"><input id="show-rate" type="checkbox" checked> 想定正答率を問題に表示する（生徒に配るときは外す）</label>
+        </div>
+
+        <div id="single-opts" hidden>
+          <fieldset><legend>内容</legend><div id="kinds" class="chips"></div></fieldset>
+          <fieldset><legend>難度</legend><div id="levels" class="levels"></div></fieldset>
+          <div class="row">
+            <label class="field small"><span>問題数</span>
+              <select name="count">
+                <option>1</option><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
         <div class="row end">
-          <label class="field small"><span>問題数</span>
-            <select name="count">
-              <option>1</option><option>3</option><option selected>5</option><option>10</option><option>15</option><option>20</option>
-            </select>
-          </label>
+          <span></span>
           <button type="submit" class="btn primary">問題を作る</button>
         </div>
       </form>

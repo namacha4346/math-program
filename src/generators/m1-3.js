@@ -452,3 +452,6 @@ const eqGen = {
 };
 
 export default [vertexGen, maxminGen, eqGen];
+
+// 大問（src/sets/）からも使う計算
+export { f as evalQuad, std, vtx, completeSquare, extrema, extText };

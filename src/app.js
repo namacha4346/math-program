@@ -1,72 +1,151 @@
-// 画面の動き：条件を選ぶ → 問題を作る → 答え・解説 → 類題 → グラフで調べる
+// 画面の動き
+//   大問をつくる：テーマ・小問数・対象偏差値・正答率を決める → 大問を作る → 答え・解説 → 類題 → グラフ
+//   小問を練習する：内容・難度・問題数を決める → 小問を作る
 import { generatorsOf } from "./generators/index.js";
+import { themesOf, themeById } from "./sets/index.js";
 import { makeProblem, makeSimilar, LEVEL_ORDER } from "./problem.js";
+import { makeSet } from "./set.js";
 import { createGraph, fmt } from "./lib/graph.js";
 import { rich, math } from "./lib/render.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pct = (p) => `${Math.round(p * 100)}%`;
 
 const [curriculum, difficulty] = await Promise.all([
   fetch("data/curriculum.json").then((r) => r.json()),
   fetch("data/difficulty.json").then((r) => r.json()),
 ]);
 const LEVELS = Object.fromEntries(difficulty.levels.map((l) => [l.id, l]));
+const levelOfDev = (T) => difficulty.levels.find((l) => (l.deviation.min ?? -Infinity) <= T && T < (l.deviation.max ?? Infinity));
 
-// 学年・科目と単元の一覧
 const grades = curriculum.stages.flatMap((s) => s.grades.map((g) => ({ ...g, stage: s })));
 const unitById = Object.fromEntries(grades.flatMap((g) => g.units.map((u) => [u.id, { ...u, grade: g }])));
+const ready = (unitId) => themesOf(unitId).length > 0 || generatorsOf(unitId).length > 0;
 
 const form = $("#setup");
-const gradeSel = $("#grade"), unitSel = $("#unit"), kindsBox = $("#kinds"), levelBox = $("#levels");
+const gradeSel = $("#grade"), unitSel = $("#unit");
 const list = $("#problems"), summary = $("#summary");
 const graph = createGraph($("#graph"));
 const graphTitle = $("#graph-title");
+let mode = "set";
 
+// ---------- 学年・単元 ----------
 gradeSel.innerHTML = curriculum.stages
-  .map((s) => `<optgroup label="${esc(s.name)}">${s.grades.map((g) => {
-    const ready = g.units.some((u) => generatorsOf(u.id).length);
-    return `<option value="${g.id}">${esc(g.name)}${ready ? "" : "（準備中）"}</option>`;
-  }).join("")}</optgroup>`)
+  .map((s) => `<optgroup label="${esc(s.name)}">${s.grades.map((g) =>
+    `<option value="${g.id}">${esc(g.name)}${g.units.some((u) => ready(u.id)) ? "" : "（準備中）"}</option>`).join("")}</optgroup>`)
   .join("");
 
 function fillUnits() {
   const g = grades.find((x) => x.id === gradeSel.value);
   unitSel.innerHTML = g.units
-    .map((u) => {
-      const ready = generatorsOf(u.id).length > 0;
-      return `<option value="${u.id}" ${ready ? "" : "disabled"}>${esc(u.name)}${ready ? "" : "（準備中）"}</option>`;
-    })
+    .map((u) => `<option value="${u.id}" ${ready(u.id) ? "" : "disabled"}>${esc(u.name)}${ready(u.id) ? "" : "（準備中）"}</option>`)
     .join("");
-  const first = g.units.find((u) => generatorsOf(u.id).length);
+  const first = g.units.find((u) => ready(u.id));
   if (first) unitSel.value = first.id;
   fillUnitOptions();
 }
 
 function fillUnitOptions() {
   const u = unitById[unitSel.value];
-  const ready = u && generatorsOf(u.id).length > 0;
-  form.querySelector("button[type=submit]").disabled = !ready;
-  if (!ready) {
-    kindsBox.innerHTML = `<p class="muted">この学年・科目の問題はまだ準備中です。</p>`;
-    levelBox.innerHTML = "";
-    return;
-  }
-  kindsBox.innerHTML = generatorsOf(u.id)
-    .map((g) => `<label class="chip"><input type="checkbox" name="kind" value="${g.id}" checked> ${esc(g.kind)}</label>`)
-    .join("");
+  const ok = u && ready(u.id);
+  form.querySelector("button[type=submit]").disabled = !ok;
+  fillThemes(u);
+  fillSingle(u);
+}
+
+// ---------- 大問の設定 ----------
+const themeSel = $("#theme"), subCount = $("#sub-count"), dev = $("#dev"), avg = $("#avg"), eachBox = $("#rate-each");
+
+function fillThemes(u) {
+  const ths = u ? themesOf(u.id) : [];
+  themeSel.innerHTML = ths.length
+    ? `<option value="">おまかせ（毎回ランダム）</option>` + ths.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("")
+    : `<option value="">（この単元の大問は準備中）</option>`;
+  if (ths.length) themeSel.value = ths[0].id;
+  onThemeChange();
+}
+
+function currentThemes() {
+  const u = unitById[unitSel.value];
+  const ths = u ? themesOf(u.id) : [];
+  return themeSel.value ? ths.filter((t) => t.id === themeSel.value) : ths;
+}
+
+function onThemeChange() {
+  const ths = currentThemes();
+  $("#theme-desc").textContent = themeSel.value ? themeById(themeSel.value).description : ths.length ? `テーマ：${ths.map((t) => t.name).join("／")}` : "";
+  const max = ths.length ? Math.min(...ths.map((t) => t.items.length)) : 0;
+  const prev = +subCount.value || 3;
+  subCount.innerHTML = Array.from({ length: Math.max(0, max - 1) }, (_, i) => i + 2)
+    .map((n) => `<option ${n === Math.min(prev, max) ? "selected" : ""}>${n}</option>`).join("");
+  fillEach();
+}
+
+// 小問ごとの正答率の入力欄（初期値は、やさしい→むずかしいへ下がっていく値）
+function fillEach() {
+  const n = +subCount.value || 0;
+  eachBox.innerHTML = Array.from({ length: n }, (_, i) => {
+    const v = Math.round((90 - (60 * i) / Math.max(1, n - 1)) / 5) * 5;
+    return `<label class="slider wide"><span class="name">(${i + 1}) <output>${v}%</output></span>
+      <input type="range" min="5" max="95" step="5" value="${v}"></label>`;
+  }).join("") + `<p class="muted">小問はやさしい順に並べます。目標も (1) から順に下がるように決めると合わせやすくなります。</p>`;
+  eachBox.querySelectorAll("input").forEach((inp) =>
+    inp.addEventListener("input", () => { inp.parentElement.querySelector("output").textContent = `${inp.value}%`; }));
+}
+
+function syncDev() {
+  $("#dev-v").textContent = dev.value;
+  const l = levelOfDev(+dev.value);
+  const u = unitById[unitSel.value];
+  $("#dev-band").textContent = l && u ? `難度の目安：${l.name}（${l.byStage[u.grade.stage.id]}）` : "";
+}
+const syncAvg = () => { $("#avg-v").textContent = `${avg.value}%`; };
+function syncRateMode() {
+  const each = form.elements["rate-mode"].value === "each";
+  $("#rate-avg").hidden = each;
+  eachBox.hidden = !each;
+}
+
+themeSel.addEventListener("change", onThemeChange);
+subCount.addEventListener("change", fillEach);
+dev.addEventListener("input", syncDev);
+avg.addEventListener("input", syncAvg);
+form.querySelectorAll("input[name=rate-mode]").forEach((r) => r.addEventListener("change", syncRateMode));
+
+function setOpts() {
+  const each = form.elements["rate-mode"].value === "each";
+  return {
+    n: +subCount.value,
+    T: +dev.value,
+    target: each ? [...eachBox.querySelectorAll("input")].map((i) => +i.value / 100) : +avg.value / 100,
+  };
+}
+
+// ---------- 小問練習の設定 ----------
+const kindsBox = $("#kinds"), levelBox = $("#levels");
+function fillSingle(u) {
+  const gens = u ? generatorsOf(u.id) : [];
+  if (!gens.length) { kindsBox.innerHTML = `<p class="muted">この単元の問題はまだ準備中です。</p>`; levelBox.innerHTML = ""; return; }
+  kindsBox.innerHTML = gens.map((g) => `<label class="chip"><input type="checkbox" name="kind" value="${g.id}" checked> ${esc(g.kind)}</label>`).join("");
   const allowed = u.levels || LEVEL_ORDER;
   const prev = form.elements.level?.value || "standard";
-  levelBox.innerHTML = LEVEL_ORDER.filter((id) => allowed.includes(id))
-    .map((id) => {
-      const l = LEVELS[id];
-      return `<label class="level lv-${id}"><input type="radio" name="level" value="${id}" ${id === prev ? "checked" : ""}>
-        <span class="lv-name">${l.name}</span><span class="lv-dev">偏差値 ${l.label}</span>
-        <span class="lv-desc">${esc(l.byStage[u.grade.stage.id])}</span></label>`;
-    })
-    .join("");
+  levelBox.innerHTML = LEVEL_ORDER.filter((id) => allowed.includes(id)).map((id) => {
+    const l = LEVELS[id];
+    return `<label class="level lv-${id}"><input type="radio" name="level" value="${id}" ${id === prev ? "checked" : ""}>
+      <span class="lv-name">${l.name}</span><span class="lv-dev">偏差値 ${l.label}</span>
+      <span class="lv-desc">${esc(l.byStage[u.grade.stage.id])}</span></label>`;
+  }).join("");
   if (!form.elements.level?.value) levelBox.querySelector("input").checked = true;
 }
+
+// ---------- タブ ----------
+form.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+  mode = b.dataset.mode;
+  form.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+  $("#set-opts").hidden = mode !== "set";
+  $("#single-opts").hidden = mode !== "single";
+}));
 
 gradeSel.addEventListener("change", fillUnits);
 unitSel.addEventListener("change", fillUnitOptions);
@@ -74,30 +153,105 @@ gradeSel.value = "m1";
 fillUnits();
 unitSel.value = "m1-3";
 fillUnitOptions();
+syncDev(); syncAvg(); syncRateMode();
 
-// ---------- 問題の作成と表示 ----------
+// ---------- 作成 ----------
 form.addEventListener("submit", (ev) => {
   ev.preventDefault();
   const u = unitById[unitSel.value];
-  const gens = generatorsOf(u.id).filter((g) => [...form.querySelectorAll("input[name=kind]:checked")].some((c) => c.value === g.id));
-  if (!gens.length) { alert("内容を1つ以上選んでください"); return; }
-  const level = form.elements.level.value, count = +form.elements.count.value;
-  // 選んだ内容から順番に（並びはランダムに）出す
-  const order = [...gens].sort(() => Math.random() - 0.5);
-  const probs = Array.from({ length: count }, (_, i) => makeProblem(order[i % order.length], level));
-  summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ ${LEVELS[level].name}（偏差値 ${LEVELS[level].label}） ／ ${count}問`;
   list.innerHTML = "";
-  probs.forEach((p, i) => list.append(card(p, `問${i + 1}`, u)));
+  if (mode === "set") {
+    const ths = currentThemes();
+    if (!ths.length) { alert("この単元の大問はまだ準備中です"); return; }
+    const opts = setOpts(), count = +$("#set-count").value;
+    for (let i = 0; i < count; i++) {
+      const th = ths[Math.floor(Math.random() * ths.length)]; // おまかせのときはテーマをランダムに
+      list.append(setCard(makeSet(th, opts), `大問${i + 1}`));
+    }
+    const tgt = Array.isArray(opts.target) ? opts.target.map(pct).join("・") : pct(opts.target);
+    summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ 対象偏差値 ${opts.T} ／ 目標正答率 ${tgt} ／ 小問${opts.n}問`;
+  } else {
+    const gens = generatorsOf(u.id).filter((g) => [...form.querySelectorAll("input[name=kind]:checked")].some((c) => c.value === g.id));
+    if (!gens.length) { alert("内容を1つ以上選んでください"); return; }
+    const level = form.elements.level.value, count = +form.elements.count.value;
+    const order = [...gens].sort(() => Math.random() - 0.5);
+    for (let i = 0; i < count; i++) list.append(card(makeProblem(order[i % order.length], level), `問${i + 1}`, u));
+    summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ ${LEVELS[level].name}（偏差値 ${LEVELS[level].label}） ／ ${count}問`;
+  }
   $("#result").hidden = false;
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
+// ---------- 大問の表示 ----------
+const stepsHtml = (steps) => `<ol class="steps">${steps.map((s) => `<li><div>${rich(s.text)}</div>${s.math ? `<div class="math">${math(s.math, true)}</div>` : ""}</li>`).join("")}</ol>`;
+
+function setCard(set, label) {
+  const el = document.createElement("article");
+  el.className = "card set";
+  const show = $("#show-rate").checked;
+  const T = set.opts.T;
+  const tgt = Array.isArray(set.opts.target) ? null : set.opts.target;
+  const warn = !set.opts.itemIds && set.gap > 0.08
+    ? `<p class="warn">目標に近い小問の組み合わせがなかったため、いちばん近い組み合わせで作りました（平均 ${pct(set.mean)}）。小問の数や目標を変えると合わせやすくなります。</p>` : "";
+  el.innerHTML = `
+    <header><span class="no">${esc(label)}</span><span class="tag">${esc(set.name)}</span>
+      ${show ? `<span class="rate">偏差値 ${T} の想定平均正答率 <b>${pct(set.mean)}</b>${tgt !== null ? `（目標 ${pct(tgt)}）` : ""}</span>` : ""}</header>
+    ${show ? warn : ""}
+    <div class="intro">${rich(set.intro)}</div>
+    <ol class="subs">${set.subs.map((s) => `<li><span class="sub-no">(${set.subs.indexOf(s) + 1})</span>
+      <div class="sub-q">${rich(s.question)}${show ? `<span class="sub-rate" title="目安偏差値 ${s.b}（この偏差値の生徒の正答率が50%）">想定 ${pct(s.p)}</span>` : ""}</div></li>`).join("")}</ol>
+    <div class="actions no-print">
+      <button type="button" class="btn" data-act="ans">答え・解説</button>
+      <button type="button" class="btn" data-act="graph">グラフで調べる</button>
+      <span class="sim">類題：
+        <button type="button" class="btn small" data-act="same">数値を変える</button>
+        <button type="button" class="btn small" data-act="easier">正答率を上げる</button>
+        <button type="button" class="btn small" data-act="harder">正答率を下げる</button>
+      </span>
+    </div>
+    <div class="ans" hidden>
+      ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) 答え</strong> ${rich(s.answer)}</div>${stepsHtml(s.steps)}</section>`).join("")}
+      ${show ? `<table class="rate-table"><thead><tr><th>小問</th><th>内容</th><th>目安偏差値</th><th>偏差値 ${T} の想定正答率</th></tr></thead><tbody>
+        ${set.subs.map((s, i) => `<tr><td>(${i + 1})</td><td>${esc(s.name)}</td><td>${s.b}</td><td>${pct(s.p)}</td></tr>`).join("")}
+        </tbody></table><p class="muted">目安偏差値：その偏差値の生徒のちょうど半分が正解する、という見積もり（暫定）。</p>` : ""}
+    </div>
+    <div class="sims"></div>`;
+  let n = 0;
+  el.querySelector(".actions").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button");
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === "ans") {
+      const box = el.querySelector(".ans");
+      box.hidden = !box.hidden;
+      b.textContent = box.hidden ? "答え・解説" : "答えを隠す";
+      return;
+    }
+    if (act === "graph") { showGraph(set.graph, `${label}のグラフ`); return; }
+    const th = themeById(set.themeId);
+    let opts, note;
+    if (act === "same") {
+      opts = { ...set.opts, itemIds: set.subs.map((s) => s.id) };
+      note = "数値を変えた類題";
+    } else {
+      const d = act === "easier" ? 0.15 : -0.15;
+      const clamp = (v) => Math.min(0.95, Math.max(0.05, v + d));
+      opts = { n: set.opts.n, T: set.opts.T, target: Array.isArray(set.opts.target) ? set.opts.target.map(clamp) : clamp(set.opts.target) };
+      note = act === "easier" ? "正答率を上げた類題" : "正答率を下げた類題";
+    }
+    const c = setCard(makeSet(th, opts), `${label}の類題${++n}（${note}）`);
+    c.classList.add("similar");
+    el.querySelector(".sims").append(c);
+  });
+  return el;
+}
+
+// ---------- 小問の表示（練習モード） ----------
 function card(p, label, unit) {
   const el = document.createElement("article");
   el.className = "card prob";
-  const lv = LEVELS[p.level];
   el.innerHTML = `
-    <header><span class="no">${esc(label)}</span><span class="badge lv-${p.level}">${lv.name}</span><span class="tag">${esc(p.kind)}</span></header>
+    <header><span class="no">${esc(label)}</span><span class="badge lv-${p.level}">${LEVELS[p.level].name}</span><span class="tag">${esc(p.kind)}</span></header>
     <div class="q">${rich(p.question)}</div>
     <div class="actions no-print">
       <button type="button" class="btn" data-act="ans">答え・解説</button>
@@ -110,7 +264,7 @@ function card(p, label, unit) {
     </div>
     <div class="ans" hidden>
       <div class="answer"><strong>答え</strong> ${rich(p.answer)}</div>
-      <ol class="steps">${p.steps.map((s) => `<li><div>${rich(s.text)}</div>${s.math ? `<div class="math">${math(s.math, true)}</div>` : ""}</li>`).join("")}</ol>
+      ${stepsHtml(p.steps)}
     </div>
     <div class="sims"></div>`;
   let simCount = 0;
@@ -122,7 +276,7 @@ function card(p, label, unit) {
       box.hidden = !box.hidden;
       b.textContent = box.hidden ? "答え・解説" : "答えを隠す";
     } else if (b.dataset.act === "graph") {
-      showProblemGraph(p, label);
+      showGraph(p.graph, `${label} のグラフ`);
     } else if (b.dataset.act === "sim") {
       const s = makeSimilar(p, +b.dataset.d, unit.levels || LEVEL_ORDER);
       const note = { "-1": "やさしく", 0: "同じ難度", 1: "むずかしく" }[b.dataset.d];
@@ -135,15 +289,16 @@ function card(p, label, unit) {
 }
 
 // ---------- グラフ ----------
-function showProblemGraph(p, label) {
-  graphTitle.innerHTML = `${esc(label)} のグラフ`;
+function showGraph(cfg, title) {
+  graphTitle.textContent = title;
   $("#free-controls").hidden = true;
-  graph.set(p.graph);
+  graph.set(cfg);
   if (matchMedia("(max-width: 899px)").matches) $("#graph-panel").scrollIntoView({ behavior: "smooth" });
 }
 
 // 自由に動かすモード：y = a(x - p)^2 + q
 const free = { a: 1, p: 1, q: -2, dom: false, m: -1, n: 2 };
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function freeConfig() {
   const { a, p, q } = free;
   return {
@@ -153,11 +308,9 @@ function freeConfig() {
     view: { xmin: -8, xmax: 8, ymin: -10, ymax: 10 },
   };
 }
-const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 function syncFree() {
   for (const k of ["a", "p", "q", "m", "n"]) {
-    const inp = $(`#free-${k}`);
-    inp.value = free[k];
+    $(`#free-${k}`).value = free[k];
     $(`#free-${k}-v`).textContent = fmt(free[k]);
   }
   $("#free-m").disabled = $("#free-n").disabled = !free.dom;

@@ -103,3 +103,30 @@ svg.graph { width: 100%; height: auto; aspect-ratio: 1; background: var(--card);
 .forget { font-size: 12px; color: var(--sub); text-align: center; margin-top: 24px; }
 .forget button { font: inherit; background: none; border: 0; color: var(--accent); cursor: pointer; text-decoration: underline; padding: 0; }
 @media print { .gate { display: none !important; } }
+
+/* タブ */
+.tabs { display: flex; gap: 4px; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+.tab { flex: 1; border: 0; background: none; border-radius: 9px; padding: 9px 10px; font-weight: 700; color: var(--sub); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+#set-opts[hidden], #single-opts[hidden], .rate-each[hidden], #rate-avg[hidden] { display: none; }
+#set-opts > .row, #single-opts > .row { margin-top: 12px; }
+.field-block { margin-top: 12px; }
+.slider.wide { grid-template-columns: 150px 1fr; }
+.slider output { font-weight: 700; }
+.rate-each { margin-top: 8px; }
+
+/* 大問 */
+.set header { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.rate { font-size: 13px; color: var(--sub); margin-left: auto; }
+.rate b { color: var(--ink); }
+.warn { font-size: 13px; background: color-mix(in srgb, var(--applied) 18%, transparent); border-radius: 8px; padding: 6px 10px; margin: 0 0 8px; }
+.intro { font-size: 16px; margin-bottom: 6px; }
+.subs { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.subs li { display: grid; grid-template-columns: 2.4em 1fr; }
+.sub-no { font-weight: 700; }
+.sub-q { overflow-x: auto; }
+.sub-rate { display: inline-block; margin-left: 8px; font-size: 12px; color: var(--sub); border: 1px solid var(--line); border-radius: 99px; padding: 0 8px; white-space: nowrap; }
+.sub-ans + .sub-ans { margin-top: 14px; }
+.rate-table { border-collapse: collapse; font-size: 13px; margin-top: 14px; width: 100%; }
+.rate-table th, .rate-table td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+@media print { .sub-rate, .rate { color: #555; } }
