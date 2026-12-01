@@ -35,9 +35,9 @@
    - `README.md` の「いまできること」のテーマ一覧
    - `docs/ROADMAP.md` の該当項目に ✅ と日付
    - `docs/WORKLOG.md` に1行（日付・作ったもの・小問数・テスト結果）
-7. `node scripts/progress.mjs` で進捗データ（`progress/*.json`）を作り直す
+7. `node scripts/progress.mjs && node scripts/hiraki.mjs` で進捗データ（`progress/`）を作り直す
 8. コミットして main にプッシュ（`git push origin main`、ネットワークエラーは最大4回まで間隔をあけて再試行）
-9. 進捗ダッシュボードを更新する（下の「ダッシュボードの更新」）
+9. 進捗ダッシュボードとひらき帳を更新する（下の「ダッシュボードの更新」「ひらき帳の更新」）
 10. 最後に、何を追加したか・テスト結果・気になった点を日本語で短く報告する
 
 ## ダッシュボードの更新
@@ -49,6 +49,19 @@
 3. `ArtifactData` ツール（なければ ToolSearch で読み込む）で `datasets` の `roadmap`・`worklog`・`themes` をそれぞれ `get` して version を見てから、`update` で `source.url` を新しい `/_blob/<id>` に、`updated` を `{ "at": 今の時刻（ISO 形式）, "by": "Claude（毎日の作業）" }` に書きかえる（`if_version` を付ける）
 4. 古いファイルは、どのデータからも使われなくなったら `Artifact` ツールの `action: "delete"`（`url` と古い id を `path`）で消してよい
 5. ページ（`files/index.html`）やほかのデータは変えない。ダッシュボードの更新に失敗しても、リポジトリの作業はそのままにして、失敗したことを報告する
+
+## ひらき帳の更新
+
+オーナーのノートアプリ「ひらき帳」：https://claude.ai/artifact/NrHokeHvTaNSEbWh8RQV5S
+その中の「📐 数学問題アプリ 進捗」ページ（と、その下の「コンテンツ計画」データベース）を毎回作り直す。
+
+1. `node scripts/hiraki.mjs` を実行する（`progress/*.json` から `progress/hiraki/<id>.json` を作る。`index.json` がページ id の一覧）
+2. `Artifact` ツールで `action: "read"`、`url` に上のアドレスを指定して読む
+3. `ArtifactData` ツールで `action: "query"`、`collection: "data/users/me/ws/pages"`、`query: { "where": [["mp", "==", true]], "limit": 200 }` を実行し、このアプリが作ったページ（`mp: true` が付いたもの）の id と version を得る
+4. `action: "batch"` で、`index.json` の各 id を `op: "set"`、`collection: "data/users/me/ws/pages"`、`file_path: progress/hiraki/<id>.json` で書く。すでにあるページには手順3の version を `if_version` に付ける（新しいページは付けない）。50件を超えるときは分ける
+5. 手順3で見つかったのに `index.json` にない id は `op: "delete"`（`if_version` 付き）で消す
+6. **`mp: true` が付いていないページは、読まない・書かない・消さない**（オーナー自身のノート）
+7. 失敗しても、リポジトリの作業はそのままにして、失敗したことを報告する
 
 ## やってはいけないこと
 
