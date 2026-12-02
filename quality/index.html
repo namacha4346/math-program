@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>品質ダッシュボード | 数学問題メーカー</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <nav aria-label="関連ページ">
+        <a href="../">数学問題メーカー</a>
+        <a href="https://github.com/namacha4346/math-program/blob/main/docs/quality-assurance.md">点検マニュアル</a>
+      </nav>
+      <h1>品質ダッシュボード</h1>
+      <p>単元ごとの生成対応と点検状況を確認できます。「完了」には公開確認も含みます。</p>
+    </header>
+
+    <section aria-label="単元数" class="stats" id="stats" hidden></section>
+
+    <section aria-labelledby="units-title">
+      <h2 id="units-title">単元一覧</h2>
+      <div class="filters">
+        <label>校種 <select id="stage"><option value="">すべて</option></select></label>
+        <label>品質の状態 <select id="status"><option value="">すべて</option></select></label>
+        <label>単元を検索 <input id="search" type="search" placeholder="単元名・科目・ID"></label>
+      </div>
+      <p id="result" role="status">単元を読み込み中…</p>
+      <div id="units"></div>
+    </section>
+  </main>
+</body>
+</html>
