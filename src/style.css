@@ -25,10 +25,21 @@ h2 { font-size: 16px; margin: 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 14px; }
 .layout { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 main { min-width: 0; }
+.layout:not(.with-graph) main { max-width: 880px; width: 100%; margin: 0 auto; }
 @media (min-width: 900px) {
-  .layout { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
-  #graph-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
+  .layout.with-graph { grid-template-columns: minmax(0, 1fr) 420px; align-items: start; }
+  .layout.with-graph #graph-panel { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow: auto; }
 }
+#graph-panel[hidden] { display: none; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.graph-head .btn + .btn { margin-left: 6px; }
+.graph-head h2 { flex: 1; min-width: 0; }
+.submit-row { align-items: center; }
+.submit-row #why-disabled { flex: 1 1 14em; margin: 0; }
+.submit-row button[type=submit] { margin-left: auto; }
+details.help { margin: 2px 0 8px; font-size: 13px; color: var(--sub); }
+details.help summary { cursor: pointer; color: var(--accent); width: fit-content; }
+details.help p { margin: 6px 0; max-width: 62ch; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .row.end { align-items: end; justify-content: space-between; }
 .field { display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 160px; font-size: 13px; color: var(--sub); }

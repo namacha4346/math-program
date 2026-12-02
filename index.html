@@ -24,7 +24,10 @@
 </div>
 <div class="wrap" id="app" hidden>
   <header class="top">
-    <h1>数学問題メーカー <span class="beta">試作版</span></h1>
+    <div class="top-row">
+      <h1>数学問題メーカー <span class="beta">試作版</span></h1>
+      <button type="button" id="graph-open" class="btn small no-print">グラフを自由に動かす</button>
+    </div>
     <p class="muted">大問と、それにつながる小問を自動で作ります。小問の数や、対象の偏差値での正答率も決められます。答え・解説・類題つき。グラフを動かして調べることもできます。</p>
   </header>
 
@@ -56,7 +59,12 @@
               <input id="dev" type="range" min="35" max="75" step="1" value="55"></label>
             <p id="dev-band" class="muted"></p>
           </div>
-          <fieldset><legend>正答率の決め方（対象の偏差値の生徒が解いたときの想定）</legend>
+          <fieldset><legend>正答率の決め方</legend>
+            <details class="help">
+              <summary>「想定正答率」「目安偏差値」とは？</summary>
+              <p><b>想定正答率</b>：上で選んだ偏差値の生徒が、その問題に正解する割合の見込みです。偏差値55・60%なら「偏差値55くらいの生徒の6割が解ける」難しさになります。</p>
+              <p><b>目安偏差値</b>：小問ごとの難しさを偏差値で表したものです。目安偏差値55の小問は、偏差値55の生徒のちょうど半分が正解する見込みです。どちらも作成者の見積もりです。</p>
+            </details>
             <div class="chips">
               <label class="chip"><input type="radio" name="rate-mode" value="avg" checked> 大問全体の平均で決める</label>
               <label class="chip"><input type="radio" name="rate-mode" value="each"> 小問ごとに決める</label>
@@ -64,6 +72,7 @@
             <div id="rate-avg" class="field-block">
               <label class="slider wide"><span class="name">平均正答率 <output id="avg-v"></output></span>
                 <input id="avg" type="range" min="10" max="95" step="5" value="60"></label>
+              <p id="avg-explain" class="muted"></p>
             </div>
             <div id="rate-each" class="rate-each" hidden></div>
           </fieldset>
@@ -87,8 +96,8 @@
           </div>
         </div>
 
-        <div class="row end">
-          <span></span>
+        <div class="row end submit-row">
+          <p id="why-disabled" class="muted" hidden></p>
           <button type="submit" class="btn primary">問題を作る</button>
         </div>
       </form>
@@ -110,10 +119,11 @@
       </section>
     </main>
 
-    <aside id="graph-panel" class="card no-print">
+    <aside id="graph-panel" class="card no-print" hidden>
       <div class="graph-head">
         <h2 id="graph-title">グラフ</h2>
         <button type="button" id="free-btn" class="btn small">自由に動かす</button>
+        <button type="button" id="graph-close" class="btn small">閉じる</button>
       </div>
       <div id="graph"></div>
       <div id="free-controls">

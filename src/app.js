@@ -19,6 +19,8 @@ const [curriculum, difficulty] = await Promise.all([
 ]);
 const LEVELS = Object.fromEntries(difficulty.levels.map((l) => [l.id, l]));
 const levelOfDev = (T) => difficulty.levels.find((l) => (l.deviation.min ?? -Infinity) <= T && T < (l.deviation.max ?? Infinity));
+// 偏差値の範囲の表示：境目が重ならないように「45〜54」の形にする（55 は「応用」側）
+const devRange = (l) => `${l.deviation.min ?? ""}〜${l.deviation.max != null ? l.deviation.max - 1 : ""}`;
 
 const grades = curriculum.stages.flatMap((s) => s.grades.map((g) => ({ ...g, stage: s })));
 const unitById = Object.fromEntries(grades.flatMap((g) => g.units.map((u) => [u.id, { ...u, grade: g }])));
@@ -32,18 +34,23 @@ const graphTitle = $("#graph-title");
 let mode = "set";
 
 // ---------- 学年・単元 ----------
-gradeSel.innerHTML = curriculum.stages
-  .map((s) => `<optgroup label="${esc(s.name)}">${s.grades.map((g) =>
-    `<option value="${g.id}">${esc(g.name)}${g.units.some((u) => ready(u.id)) ? "" : "（準備中）"}</option>`).join("")}</optgroup>`)
-  .join("");
+// 学年・科目の表示名：高校の科目には「（高校）」を付ける
+const gradeLabel = (g) => (g.stage.id === "high" ? `${g.name}（高校）` : g.name);
+const gradeReady = (g) => g.units.some((u) => ready(u.id));
+// 作れる学年・科目を上に、準備中のものは下にまとめる（準備中は選べない）
+{
+  const ok = grades.filter(gradeReady), wait = grades.filter((g) => !gradeReady(g));
+  gradeSel.innerHTML =
+    `<optgroup label="作れる学年・科目">${ok.map((g) => `<option value="${g.id}">${esc(gradeLabel(g))}</option>`).join("")}</optgroup>` +
+    (wait.length ? `<optgroup label="準備中（順に追加しています）">${wait.map((g) => `<option value="${g.id}" disabled>${esc(gradeLabel(g))}</option>`).join("")}</optgroup>` : "");
+}
 
 function fillUnits() {
   const g = grades.find((x) => x.id === gradeSel.value);
-  unitSel.innerHTML = g.units
-    .map((u) => `<option value="${u.id}" ${ready(u.id) ? "" : "disabled"}>${esc(u.name)}${ready(u.id) ? "" : "（準備中）"}</option>`)
-    .join("");
-  const first = g.units.find((u) => ready(u.id));
-  if (first) unitSel.value = first.id;
+  const ok = g.units.filter((u) => ready(u.id)), wait = g.units.filter((u) => !ready(u.id));
+  unitSel.innerHTML = ok.map((u) => `<option value="${u.id}">${esc(u.name)}</option>`).join("") +
+    (wait.length ? `<optgroup label="準備中">${wait.map((u) => `<option value="${u.id}" disabled>${esc(u.name)}</option>`).join("")}</optgroup>` : "");
+  if (ok[0]) unitSel.value = ok[0].id;
   fillUnitOptions();
 }
 
@@ -51,8 +58,12 @@ function fillUnitOptions() {
   const u = unitById[unitSel.value];
   const ok = u && ready(u.id);
   form.querySelector("button[type=submit]").disabled = !ok;
+  const why = $("#why-disabled");
+  why.hidden = !!ok;
+  why.textContent = ok ? "" : "この学年・単元の問題はまだ準備中です。上の一覧で選べるものから作れます。";
   fillThemes(u);
   fillSingle(u);
+  syncDev();
 }
 
 // ---------- 大問の設定 ----------
@@ -63,7 +74,7 @@ function fillThemes(u) {
   themeSel.innerHTML = ths.length
     ? `<option value="">おまかせ（毎回ランダム）</option>` + ths.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("")
     : `<option value="">（この単元の大問は準備中）</option>`;
-  if (ths.length) themeSel.value = ths[0].id;
+  themeSel.value = ""; // 最初は「おまかせ」：大問を2つ以上作るとテーマが混ざる
   onThemeChange();
 }
 
@@ -99,9 +110,16 @@ function syncDev() {
   $("#dev-v").textContent = dev.value;
   const l = levelOfDev(+dev.value);
   const u = unitById[unitSel.value];
-  $("#dev-band").textContent = l && u ? `難度の目安：${l.name}（${l.byStage[u.grade.stage.id]}）` : "";
+  $("#dev-band").textContent = l && u ? `4段階の難度では「${l.name}」（偏差値 ${devRange(l)}）：${l.byStage[u.grade.stage.id]}` : "";
+  syncAvg();
 }
-const syncAvg = () => { $("#avg-v").textContent = `${avg.value}%`; };
+// 正答率の意味を、いまの値で1文にする
+const ratio = (p) => (p % 10 === 0 ? `${p / 10}割` : `${p}%`);
+const syncAvg = () => {
+  $("#avg-v").textContent = `${avg.value}%`;
+  const ex = $("#avg-explain");
+  if (ex) ex.textContent = `偏差値${dev.value}くらいの生徒が、大問全体で平均${ratio(+avg.value)}正解できる難しさにします。`;
+};
 function syncRateMode() {
   const each = form.elements["rate-mode"].value === "each";
   $("#rate-avg").hidden = each;
@@ -140,18 +158,28 @@ function fillSingle(u) {
   levelBox.innerHTML = LEVEL_ORDER.filter((id) => allowed.includes(id)).map((id) => {
     const l = LEVELS[id];
     return `<label class="level lv-${id}"><input type="radio" name="level" value="${id}" ${id === prev ? "checked" : ""}>
-      <span class="lv-name">${l.name}</span><span class="lv-dev">偏差値 ${l.label}</span>
+      <span class="lv-name">${l.name}</span><span class="lv-dev">偏差値 ${devRange(l)}</span>
       <span class="lv-desc">${esc(l.byStage[u.grade.stage.id])}</span></label>`;
   }).join("");
   if (!form.elements.level?.value) levelBox.querySelector("input").checked = true;
 }
 
 // ---------- タブ ----------
+// タブごとに結果を別々に持つ（切りかえると、そのタブで作った結果に入れかわる）
+const results = { set: null, single: null };
 form.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
+  if (b.dataset.mode === mode) return;
+  closeGraph();
+  results[mode] = { nodes: [...list.childNodes], summary: summary.innerHTML, shown: !$("#result").hidden };
   mode = b.dataset.mode;
   form.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
   $("#set-opts").hidden = mode !== "set";
   $("#single-opts").hidden = mode !== "single";
+  const r = results[mode];
+  list.replaceChildren(...(r?.nodes || []));
+  summary.innerHTML = r?.summary || "";
+  $("#result").hidden = !r?.shown;
+  closeGraph();
 }));
 
 gradeSel.addEventListener("change", fillUnits);
@@ -166,6 +194,7 @@ syncDev(); syncAvg(); syncRateMode();
 form.addEventListener("submit", (ev) => {
   ev.preventDefault();
   const u = unitById[unitSel.value];
+  closeGraph(); // スマホでは結果の中にグラフ欄があるので、消す前に戻す
   list.innerHTML = "";
   if (mode === "set") {
     const ths = currentThemes();
@@ -195,7 +224,7 @@ form.addEventListener("submit", (ev) => {
     const level = form.elements.level.value, count = +form.elements.count.value;
     const order = [...gens].sort(() => Math.random() - 0.5);
     for (let i = 0; i < count; i++) list.append(card(makeProblem(order[i % order.length], level), `問${i + 1}`, u));
-    summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ ${LEVELS[level].name}（偏差値 ${LEVELS[level].label}） ／ ${count}問`;
+    summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ ${LEVELS[level].name}（偏差値 ${devRange(LEVELS[level])}） ／ ${count}問`;
   }
   $("#result").hidden = false;
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -271,7 +300,7 @@ function setCard(set, label) {
       b.textContent = box.hidden ? "答え・解説" : "答えを隠す";
       return;
     }
-    if (act === "graph") { showGraph(set.graph, `${label}のグラフ`); return; }
+    if (act === "graph") { showGraph(set.graph, `${label}のグラフ`, el); return; }
     const th = themeById(set.themeId);
     let opts, note;
     if (act === "same") {
@@ -320,7 +349,7 @@ function card(p, label, unit) {
       box.hidden = !box.hidden;
       b.textContent = box.hidden ? "答え・解説" : "答えを隠す";
     } else if (b.dataset.act === "graph") {
-      showGraph(p.graph, `${label} のグラフ`);
+      showGraph(p.graph, `${label} のグラフ`, el);
     } else if (b.dataset.act === "sim") {
       const s = makeSimilar(p, +b.dataset.d, unit.levels || LEVEL_ORDER);
       const note = { "-1": "やさしく", 0: "同じ難度", 1: "むずかしく" }[b.dataset.d];
@@ -333,11 +362,28 @@ function card(p, label, unit) {
 }
 
 // ---------- グラフ ----------
-function showGraph(cfg, title) {
+// グラフの欄は最初は閉じておき、「グラフで調べる」「グラフを自由に動かす」を押したときに開く。
+// パソコン幅では右側に、スマホ幅では押した問題のすぐ下に開く。
+const panel = $("#graph-panel"), layout = $(".layout");
+const narrow = () => matchMedia("(max-width: 899px)").matches;
+function openGraph(anchor) {
+  panel.hidden = false;
+  if (narrow() && anchor) anchor.after(panel);
+  else if (panel.parentElement !== layout) layout.append(panel);
+  layout.classList.toggle("with-graph", !narrow());
+  if (narrow()) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function closeGraph() {
+  panel.hidden = true;
+  layout.classList.remove("with-graph");
+  if (panel.parentElement !== layout) layout.append(panel);
+}
+function showGraph(cfg, title, anchor) {
   graphTitle.textContent = title;
   $("#free-controls").hidden = true;
+  $("#free-btn").hidden = false;
+  openGraph(anchor);
   graph.set(cfg);
-  if (matchMedia("(max-width: 899px)").matches) $("#graph-panel").scrollIntoView({ behavior: "smooth" });
 }
 
 // 自由に動かすモード：y = a(x - p)^2 + q
@@ -363,6 +409,7 @@ function syncFree() {
 function freeMode() {
   graphTitle.textContent = "自由に動かす：y = a(x − p)² + q";
   $("#free-controls").hidden = false;
+  $("#free-btn").hidden = true; // すでに自由に動かすモードなのでボタンは出さない
   graph.set(freeConfig());
   syncFree();
 }
@@ -376,6 +423,8 @@ for (const k of ["a", "p", "q", "m", "n"]) {
 }
 $("#free-dom").addEventListener("change", (ev) => { free.dom = ev.target.checked; syncFree(); });
 $("#free-btn").addEventListener("click", freeMode);
+$("#graph-open").addEventListener("click", () => { freeMode(); openGraph(null); });
+$("#graph-close").addEventListener("click", closeGraph);
 // ---------- 印刷：問題用紙と解答・解説を分ける ----------
 // 画面の結果を複製して、印刷用の紙面（#print-area）を作る。
 //   問題用紙：答え・解説・想定正答率・操作ボタンを外す（生徒に配れる形）
