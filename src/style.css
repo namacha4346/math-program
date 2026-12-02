@@ -236,7 +236,8 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet + .sheet { break-before: page; }
   /* 見出しの高さを固定して、問題用紙と解答で本文の始まる位置を必ずそろえる */
   .sheet-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; height: 11mm; overflow: hidden; border-bottom: 1.5px solid #000; padding-bottom: 4px; margin-bottom: 10px; box-sizing: border-box; }
-  .sheet-head h1 { line-height: 1.2; }
+  .sheet-head h1 { line-height: 1.2; min-width: 0; flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sheet-name { flex: 0 0 auto; }
   .sheet-head h1 { font-size: 15pt; margin: 0; }
   .sheet-name { margin: 0; font-size: 11pt; min-width: 22em; border-bottom: 1px solid #000; }
   #print-area .card { border: 0; border-radius: 0; padding: 0; margin: 0 0 14px; background: none; break-inside: auto; }
