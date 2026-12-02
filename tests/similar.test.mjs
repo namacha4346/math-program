@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { makeSet, makeSimilarSet } from "../src/set.js";
+import { makeSet, makeSetBatch, makeSimilarSet } from "../src/set.js";
 import { makeSimilar, similarLevel } from "../src/problem.js";
 import { themeById } from "../src/sets/index.js";
 
@@ -43,4 +43,29 @@ test("小問の難度の上下限は選べる範囲と一致する", () => {
   assert.equal(similarLevel(advanced, 1), "advanced");
   assert.equal(similarLevel(basic, 1, ["basic", "applied"]), "applied");
   assert.equal(makeSimilar(basic, 1, ["basic", "applied"], 2).level, "applied");
+});
+
+test("大問をまとめて作るときは設定が違っても同じ問題を飛ばす", () => {
+  let seed = 1001;
+  const sets = makeSetBatch([param], opts, 5, () => seed++);
+  assert.equal(sets.length, 5);
+  assert.deepEqual(sets.slice(0, 3).map((set) => set.seed), [1001, 1002, 1003]);
+  assert.ok(sets.every((set) => set.seed !== 1004));
+  assert.equal(new Set(sets.map((set) => set.promptKey)).size, 5);
+});
+
+test("重複しない候補が足りないときは作れた大問だけ返す", () => {
+  let seed = 1;
+  const constant = { ...param, items: param.items.slice(0, 2),
+    build: () => ({ r1: -3, r2: 4, c: 12, a0: -7, L: 4 }) };
+  const sets = makeSetBatch([constant], opts, 5, () => seed++);
+  assert.equal(sets.length, 1);
+  assert.equal(sets[0].subs.length, 2);
+});
+
+test("出題形式の制限で小問が足りなくても出せる問題を返す", () => {
+  let seed = 1;
+  const sets = makeSetBatch([param], { ...opts, n: 5, formats: ["proof"] }, 5, () => seed++);
+  assert.equal(sets.length, 4); // この証明問題で使う定数 c は4種類
+  assert.ok(sets.every((set) => set.subs.length === 1 && set.short === 1));
 });
