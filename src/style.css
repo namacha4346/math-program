@@ -150,6 +150,11 @@ input[type=range]:disabled { opacity: .4; cursor: default; }
 .say .who::after { content: "："; }
 .say .line { min-width: 0; overflow-x: auto; }
 .fill-step { padding-left: 12px; border-left: 1px solid var(--line); overflow-x: auto; }
+/* 穴埋めの解答は手順の間を詰めて、左の線を1本につなげる */
+.blocks.fills { gap: 0; }
+.blocks.fills .fill-step { padding-top: 3px; padding-bottom: 3px; }
+/* 数式（KaTeX）は標準で本文の1.21倍なので、明朝の本文に大きさをそろえる */
+.intro .katex, .q .katex, .sub-q .katex, .blocks .katex, .ans .katex { font-size: 1.08em; }
 
 /* 操作 */
 .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
@@ -167,9 +172,16 @@ details.menu[open] > summary::after { content: " ▴"; }
 
 /* 答え・解説 */
 .ans { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
+.ans h3 { font-size: 14px; margin: 0 0 6px; }
+.answers { margin-bottom: 18px; }
 .answer { overflow-x: auto; }
 .answer strong { font-size: 13px; margin-right: 8px; }
-.sub-ans + .sub-ans { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.ans-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.ans-list li { display: grid; grid-template-columns: 2.6em 1fr; font-family: var(--serif); }
+.ans-list li > div { min-width: 0; overflow-x: auto; }
+.explain { padding-top: 14px; border-top: 1px solid var(--line); }
+.sub-ans h4 { font-family: var(--serif); font-size: 15px; margin: 0; }
+.sub-ans + .sub-ans { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); }
 .steps { padding-left: 1.4em; margin: 8px 0 0; }
 .steps li { margin: 6px 0; }
 .math { overflow-x: auto; overflow-y: hidden; }
@@ -227,7 +239,12 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-name { margin: 0; font-size: 11pt; min-width: 22em; border-bottom: 1px solid #000; }
   #print-area .card { border: 0; border-radius: 0; padding: 0; margin: 0 0 14px; background: none; break-inside: auto; }
   #print-area .card.similar { border-top: 1px dashed #999; padding-top: 8px; }
-  #print-area .subs li, #print-area .sub-ans, #print-area .prob { break-inside: avoid; }
+  /* 大問ごとに改ページして、問題用紙と解答で大問の始まる位置をそろえる */
+  #print-area .sheet > div > .set + .set, #print-area .sims > .set { break-before: page; }
+  #print-area .answers { break-inside: avoid; }
+  #print-area .subs li, #print-area .ans-list li, #print-area .prob, #print-area .rubric { break-inside: avoid; }
+  #print-area .ans h3, #print-area .sub-ans h4 { break-after: avoid; }
+  #print-area .ans { border-top: 1.5px solid #000; }
   #print-area .fmt, #print-area .tag, #print-area .badge { color: #000 !important; }
   #print-area .no { border-color: #000; }
   #print-area .sub-rate, #print-area .rate { color: #444; }

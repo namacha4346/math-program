@@ -237,7 +237,8 @@ const shuffled = (xs) => xs.map((x) => [Math.random(), x]).sort((u, v) => u[0] -
 // 形式に合わせた本文（会話・問題の枠・空欄つき解答）
 function blocksHtml(blocks) {
   if (!blocks?.length) return "";
-  return `<div class="blocks">${blocks.map((b) => {
+  const allFill = blocks.every((b) => b.type === "step");
+  return `<div class="blocks${allFill ? " fills" : ""}">${blocks.map((b) => {
     const m = b.math ? `<div class="math">${math(b.math, true)}</div>` : "";
     if (b.type === "say") return `<div class="say"><span class="who">${esc(b.who)}</span><div class="line">${rich(b.text)}${m}</div></div>`;
     if (b.type === "box") return `<div class="qbox">${rich(b.text)}</div>`;
@@ -288,7 +289,14 @@ function setCard(set, label) {
       ${set.graph ? `<button type="button" class="linkish" data-act="graph">グラフで調べる</button>` : ""}
     </div>
     <div class="ans" hidden>
-      ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) ${s.format === "proof" ? "証明の要点" : "答え"}</strong>${rich(s.answer)}</div>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
+      <section class="answers">
+        <h3>答え</h3>
+        <ol class="ans-list">${set.subs.map((s, i) => `<li><span class="sub-no">(${i + 1})</span><div>${s.format === "proof" ? "<span class=\"fmt\">証明</span>" : ""}${rich(s.answer)}</div></li>`).join("")}</ol>
+      </section>
+      <section class="explain">
+        <h3>解説</h3>
+        ${set.subs.map((s, i) => `<section class="sub-ans"><h4>(${i + 1})</h4>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
+      </section>
     </div>
     <div class="sims"></div>`;
   let n = 0;
