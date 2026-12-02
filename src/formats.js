@@ -14,7 +14,8 @@ export const FORMATS = [
 export const FORMAT = Object.fromEntries(FORMATS.map((f) => [f.id, f]));
 
 const LABELS = ["ア", "イ", "ウ", "エ", "オ", "カ", "キ", "ク", "ケ", "コ"];
-const NAMES = [["太郎", "花子"], ["健太", "美咲"], ["翔", "結衣"], ["大輝", "さくら"], ["蓮", "陽菜"], ["悠真", "葵"]];
+// 会話文の登場人物は教材らしく「Aさん」「Bさん」に固定する
+const NAMES = [["A", "B"]];
 const MARK = /⟦(.+?)⟧/g;
 
 export const strip = (s) => (s ? s.replace(MARK, "$1") : s);
@@ -117,8 +118,8 @@ export function applyFormat(sub, fmt, r, variant) {
         question: `${A}さんと${B}さんが、次の問題について話している。`,
         blocks: [
           { type: "box", text: strip(sub.question) },
-          { type: "say", who: A, text: `${m.claim}だから、答えは ${m.wrong} だね。` },
-          { type: "say", who: B, text: r.chance(0.5) ? "うーん、どこかおかしい気がするよ。" : "ちょっと待って。その考え方には見落としがあるんじゃないかな。" },
+          { type: "say", who: `${A}さん`, text: `${m.claim}だから、答えは ${m.wrong} だね。` },
+          { type: "say", who: `${B}さん`, text: r.chance(0.5) ? "うーん、どこかおかしい気がするよ。" : "ちょっと待って。その考え方には見落としがあるんじゃないかな。" },
           { type: "box", text: `${A}さんの考えには誤りがある。誤りを指摘し、正しい答えを求めよ。` },
         ],
         answer: `誤り：${m.point}　正しい答え：${strip(sub.answer)}`,
@@ -134,14 +135,14 @@ export function applyFormat(sub, fmt, r, variant) {
       const lead = /^(よって|したがって|これ|この|まず|また|別解|\(|①|②|③|【)/.test(t) ? ""
         : i === 0 ? "まず、" : r.pick(["次に、", "そうすると、", "それなら、", "なるほど。じゃあ、", ""]);
       const tail = i === steps.length - 1 && !s.math ? r.pick(["", " これで答えが出たね。", " 確かめてみよう。"]) : "";
-      return { type: "say", who: i % 2 === 0 ? B : A, text: lead + t + tail, math: s.math };
+      return { type: "say", who: `${i % 2 === 0 ? B : A}さん`, text: lead + t + tail, math: s.math };
     });
     return {
       ...base,
       question: `${A}さんと${B}さんが、次の問題について話している。会話中の空欄 ${answers.map((a) => a.label).join("・")} に当てはまる数や式を答えよ。`,
       blocks: [
         { type: "box", text: strip(sub.question) },
-        { type: "say", who: A, text: opener },
+        { type: "say", who: `${A}さん`, text: opener },
         ...lines,
       ],
       answer: blankAnswer(answers),

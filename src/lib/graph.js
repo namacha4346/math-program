@@ -101,10 +101,25 @@ export function createGraph(root) {
     return d;
   }
 
+  // 大事な点（頂点・定義域の両端）が表示範囲の外に出たら、範囲を広げる（上下に10%の余白）。
+  // ドラッグ中（自由に動かすモード）は範囲を固定したままにする。
+  function fitView(f, px) {
+    if (dragging || cfg.drag) return false;
+    const pts = [];
+    if (px >= view.xmin && px <= view.xmax) pts.push(f(px));
+    if (cfg.domain) for (const x of cfg.domain(t)) pts.push(f(x));
+    const lo = Math.min(...pts), hi = Math.max(...pts);
+    if (!pts.length || (lo >= view.ymin && hi <= view.ymax)) return false;
+    const ymin = Math.min(view.ymin, lo), ymax = Math.max(view.ymax, hi), pad = (ymax - ymin) * 0.1;
+    view = { ...view, ymin: Math.floor(ymin - pad), ymax: Math.ceil(ymax + pad) };
+    return true;
+  }
+
   function draw() {
     const f = (x) => cfg.f(x, t);
     const k = coeffs(f);
     const px = -k.B / (2 * k.A), py = f(px);
+    if (fitView(f, px)) return draw();
     const out = [];
     const spanX = view.xmax - view.xmin, spanY = view.ymax - view.ymin;
     const step = (span) => (span <= 16 ? 1 : span <= 40 ? 2 : span <= 100 ? 5 : 10);
@@ -119,9 +134,9 @@ export function createGraph(root) {
     out.push(`<line class="axis" x1="0" y1="${ax}" x2="${W}" y2="${ax}"/><line class="axis" x1="${ay}" y1="0" x2="${ay}" y2="${H}"/>`);
     out.push(`<text class="lbl" x="${W - 12}" y="${ax - 6}">x</text><text class="lbl" x="${ay + 6}" y="12">y</text>`);
     for (let x = Math.ceil(view.xmin / gx) * gx; x <= view.xmax; x += gx)
-      if (x !== 0 && x % (gx * 2) === 0) out.push(`<text class="tick" x="${sx(x)}" y="${Math.min(ax + 14, H - 2)}" text-anchor="middle">${fmt(x)}</text>`);
+      if (x !== 0 && x % (gx * 2) === 0 && sx(x) > 14 && sx(x) < W - 14) out.push(`<text class="tick" x="${sx(x)}" y="${Math.min(ax + 14, H - 2)}" text-anchor="middle">${fmt(x)}</text>`);
     for (let y = Math.ceil(view.ymin / gy) * gy; y <= view.ymax; y += gy)
-      if (y !== 0 && y % (gy * 2) === 0) out.push(`<text class="tick" x="${Math.max(ay - 4, 14)}" y="${sy(y) + 4}" text-anchor="end">${fmt(y)}</text>`);
+      if (y !== 0 && y % (gy * 2) === 0 && sy(y) > 12 && sy(y) < H - 8) out.push(`<text class="tick" x="${Math.max(ay - 4, 22)}" y="${sy(y) + 4}" text-anchor="end">${fmt(y)}</text>`);
     out.push(`<text class="tick" x="${ay - 4}" y="${ax + 14}" text-anchor="end">O</text>`);
 
     // x 軸上の範囲（不等式の解など）
@@ -141,7 +156,7 @@ export function createGraph(root) {
     for (const x of cfg.vlines || []) out.push(`<line class="vline" x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}"/><text class="tick" x="${sx(x) + 4}" y="14">x=${fmt(x)}</text>`);
 
     // 軸（対称軸）
-    out.push(`<line class="sym" x1="${sx(px)}" y1="0" x2="${sx(px)}" y2="${H}"/>`);
+    out.push(`<line class="sym" x1="${sx(px)}" y1="0" x2="${sx(px)}" y2="${H}"/><text class="lineLbl" x="${sx(px) + 4}" y="${H - 6}">軸</text>`);
 
     if (cfg.ghost) out.push(`<path class="ghost" d="${curvePath(cfg.ghost)}"/>`);
     out.push(`<path class="curve" d="${curvePath(f)}"/>`);
@@ -152,6 +167,7 @@ export function createGraph(root) {
       const [lo, hi] = cfg.domain(t);
       out.push(`<path class="dom" d="${curvePath(f, lo, hi)}"/>`);
       for (const x of [lo, hi]) out.push(`<line class="vline" x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}"/>`);
+      out.push(`<text class="lineLbl" x="${sx(lo) + 4}" y="${H - 20}">定義域</text>`);
       const cand = [lo, hi];
       if (px > lo && px < hi) cand.push(px);
       const vals = cand.map((x) => ({ x, y: f(x) }));

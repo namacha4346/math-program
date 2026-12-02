@@ -6,6 +6,9 @@
 <title>数学問題メーカー</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600&display=swap">
 <link rel="stylesheet" href="src/style.css">
 <script type="module" src="src/gate.js"></script>
 <script type="module" src="src/app.js"></script>
@@ -14,7 +17,7 @@
 <div id="gate" class="gate" hidden>
   <form id="gate-form" class="card gate-card">
     <h1>数学問題メーカー</h1>
-    <p class="muted">利用にはパスワードが必要です。</p>
+    <p class="muted">大問と小問を、偏差値と正答率に合わせて作る先生向けのツールです。パスワードは管理者から受け取ってください。</p>
     <label for="gate-pw" class="sr-only">パスワード</label>
     <input id="gate-pw" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="パスワード" required>
     <label class="check"><input id="gate-remember" type="checkbox"> この端末に保存する（次回から入力不要）</label>
@@ -25,10 +28,10 @@
 <div class="wrap" id="app" hidden>
   <header class="top">
     <div class="top-row">
-      <h1>数学問題メーカー <span class="beta">試作版</span></h1>
-      <button type="button" id="graph-open" class="btn small no-print">グラフを自由に動かす</button>
+      <h1>数学問題メーカー</h1>
+      <button type="button" id="graph-open" class="linkish no-print">グラフを自由に動かす</button>
     </div>
-    <p class="muted">大問と、それにつながる小問を自動で作ります。小問の数や、対象の偏差値での正答率も決められます。答え・解説・類題つき。グラフを動かして調べることもできます。</p>
+    <p class="scope">いまは数学Ⅰ「二次関数」に対応しています。ほかの単元は順に追加しています。</p>
   </header>
 
   <div class="layout">
@@ -61,9 +64,9 @@
           </div>
           <fieldset><legend>正答率の決め方</legend>
             <details class="help">
-              <summary>「想定正答率」「目安偏差値」とは？</summary>
-              <p><b>想定正答率</b>：上で選んだ偏差値の生徒が、その問題に正解する割合の見込みです。偏差値55・60%なら「偏差値55くらいの生徒の6割が解ける」難しさになります。</p>
-              <p><b>目安偏差値</b>：小問ごとの難しさを偏差値で表したものです。目安偏差値55の小問は、偏差値55の生徒のちょうど半分が正解する見込みです。どちらも作成者の見積もりです。</p>
+              <summary>「正答率の見込み」「難しさ（偏差値）」とは？</summary>
+              <p><b>正答率の見込み</b>：上で選んだ偏差値の生徒が、その問題に正解する割合の見込みです。偏差値55・60%なら「偏差値55くらいの生徒の6割が解ける」難しさになります。</p>
+              <p><b>難しさ（偏差値）</b>：小問ごとの難しさを偏差値で表したものです。難しさ55の小問は、偏差値55の生徒のちょうど半分が正解する見込みです。どちらも作成者の見積もりです。</p>
             </details>
             <div class="chips">
               <label class="chip"><input type="radio" name="rate-mode" value="avg" checked> 大問全体の平均で決める</label>
@@ -76,12 +79,12 @@
             </div>
             <div id="rate-each" class="rate-each" hidden></div>
           </fieldset>
-          <fieldset><legend>出題形式（使ってよい形式を選ぶ）</legend>
+          <fieldset><legend>出題形式</legend>
             <div id="formats" class="chips"></div>
-            <label class="check"><input id="spread" type="checkbox" checked> 1つの大問の中で形式をなるべくばらけさせる</label>
-            <p class="muted">形式によって難しさが変わります（穴埋めはやさしく、記述は難しく）。正答率の見積もりにも反映します。</p>
+            <label class="check"><input id="spread" type="checkbox" checked> 1つの大問の中で形式を混ぜる</label>
+            <p class="muted">穴埋めはやさしく、記述は難しくなります。正答率の見込みにも反映します。</p>
           </fieldset>
-          <label class="check"><input id="show-rate" type="checkbox" checked> 想定正答率を問題に表示する（生徒に配るときは外す）</label>
+          <label class="check"><input id="show-rate" type="checkbox" checked> 画面に正答率の見込みを表示する（問題用紙には印刷されません）</label>
         </div>
 
         <div id="single-opts" hidden>

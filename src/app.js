@@ -217,14 +217,14 @@ form.addEventListener("submit", (ev) => {
       list.append(setCard(set, `大問${i + 1}`));
     }
     const tgt = Array.isArray(opts.target) ? opts.target.map(pct).join("・") : pct(opts.target);
-    summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ 対象偏差値 ${opts.T} ／ 目標正答率 ${tgt} ／ 小問${opts.n}問`;
+    summary.innerHTML = `<b>${esc(u.grade.name)}「${esc(u.name)}」</b>　偏差値${opts.T}向け・正答率の目標 ${tgt}・大問${count}つ（小問${opts.n}問ずつ）`;
   } else {
     const gens = generatorsOf(u.id).filter((g) => [...form.querySelectorAll("input[name=kind]:checked")].some((c) => c.value === g.id));
     if (!gens.length) { alert("内容を1つ以上選んでください"); return; }
     const level = form.elements.level.value, count = +form.elements.count.value;
     const order = [...gens].sort(() => Math.random() - 0.5);
     for (let i = 0; i < count; i++) list.append(card(makeProblem(order[i % order.length], level), `問${i + 1}`, u));
-    summary.innerHTML = `${esc(u.grade.name)}「${esc(u.name)}」 ／ ${LEVELS[level].name}（偏差値 ${devRange(LEVELS[level])}） ／ ${count}問`;
+    summary.innerHTML = `<b>${esc(u.grade.name)}「${esc(u.name)}」</b>　${LEVELS[level].name}（偏差値${devRange(LEVELS[level])}）・${count}問`;
   }
   $("#result").hidden = false;
   $("#result").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -244,11 +244,20 @@ function blocksHtml(blocks) {
     return `<div class="fill-step">${rich(b.text)}${m}</div>`;
   }).join("")}</div>`;
 }
-const rubricHtml = (rb) => rb ? `<div class="rubric"><strong>採点の目安（${rb.reduce((s, x) => s + x.pts, 0)}点）</strong><ul>${rb.map((x) => `<li><b>${x.pts}点</b> ${rich(x.text)}</li>`).join("")}</ul></div>` : "";
+const rubricHtml = (rb) => rb ? `<div class="rubric"><strong>採点の目安（${rb.reduce((s, x) => s + x.pts, 0)}点満点）</strong><ul>${rb.map((x) => `<li><b>${x.pts}点</b> ${rich(x.text)}</li>`).join("")}</ul></div>` : "";
 const fmtLabel = (s) => {
-  const v = { mistake: "誤り指摘", fill: "空欄補充", why: "理由説明", process: "" }[s.variant] || "";
+  const v = { mistake: "誤りを探す", fill: "空欄", why: "理由", process: "" }[s.variant] || "";
   return `${FORMAT[s.format].name}${v ? `・${v}` : ""}`;
 };
+
+// 答えの開け閉め（ボタンの文字は変えず、▾▴ と aria-expanded で表す）
+function toggleAns(el, b) {
+  const box = el.querySelector(":scope > .ans");
+  box.hidden = !box.hidden;
+  b.setAttribute("aria-expanded", String(!box.hidden));
+}
+// 類題のメニュー（押したら閉じる）
+const simMenu = (items) => `<details class="menu"><summary class="btn">類題</summary><div class="menu-list">${items.map(([act, d, text]) => `<button type="button" data-act="${act}"${d != null ? ` data-d="${d}"` : ""}>${text}</button>`).join("")}</div></details>`;
 
 function setCard(set, label) {
   const el = document.createElement("article");
@@ -257,9 +266,9 @@ function setCard(set, label) {
   const T = set.opts.T;
   const tgt = Array.isArray(set.opts.target) ? null : set.opts.target;
   const warn = [
-    set.short ? `<p class="warn">選んだ出題形式で出せる小問が ${set.short} 問しかないため、${set.short} 問で作りました。</p>` : "",
+    set.short ? `<p class="warn">選んだ出題形式で出せる小問が ${set.short} 問だけだったので、${set.short} 問で作りました。</p>` : "",
     !set.opts.fixed && set.subs.length && set.gap > 0.08
-      ? `<p class="warn">目標に近い小問の組み合わせがなかったため、いちばん近い組み合わせで作りました（平均 ${pct(set.mean)}）。小問の数や目標、出題形式を変えると合わせやすくなります。</p>` : "",
+      ? `<p class="warn">目標の正答率に合う組み合わせがなく、いちばん近いもの（平均 ${pct(set.mean)}）で作りました。</p>` : "",
   ].join("");
   if (!set.subs.length) {
     el.innerHTML = `<header><span class="no">${esc(label)}</span><span class="tag">${esc(set.name)}</span></header><p class="warn">このテーマには、選んだ出題形式で出せる小問がありません。</p>`;
@@ -267,40 +276,32 @@ function setCard(set, label) {
   }
   el.innerHTML = `
     <header><span class="no">${esc(label)}</span><span class="tag">${esc(set.name)}</span>
-      ${show ? `<span class="rate">偏差値 ${T} の想定平均正答率 <b>${pct(set.mean)}</b>${tgt !== null ? `（目標 ${pct(tgt)}）` : ""}</span>` : ""}</header>
+      ${show ? `<span class="rate">偏差値${T}の生徒の正答率（見込み） <b>${pct(set.mean)}</b>${tgt !== null ? `／目標 ${pct(tgt)}` : ""}</span>` : ""}</header>
     ${show ? warn : ""}
     <div class="intro">${rich(set.intro)}</div>
     <ol class="subs">${set.subs.map((s, i) => `<li><span class="sub-no">(${i + 1})</span>
-      <div class="sub-q"><span class="fmt fmt-${s.format}">${fmtLabel(s)}</span>${rich(s.question)}${show ? `<span class="sub-rate" title="目安偏差値 ${Math.round(s.b)}（この偏差値の生徒の正答率が50%）">想定 ${pct(s.p)}</span>` : ""}
+      <div class="sub-q"><span class="fmt">${fmtLabel(s)}</span>${rich(s.question)}${show ? `<span class="sub-rate">（見込み ${pct(s.p)}）</span>` : ""}
       ${blocksHtml(s.blocks)}</div></li>`).join("")}</ol>
     <div class="actions no-print">
-      <button type="button" class="btn" data-act="ans">答え・解説</button>
-      ${set.graph ? `<button type="button" class="btn" data-act="graph">グラフで調べる</button>` : ""}
-      <span class="sim">類題：
-        <button type="button" class="btn small" data-act="same">数値を変える</button>
-        <button type="button" class="btn small" data-act="easier">正答率を上げる</button>
-        <button type="button" class="btn small" data-act="harder">正答率を下げる</button>
-      </span>
+      <button type="button" class="btn" data-act="ans" aria-expanded="false">答え・解説</button>
+      ${simMenu([["same", null, "数値だけ変える"], ["easier", null, "やさしくする"], ["harder", null, "難しくする"]])}
+      ${set.graph ? `<button type="button" class="linkish" data-act="graph">グラフで調べる</button>` : ""}
     </div>
     <div class="ans" hidden>
-      ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) ${s.format === "proof" ? "証明の要点" : "答え"}</strong> ${rich(s.answer)}</div>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
-      ${show ? `<table class="rate-table"><thead><tr><th>小問</th><th>内容</th><th>形式</th><th>目安偏差値</th><th>偏差値 ${T} の想定正答率</th></tr></thead><tbody>
+      ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) ${s.format === "proof" ? "証明の要点" : "答え"}</strong>${rich(s.answer)}</div>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
+      ${show ? `<details class="detail"><summary>小問ごとの難しさと正答率の見込み</summary><table class="rate-table"><thead><tr><th>小問</th><th>内容</th><th>形式</th><th>難しさ（偏差値）</th><th>偏差値${T}の生徒の正答率（見込み）</th></tr></thead><tbody>
         ${set.subs.map((s, i) => `<tr><td>(${i + 1})</td><td>${esc(s.name)}</td><td>${fmtLabel(s)}</td><td>${Math.round(s.b)}</td><td>${pct(s.p)}</td></tr>`).join("")}
-        </tbody></table><p class="muted">目安偏差値：その偏差値の生徒のちょうど半分が正解する、という見積もり（暫定）。</p>` : ""}
+        </tbody></table><p>難しさ（偏差値）は、その偏差値の生徒のちょうど半分が正解するという見積もりです。</p></details>` : ""}
     </div>
     <div class="sims"></div>`;
   let n = 0;
-  el.querySelector(".actions").addEventListener("click", (ev) => {
+  el.querySelector(":scope > .actions").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b) return;
     const act = b.dataset.act;
-    if (act === "ans") {
-      const box = el.querySelector(".ans");
-      box.hidden = !box.hidden;
-      b.textContent = box.hidden ? "答え・解説" : "答えを隠す";
-      return;
-    }
+    if (act === "ans") { toggleAns(el, b); return; }
     if (act === "graph") { showGraph(set.graph, `${label}のグラフ`, el); return; }
+    b.closest("details")?.removeAttribute("open");
     const th = themeById(set.themeId);
     let opts, note;
     if (act === "same") {
@@ -310,52 +311,45 @@ function setCard(set, label) {
       const d = act === "easier" ? 0.15 : -0.15;
       const clamp = (v) => Math.min(0.95, Math.max(0.05, v + d));
       opts = { ...set.opts, fixed: undefined, avoid: undefined, target: Array.isArray(set.opts.target) ? set.opts.target.map(clamp) : clamp(set.opts.target) };
-      note = act === "easier" ? "正答率を上げた類題" : "正答率を下げた類題";
+      note = act === "easier" ? "やさしい類題" : "難しい類題";
     }
-    const c = setCard(makeSet(th, opts), `${label}の類題${++n}（${note}）`);
+    const c = setCard(makeSet(th, opts), `${label}の類題${++n}`);
     c.classList.add("similar");
-    el.querySelector(".sims").append(c);
+    c.querySelector(".tag").textContent = `${note}・${set.name}`;
+    el.querySelector(":scope > .sims").append(c);
   });
   return el;
 }
 
-// ---------- 小問の表示（練習モード） ----------
+// ---------- 小問の表示（練習モード：番号付きのリスト） ----------
 function card(p, label, unit) {
   const el = document.createElement("article");
   el.className = "card prob";
   el.innerHTML = `
-    <header><span class="no">${esc(label)}</span><span class="badge lv-${p.level}">${LEVELS[p.level].name}</span><span class="tag">${esc(p.kind)}</span></header>
+    <header><span class="no">${esc(label)}</span><span class="tag">${esc(p.kind)}・${LEVELS[p.level].name}</span></header>
     <div class="q">${rich(p.question)}</div>
     <div class="actions no-print">
-      <button type="button" class="btn" data-act="ans">答え・解説</button>
-      <button type="button" class="btn" data-act="graph">グラフで調べる</button>
-      <span class="sim">類題：
-        <button type="button" class="btn small" data-act="sim" data-d="-1">やさしく</button>
-        <button type="button" class="btn small" data-act="sim" data-d="0">同じ難度</button>
-        <button type="button" class="btn small" data-act="sim" data-d="1">むずかしく</button>
-      </span>
+      <button type="button" class="btn small" data-act="ans" aria-expanded="false">答え・解説</button>
+      ${simMenu([["sim", -1, "やさしい類題"], ["sim", 0, "同じ難しさの類題"], ["sim", 1, "難しい類題"]])}
+      <button type="button" class="linkish" data-act="graph">グラフで調べる</button>
     </div>
     <div class="ans" hidden>
-      <div class="answer"><strong>答え</strong> ${rich(p.answer)}</div>
+      <div class="answer"><strong>答え</strong>${rich(p.answer)}</div>
       ${stepsHtml(p.steps)}
     </div>
     <div class="sims"></div>`;
   let simCount = 0;
-  el.querySelector(".actions").addEventListener("click", (ev) => {
+  el.querySelector(":scope > .actions").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
     if (!b) return;
-    if (b.dataset.act === "ans") {
-      const box = el.querySelector(".ans");
-      box.hidden = !box.hidden;
-      b.textContent = box.hidden ? "答え・解説" : "答えを隠す";
-    } else if (b.dataset.act === "graph") {
-      showGraph(p.graph, `${label} のグラフ`, el);
-    } else if (b.dataset.act === "sim") {
+    if (b.dataset.act === "ans") toggleAns(el, b);
+    else if (b.dataset.act === "graph") showGraph(p.graph, `${label} のグラフ`, el);
+    else if (b.dataset.act === "sim") {
+      b.closest("details")?.removeAttribute("open");
       const s = makeSimilar(p, +b.dataset.d, unit.levels || LEVEL_ORDER);
-      const note = { "-1": "やさしく", 0: "同じ難度", 1: "むずかしく" }[b.dataset.d];
-      const c = card(s, `${label}の類題${++simCount}（${note}）`, unit);
+      const c = card(s, `${label}の類題${++simCount}`, unit);
       c.classList.add("similar");
-      el.querySelector(".sims").append(c);
+      el.querySelector(":scope > .sims").append(c);
     }
   });
   return el;
@@ -444,7 +438,7 @@ function printSheet(kind) {
   const head = document.createElement("header");
   head.className = "sheet-head";
   const h = document.createElement("h1");
-  h.textContent = `${$("#summary").textContent.split("／")[0].trim()}　${kind === "q" ? "問題" : "解答・解説"}`;
+  h.textContent = `${$("#summary b")?.textContent || "数学"}　${kind === "q" ? "問題" : "解答・解説"}`;
   head.append(h);
   if (kind === "q") {
     const name = document.createElement("p");
