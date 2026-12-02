@@ -55,6 +55,13 @@ export function makeSet(theme, opts, seed = newSeed()) {
     p: pCorrect(opts.T, c.pick.b),
     ...applyFormat(c.sub, c.pick.format, r, c.pick.variant),
   }));
+  const intro = theme.intro(ctx);
+  const prompts = chosen.map(({ sub, pick }) => {
+    if (pick.variant === "why") return sub.why.question;
+    if (pick.variant === "mistake") return [sub.question, sub.mistake.claim, sub.mistake.wrong];
+    return sub.question;
+  });
+  const promptKey = JSON.stringify([intro, ...prompts]);
   const mean = subs.length ? avg(subs.map((s) => s.p)) : 0;
   const each = Array.isArray(opts.target) ? [...opts.target].sort((u, w) => w - u) : null;
   const gap = !subs.length ? 1 : each ? avg(subs.map((s, i) => Math.abs(s.p - (each[i] ?? each.at(-1))))) : Math.abs(mean - opts.target);
@@ -62,7 +69,8 @@ export function makeSet(theme, opts, seed = newSeed()) {
     themeId: theme.id,
     unitId: theme.unitId,
     name: theme.name,
-    intro: theme.intro(ctx),
+    intro,
+    promptKey,
     graph: theme.graph ? theme.graph(ctx) : null,
     subs,
     mean,
@@ -72,6 +80,36 @@ export function makeSet(theme, opts, seed = newSeed()) {
     opts,
     seed,
   };
+}
+
+// 類題の表示と一致するよう、整数パーセントで難しさを比較する。
+export function makeSimilarSet(theme, original, action, seed = newSeed()) {
+  const same = action === "same";
+  const direction = action === "easier" ? 1 : -1;
+  const shift = (value) => Math.min(0.95, Math.max(0.05, value + direction * 0.15));
+  const { target } = original.opts;
+  const fixed = same ? original.subs.map(({ id, format, variant }) => ({ id, format, variant })) : undefined;
+  const opts = {
+    ...original.opts,
+    fixed,
+    avoid: undefined,
+    target: same ? target : Array.isArray(target) ? target.map(shift) : shift(target),
+  };
+  const originalRate = Math.round(original.mean * 100);
+
+  for (let attempt = 0; attempt < 12; attempt++) {
+    const candidate = makeSet(theme, opts, seed + attempt);
+    if (same) {
+      const keepsFormat = fixed.length === candidate.subs.length && fixed.every(({ id, format, variant }, i) => {
+        const sub = candidate.subs[i];
+        return sub.id === id && sub.format === format && sub.variant === variant;
+      });
+      if (keepsFormat && candidate.promptKey !== original.promptKey) return candidate;
+    } else if (candidate.subs.length && direction * (Math.round(candidate.mean * 100) - originalRate) > 0) {
+      return candidate;
+    }
+  }
+  return null;
 }
 
 // 選んだ小問に出題形式を割り当てる。割り当て方を調べ、

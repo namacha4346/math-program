@@ -3,8 +3,8 @@
 //   小問を練習する：内容・難度・問題数を決める → 小問を作る
 import { generatorsOf } from "./generators/index.js";
 import { themesOf, themeById } from "./sets/index.js";
-import { makeProblem, makeSimilar, LEVEL_ORDER } from "./problem.js";
-import { makeSet } from "./set.js";
+import { makeProblem, makeSimilar, similarLevel, LEVEL_ORDER } from "./problem.js";
+import { makeSet, makeSimilarSet } from "./set.js";
 import { FORMATS, FORMAT } from "./formats.js";
 import { createGraph, fmt } from "./lib/graph.js";
 import { rich, math } from "./lib/render.js";
@@ -258,7 +258,7 @@ function toggleAns(el, b) {
   b.setAttribute("aria-expanded", String(!box.hidden));
 }
 // 類題のメニュー（押したら閉じる）
-const simMenu = (items) => `<details class="menu"><summary class="btn">類題</summary><div class="menu-list">${items.map(([act, d, text]) => `<button type="button" data-act="${act}"${d != null ? ` data-d="${d}"` : ""}>${text}</button>`).join("")}</div></details>`;
+const simMenu = (items) => `<details class="menu"><summary class="btn">類題</summary><div class="menu-list">${items.map(([act, d, text, disabled]) => `<button type="button" data-act="${act}"${d != null ? ` data-d="${d}"` : ""}${disabled ? " disabled" : ""}>${text}</button>`).join("")}</div></details>`;
 
 function setCard(set, label) {
   const el = document.createElement("article");
@@ -299,7 +299,9 @@ function setCard(set, label) {
         ${set.subs.map((s, i) => `<section class="sub-ans"><h4>(${i + 1})</h4>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
       </section>
     </div>
+    <div class="sim-status no-print" role="status"></div>
     <div class="sims"></div>`;
+  const status = el.querySelector(":scope > .sim-status");
   let n = 0;
   el.querySelector(":scope > .actions").addEventListener("click", (ev) => {
     const b = ev.target.closest("button");
@@ -308,18 +310,11 @@ function setCard(set, label) {
     if (act === "ans") { toggleAns(el, b); return; }
     if (act === "graph") { showGraph(set.graph, `${label}のグラフ`, el); return; }
     b.closest("details")?.removeAttribute("open");
-    const th = themeById(set.themeId);
-    let opts, note;
-    if (act === "same") {
-      opts = { ...set.opts, fixed: set.subs.map((s) => ({ id: s.id, format: s.format, variant: s.variant })) };
-      note = "数値を変えた類題";
-    } else {
-      const d = act === "easier" ? 0.15 : -0.15;
-      const clamp = (v) => Math.min(0.95, Math.max(0.05, v + d));
-      opts = { ...set.opts, fixed: undefined, avoid: undefined, target: Array.isArray(set.opts.target) ? set.opts.target.map(clamp) : clamp(set.opts.target) };
-      note = act === "easier" ? "やさしい類題" : "難しい類題";
-    }
-    const c = setCard(makeSet(th, opts), `${label}の類題${++n}`);
+    const similar = makeSimilarSet(themeById(set.themeId), set, act);
+    const note = { same: "数値を変えた類題", easier: "やさしい類題", harder: "難しい類題" }[act];
+    status.textContent = similar ? "" : `この条件では、${note}を作れませんでした。`;
+    if (!similar) return;
+    const c = setCard(similar, `${label}の類題${++n}`);
     c.classList.add("similar");
     c.querySelector(".tag").textContent = `${note}・${set.name}`;
     el.querySelector(":scope > .sims").append(c);
@@ -331,12 +326,15 @@ function setCard(set, label) {
 function card(p, label, unit) {
   const el = document.createElement("article");
   el.className = "card prob";
+  const allowed = unit.levels || LEVEL_ORDER;
+  const atMin = similarLevel(p, -1, allowed) === p.level;
+  const atMax = similarLevel(p, 1, allowed) === p.level;
   el.innerHTML = `
     <header><span class="no">${esc(label)}</span><span class="tag">${esc(p.kind)}・${LEVELS[p.level].name}</span></header>
     <div class="q">${rich(p.question)}</div>
     <div class="actions no-print">
       <button type="button" class="btn small" data-act="ans" aria-expanded="false">答え・解説</button>
-      ${simMenu([["sim", -1, "やさしい類題"], ["sim", 0, "同じ難しさの類題"], ["sim", 1, "難しい類題"]])}
+      ${simMenu([["sim", -1, atMin ? "やさしい類題（最低難度）" : "やさしい類題", atMin], ["sim", 0, "同じ難しさの類題"], ["sim", 1, atMax ? "難しい類題（最高難度）" : "難しい類題", atMax]])}
       <button type="button" class="linkish" data-act="graph">グラフで調べる</button>
     </div>
     <div class="ans" hidden>
@@ -352,7 +350,7 @@ function card(p, label, unit) {
     else if (b.dataset.act === "graph") showGraph(p.graph, `${label} のグラフ`, el);
     else if (b.dataset.act === "sim") {
       b.closest("details")?.removeAttribute("open");
-      const s = makeSimilar(p, +b.dataset.d, unit.levels || LEVEL_ORDER);
+      const s = makeSimilar(p, +b.dataset.d, allowed);
       const c = card(s, `${label}の類題${++simCount}`, unit);
       c.classList.add("similar");
       el.querySelector(":scope > .sims").append(c);

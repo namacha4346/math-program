@@ -10,9 +10,13 @@ export function makeProblem(gen, level, seed = newSeed()) {
 }
 
 // 類題：同じ生成器で、難度を shift（-1/0/+1）だけずらして作り直す
-export function makeSimilar(problem, shift = 0, allowed = LEVEL_ORDER, seed = newSeed()) {
+export function similarLevel(problem, shift = 0, allowed = LEVEL_ORDER) {
   const gen = generatorById(problem.generatorId);
   const levels = LEVEL_ORDER.filter((l) => gen.levels.includes(l) && allowed.includes(l));
   const i = Math.max(0, Math.min(levels.length - 1, levels.indexOf(problem.level) + shift));
-  return makeProblem(gen, levels[i], seed);
+  return levels[i];
+}
+
+export function makeSimilar(problem, shift = 0, allowed = LEVEL_ORDER, seed = newSeed()) {
+  return makeProblem(generatorById(problem.generatorId), similarLevel(problem, shift, allowed), seed);
 }
