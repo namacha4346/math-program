@@ -77,3 +77,34 @@ test("小問ごとの目標は入力順にかかわらず高い順に適用す�
   assert.ok(Math.abs(result.subs[1].p - 0.3) < 0.01);
   assert.deepEqual(opts.target, [0.3, 0.9]);
 });
+
+test("共有点の穴埋めでは平方根の中身を後の行でも空欄にする", () => {
+  const item = param.items.find(({ id }) => id === "roots-at");
+  for (const [a0, c, radicand] of [[-8, 12, 60], [3, 2, 4]]) {
+    for (const format of ["fill", "dialogue"]) {
+      const problem = applyFormat(item.make({ a0, c }), format, rng(1), "fill");
+      const [, label] = problem.answer.match(new RegExp(`([ア-コ])：\\$${radicand}\\$`)) ?? [];
+      assert.ok(label);
+      const rendered = problem.blocks.map(({ text, math }) => `${text} ${math ?? ""}`).join("\n");
+      assert.ok(!rendered.includes(`\\sqrt{${radicand}}`));
+      assert.equal(rendered.split(`\\sqrt{\\boxed{\\text{${label}}}}`).length - 1, 2);
+    }
+  }
+});
+
+test("動く区間の最大値では二つの場合に同じ境界の空欄を使う", () => {
+  const item = area.items.find(({ id }) => id === "moving-max");
+  for (const P of [6, 16, 24]) {
+    for (const format of ["fill", "dialogue"]) {
+      const problem = applyFormat(item.make({ P }), format, rng(1), "fill");
+      const boundary = P / 2 - 2;
+      const [, label] = problem.answer.match(new RegExp(`([ア-コ])：\\$${boundary}\\$`)) ?? [];
+      assert.ok(label);
+      const rendered = problem.blocks.map(({ text }) => text).join("\n");
+      const box = `\\boxed{\\text{${label}}}`;
+      assert.ok(rendered.includes(`t \\leqq ${box}`));
+      assert.ok(rendered.includes(`${box} < t < ${P / 2}`));
+      assert.ok(!rendered.includes(`$${boundary} < t <`));
+    }
+  }
+});

@@ -109,7 +109,7 @@ const paramTheme = {
             { text: `$a = ${a0}$ のとき、$f(x) = 0$ は`, math: `⟦${poly2(1, -2 * a0, a0 + c)}⟧ = 0` },
             { text: `$x$ の係数が偶数なので、解の公式 $x = -b' \\pm \\sqrt{b'^2 - C}$（$b' = ⟦${-a0}⟧$、$C = ${C}$）を使う。`,
               math: `x = ${a0} \\pm \\sqrt{${a0 * a0} - ${inner}} = ${a0} \\pm \\sqrt{⟦${d4}⟧}` },
-            { text: s.m === 1 ? `$\\sqrt{${d4}} = ${s.k}$ なので $${ans}$。` : s.k > 1 ? `$\\sqrt{${d4}} = ⟦${surdTex(s)}⟧$ と簡単にして $${ans}$。` : `よって $${ans}$。` },
+            { text: s.m === 1 ? `$\\sqrt{⟦${d4}⟧} = ${s.k}$ なので $${ans}$。` : s.k > 1 ? `$\\sqrt{⟦${d4}⟧} = ⟦${surdTex(s)}⟧$ と簡単にして $${ans}$。` : `よって $${ans}$。` },
           ],
           check: { type: "roots", coef: [1, -2 * a0, a0 + c], roots },
         };
@@ -439,7 +439,7 @@ const areaTheme = {
           steps: [
             { text: "グラフは上に凸で軸は直線 $x = " + h + "$。範囲 $t \\leqq x \\leqq t + 2$ と軸の位置で場合分けする。", math: `S = -(x - ${h})^2 + ${top}` },
             { text: `(i) $t + 2 \\leqq ${h}$ すなわち $t \\leqq ⟦${h - 2}⟧$ のとき：範囲の右端 $x = t + 2$ で最大。`, math: `M(t) = -(t + 2)^2 + ${P}(t + 2) = ⟦${left}⟧` },
-            { text: `(ii) $t < ${h} < t + 2$ すなわち $${h - 2} < t < ${h}$ のとき：頂点で最大。$M(t) = ⟦${top}⟧$` },
+            { text: `(ii) $t < ${h} < t + 2$ すなわち $⟦${h - 2}⟧ < t < ${h}$ のとき：頂点で最大。$M(t) = ⟦${top}⟧$` },
             { text: `(iii) $t \\geqq ${h}$ のとき：範囲の左端 $x = t$ で最大。$M(t) = ⟦${right}⟧$` },
           ],
           check: { type: "paramExtrema", coefFn: () => [-1, P, 0], domainFn: (t) => [t, t + 2], tRange: [0.25, P - 2.25],
