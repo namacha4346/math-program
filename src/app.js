@@ -101,7 +101,7 @@ function fillEach() {
     const v = Math.round((90 - (60 * i) / Math.max(1, n - 1)) / 5) * 5;
     return `<label class="slider wide"><span class="name">(${i + 1}) <output>${v}%</output></span>
       <input type="range" min="5" max="95" step="5" value="${v}"></label>`;
-  }).join("") + `<p class="muted">小問はやさしい順に並べます。目標も (1) から順に下がるように決めると合わせやすくなります。</p>`;
+  }).join("") + `<p class="muted">小問はやさしい順に並べます。入力した目標は高い順に並べて適用し、結果の各小問に表示します。</p>`;
   eachBox.querySelectorAll("input").forEach((inp) =>
     inp.addEventListener("input", () => { inp.parentElement.querySelector("output").textContent = `${inp.value}%`; }));
 }
@@ -216,7 +216,7 @@ form.addEventListener("submit", (ev) => {
       }
       list.append(setCard(set, `大問${i + 1}`));
     }
-    const tgt = Array.isArray(opts.target) ? opts.target.map(pct).join("・") : pct(opts.target);
+    const tgt = Array.isArray(opts.target) ? "小問ごとに指定" : pct(opts.target);
     summary.innerHTML = `<b>${esc(u.grade.name)}「${esc(u.name)}」</b>　偏差値${opts.T}向け・正答率の目標 ${tgt}・大問${count}つ（小問${opts.n}問ずつ）`;
   } else {
     const gens = generatorsOf(u.id).filter((g) => [...form.querySelectorAll("input[name=kind]:checked")].some((c) => c.value === g.id));
@@ -265,7 +265,8 @@ function setCard(set, label) {
   el.className = "card set";
   const show = $("#show-rate").checked;
   const T = set.opts.T;
-  const tgt = Array.isArray(set.opts.target) ? null : set.opts.target;
+  const each = Array.isArray(set.opts.target) ? [...set.opts.target].sort((a, b) => b - a) : null;
+  const tgt = each ? null : set.opts.target;
   const warn = [
     set.short ? `<p class="warn">選んだ出題形式で出せる小問が ${set.short} 問だけだったので、${set.short} 問で作りました。</p>` : "",
     !set.opts.fixed && set.subs.length && set.gap > 0.08
@@ -281,7 +282,7 @@ function setCard(set, label) {
     ${show ? warn : ""}
     <div class="intro">${rich(set.intro)}</div>
     <ol class="subs">${set.subs.map((s, i) => `<li><span class="sub-no">(${i + 1})</span>
-      <div class="sub-q"><span class="fmt">${fmtLabel(s)}</span>${rich(s.question)}${show ? `<span class="sub-rate">（見込み ${pct(s.p)}）</span>` : ""}
+      <div class="sub-q"><span class="fmt">${fmtLabel(s)}</span>${rich(s.question)}${show ? `<span class="sub-rate">（見込み ${pct(s.p)}${each ? `／目標 ${pct(each[i])}` : ""}）</span>` : ""}
       ${blocksHtml(s.blocks)}</div></li>`).join("")}</ol>
     <div class="actions no-print">
       <button type="button" class="btn" data-act="ans" aria-expanded="false">答え・解説</button>

@@ -168,15 +168,21 @@ export function createGraph(root) {
       out.push(`<path class="dom" d="${curvePath(f, lo, hi)}"/>`);
       for (const x of [lo, hi]) out.push(`<line class="vline" x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}"/>`);
       out.push(`<text class="lineLbl" x="${sx(lo) + 4}" y="${H - 20}">定義域</text>`);
-      const cand = [lo, hi];
+      const cand = lo === hi ? [lo] : [lo, hi];
       if (px > lo && px < hi) cand.push(px);
       const vals = cand.map((x) => ({ x, y: f(x) }));
-      const mn = vals.reduce((a, b) => (b.y < a.y - 1e-9 ? b : a));
-      const mx = vals.reduce((a, b) => (b.y > a.y + 1e-9 ? b : a));
-      ext = { mn, mx, lo, hi };
-      for (const [s, cls, name] of [[mx, "pmax", "最大"], [mn, "pmin", "最小"]]) {
-        out.push(`<circle class="${cls}" cx="${sx(s.x)}" cy="${sy(s.y)}" r="6"/>`);
-        out.push(`<text class="plbl ${cls}" x="${Math.min(sx(s.x) + 8, W - 90)}" y="${Math.max(sy(s.y) - 8, 14)}">${name} ${fmt(s.y)}</text>`);
+      const min = Math.min(...vals.map((point) => point.y));
+      const max = Math.max(...vals.map((point) => point.y));
+      const pointsAt = (value) => vals.filter((point) => Math.abs(point.y - value) <= 1e-9)
+        .sort((a, b) => a.x - b.x);
+      const mn = pointsAt(min), mx = pointsAt(max);
+      ext = { min, max, mn, mx, lo, hi };
+      for (const [points, value, cls, name] of [[mx, max, "pmax", "最大"], [mn, min, "pmin", "最小"]]) {
+        for (const point of points) {
+          out.push(`<circle class="${cls}" cx="${sx(point.x)}" cy="${sy(point.y)}" r="6"/>`);
+        }
+        const [first] = points;
+        out.push(`<text class="plbl ${cls}" x="${Math.min(sx(first.x) + 8, W - 90)}" y="${Math.max(sy(first.y) - 8, 14)}">${name} ${fmt(value)}</text>`);
       }
     }
 
@@ -196,7 +202,8 @@ export function createGraph(root) {
       `頂点 $(${fmtTex(px)},\\ ${fmtTex(py)})$、軸 $x = ${fmtTex(px)}$`,
       `判別式 $D = ${fmtTex(D)}$ → $x$ 軸との共有点 ${roots.length} 個${roots.length ? `（$x = ${roots.map(fmtTex).join(",\\ ")}$）` : ""}`,
     ];
-    if (ext) rows.push(`定義域 $${fmtTex(ext.lo)} \\leqq x \\leqq ${fmtTex(ext.hi)}$：最大値 $${fmtTex(ext.mx.y)}$（$x = ${fmtTex(ext.mx.x)}$）、最小値 $${fmtTex(ext.mn.y)}$（$x = ${fmtTex(ext.mn.x)}$）`);
+    const locations = (points) => points.map((point) => fmtTex(point.x)).join(",\\ ");
+    if (ext) rows.push(`定義域 $${fmtTex(ext.lo)} \\leqq x \\leqq ${fmtTex(ext.hi)}$：最大値 $${fmtTex(ext.max)}$（$x = ${locations(ext.mx)}$）、最小値 $${fmtTex(ext.min)}$（$x = ${locations(ext.mn)}$）`);
     if (cfg.ghost) rows.push(`点線：${cfg.ghostLabel || "比較用"}`);
     info.innerHTML = rows.map((r) => `<div>${rich(r)}</div>`).join("");
   }
