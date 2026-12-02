@@ -443,16 +443,16 @@ function printSheet(kind) {
   const h = document.createElement("h1");
   h.textContent = `${$("#summary b")?.textContent || "数学"}　${kind === "q" ? "問題" : "解答・解説"}`;
   head.append(h);
-  if (kind === "q") {
-    const name = document.createElement("p");
-    name.className = "sheet-name";
-    name.textContent = "　　年　　組　　番　氏名";
-    head.append(name);
-  }
+  // 氏名欄は解答にも同じ大きさで置いて（見えなくして）、見出しの高さを問題用紙とそろえる
+  const name = document.createElement("p");
+  name.className = "sheet-name";
+  name.textContent = "　　年　　組　　番　氏名";
+  if (kind !== "q") name.style.visibility = "hidden";
+  head.append(name);
   sheet.append(head, clone);
   return sheet;
 }
-$("#print-btn").addEventListener("click", () => {
+$("#print-btn").addEventListener("click", async () => {
   const mode = $("#print-mode").value;
   $("#print-area")?.remove();
   const area = document.createElement("div");
@@ -461,6 +461,8 @@ $("#print-btn").addEventListener("click", () => {
   if (mode === "a" || mode === "qa") area.append(printSheet("a"));
   document.body.append(area);
   document.body.classList.add("printing");
+  // フォント（明朝など）の読み込みが終わってから印刷する。途中だと代わりの字体で組まれ、行の折り返しがずれる
+  try { await document.fonts.ready; } catch { /* 古いブラウザでは待たずに印刷 */ }
   window.print();
 });
 window.addEventListener("afterprint", () => {
