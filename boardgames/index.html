@@ -8,7 +8,10 @@
 <meta name="description" content="ボードゲームの中で子どもが使う力と、大人の関わり方を紹介する図鑑。家庭・学校向けにゲームを探せます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=swap">
+<!-- 本文用は display=optional：読み込みが間に合わない回は端末のフォントのまま表示し、途中で組み替わる「ずれ」を防ぐ -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;600&display=optional">
+<!-- ロゴだけはブランドの書体を優先（ヘッダーの高さは固定なので、差し替わっても本文はずれない） -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -47,9 +50,13 @@
       </div>
       <a href="#about" class="more-link">非認知能力について知る</a>
     </div>
-    <figure class="hero-figure" id="hero-figure"></figure>
+    <figure class="hero-figure"><div class="hero-art" id="hero-figure"></div><figcaption>イラスト：ボードゲームを囲むテーブル（実際の商品ではありません）</figcaption></figure>
   </div>
 </section>
+<script>
+  // 最初の描画の前に、ホームならファーストビューを出しておく（後から出てくる「ずれ」を防ぐ）
+  (function () { var h = location.hash; if (!h || h === '#home' || h === '#about') document.getElementById('hero').hidden = false; })();
+</script>
 
 <main class="gutter">
   <div class="wrap">

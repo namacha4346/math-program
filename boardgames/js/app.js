@@ -141,6 +141,36 @@ function iceberg() {
   </svg>`;
 }
 
+
+/* 4つのまとまりの図解（テーブルの上で、その力を使う場面を描いたもの） */
+function groupArt(gk) {
+  const c = GROUPS[gk].color;
+  const mp = (x, y, s, fill, r = 0) => `<use href="#meeple" x="${x}" y="${y}" width="${s}" height="${s}" fill="${fill}" transform="rotate(${r} ${x + s / 2} ${y + s / 2})"/>`;
+  const blk = (x, y, w, fill) => `<rect x="${x}" y="${y}" width="${w}" height="16" rx="1.5" fill="${fill}" stroke="var(--ink)" stroke-width="2.5"/>`;
+  const card = (x, y, r, fill, inner = '') => `<g transform="translate(${x} ${y}) rotate(${r})"><rect width="44" height="62" rx="4" fill="${fill}" stroke="var(--ink)" stroke-width="2.5"/>${inner}</g>`;
+  const P = {
+    // 自分の番を待ちながら、少しずつ高く積み上げていく
+    goal: { t: '2人がテーブルでタワーを積んでいる。1人は高く積んだタワーの上にコマを置き、もう1人は自分の番を待っている', d:
+      `${blk(70, 132, 90, 'var(--paper-2)')}${blk(78, 116, 74, c)}${blk(86, 100, 58, 'var(--paper-2)')}${blk(94, 84, 42, c)}${blk(102, 68, 26, 'var(--paper-2)')}
+       ${mp(100, 30, 34, c)}${mp(186, 104, 44, 'var(--line-2)')}` },
+    // 1枚のカードを囲んで、相談している
+    people: { t: '3人が1枚のカードを囲んで相談している', d:
+      `${card(108, 74, 0, 'var(--paper-2)', `<circle cx="22" cy="31" r="9" fill="${c}"/>`)}${mp(40, 70, 48, c, 8)}${mp(194, 70, 48, c, -8)}${mp(116, 12, 40, c)}
+       <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"><ellipse cx="222" cy="36" rx="26" ry="16"/></g><path d="M210 36h2M221 36h2M232 36h2" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>` },
+    // 崩れたタワーのそばで、もう一度積み始める
+    heart: { t: '崩れたタワーのブロックが散らばっていて、そのそばでコマがもう一度ブロックを積み始めている', d:
+      `<g transform="rotate(-24 70 130)">${blk(30, 128, 60, 'var(--paper-2)')}</g><g transform="rotate(18 110 140)">${blk(84, 138, 50, c)}</g><g transform="rotate(-8 40 150)">${blk(22, 150, 40, c)}</g>
+       ${blk(150, 140, 70, 'var(--paper-2)')}${blk(158, 124, 54, c)}<g transform="rotate(-6 185 100)">${blk(162, 96, 46, 'var(--paper-2)')}</g>${mp(212, 84, 50, c)}` },
+    // カードを見ながら、名前やお話を思い浮かべる
+    open: { t: 'コマがカードを見ながら、頭の中で形や名前を思い浮かべている', d:
+      `${card(40, 92, -10, 'var(--paper-2)', `<path d="M12 40q10-22 20 0t-10 10z" fill="${c}"/>`)}${card(92, 96, 8, c)}${mp(168, 92, 52, c)}
+       <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"><ellipse cx="200" cy="40" rx="44" ry="28"/><circle cx="182" cy="80" r="6"/><circle cx="174" cy="92" r="3.5"/></g>
+       <circle cx="182" cy="40" r="8" fill="${c}"/><path d="M198 50l10-20 10 20z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>` },
+  };
+  const a = P[gk];
+  return `<svg viewBox="0 0 270 170" role="img" aria-label="図解：${a.t}"><rect width="270" height="170" fill="var(--wood)"/><path d="M0 160H270" stroke="var(--wood-2)" stroke-width="2"/>${a.d}</svg>`;
+}
+
 /* ===== ホーム ===== */
 const AGES = [
   { num: '3–5', title: '遊びの楽しさを知る', items: ['順番を待つ', '簡単なルールを楽しむ', '一緒に喜ぶ', '色や形を使って遊ぶ'], age: 5 },
@@ -156,7 +186,7 @@ const FLOW = [
   ['次の遊びにつなげる', ['grit', 'talk']],
 ];
 function renderHome() {
-  $('#hero-figure').innerHTML = `${tabletop()}<figcaption>イラスト：ボードゲームを囲むテーブル（実際の商品ではありません）</figcaption>`;
+  if (!$('#hero-figure').firstChild) $('#hero-figure').innerHTML = tabletop();
   const lead = byId.orchard;
   const list = ['animalupon', 'nanja', 'rhino', 'shinkei', 'mind'].map((id) => byId[id]);
   $('#view-home').innerHTML = `
@@ -463,7 +493,7 @@ function renderZukanList() {
     && (!z.skills.length || z.skills.some((k) => g.skills[k])) && (!q || [g.name, g.sub, g.oneLine, g.summary, g.type, PARTS[g.parts]].join(' ').toLowerCase().includes(q)));
   const sorters = { age: (a, b) => a.age - b.age || a.time[1] - b.time[1], time: (a, b) => a.time[1] - b.time[1] || a.age - b.age, name: (a, b) => a.name.localeCompare(b.name, 'ja') };
   list.sort(sorters[z.sort] || sorters.age);
-  $('#zk-list').innerHTML = `<p class="meta" style="margin-bottom:var(--s5)">${list.length}タイトル</p>` + (list.length ? `<div class="gallery">${list.map(entry).join('')}</div>`
+  $('#zk-list').innerHTML = `<h2 class="sr-only">ゲームの一覧</h2><p class="meta" style="margin-bottom:var(--s5)">${list.length}タイトル</p>` + (list.length ? `<div class="gallery">${list.map(entry).join('')}</div>`
     : `<div class="empty"><p>条件に合うゲームがありません。</p><p class="note-text">${z.fav ? 'お気に入りは、各ゲームの右上のハートで追加できます。' : '条件を少しゆるめてみてください。'}</p><button type="button" class="btn" data-zk-reset>条件をクリア</button></div>`);
 }
 
@@ -491,7 +521,7 @@ function renderSkills() {
 
     ${Object.entries(GROUPS).map(([gk, gr]) => `
     <section class="chapter" style="--gc:${gr.color}" aria-labelledby="ch-${gk}">
-      <div class="chapter-head"><h2 id="ch-${gk}">${meeple(gk)}${gr.name}</h2><p>${gr.desc}</p></div>
+      <div class="chapter-head"><div class="ch-text"><h2 id="ch-${gk}">${meeple(gk)}${gr.name}</h2><p class="ch-desc">${gr.desc}</p><p class="ch-intro">${gr.intro}</p></div><figure class="ch-art">${groupArt(gk)}</figure></div>
       ${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => {
         const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 3).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
         return `<article class="skill" id="skill-${k}">

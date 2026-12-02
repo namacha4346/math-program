@@ -2,7 +2,8 @@
 // 使い方: node boardgames/tests/e2e.cjs
 const { chromium } = require('playwright');
 const path = require('path');
-const URL = 'file://' + path.resolve(__dirname, '..', 'index.html');
+// 例：BOARDGAMES_URL=http://127.0.0.1:8123/index.html（指定がなければファイルを直接開く）
+const URL = process.env.BOARDGAMES_URL || 'file://' + path.resolve(__dirname, '..', 'index.html');
 const KEY = 'sodatsu-boardgame-v1';
 
 let failed = 0, passed = 0;
@@ -77,8 +78,12 @@ function check(name, ok, detail = '') {
   await p.fill('#lf-newchild', 'はるくん');
   await p.click('form[data-logform=""] button[type="submit"]');
   await p.waitForSelector('form[data-logform=""] .saved-msg a');
+  const st1 = await p.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  // ブラウザが保存を書き込み終える前に再読み込みしないよう、少し待つ（保存直後の数ミリ秒で再読み込みすると、テストでまれに古い内容が読まれた）
+  await p.waitForTimeout(600);
   await p.reload(); await p.waitForTimeout(200);
   let st2 = await p.evaluate((k) => JSON.parse(localStorage.getItem(k)), KEY);
+  if (st2.logs.length !== 3) console.log('  [調査] 再読み込み前', st1.logs.length, st1.fav, '／後', st2.logs.length, st2.fav, await p.evaluate(() => location.href));
   check('再読み込み後もお気に入りが残る', st2.fav.includes('nanja'));
   check('再読み込み後も足あとが3件', st2.logs.length === 3);
   check('ニックネームが保存される', st2.children.includes('はるくん'));

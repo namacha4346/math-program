@@ -122,7 +122,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   body { padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); }
 }
 
-main { padding-block: var(--s7) var(--s9); }
+/* 本文を描く前にフッターが画面内に出て、あとで押し下げられる「ずれ」を防ぐ */
+main { padding-block: var(--s7) var(--s9); min-height: 100vh; min-height: 100svh; }
 .view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s8); }
 .sec, .concierge, .prose, .a-sec, .chapter, .backup, .diary, .month { grid-template-columns: minmax(0, 1fr); }
 .summary-bar { min-width: 0; }
@@ -201,7 +202,8 @@ figcaption { font-size: var(--fs-note); color: var(--ink-2); line-height: 1.7; m
 .hero .lead { display: grid; gap: 2px; font-size: 17px; line-height: 1.9; }
 .hero .lead p:last-child { margin-top: var(--s2); color: var(--ink-2); }
 .hero .actions { display: grid; gap: var(--s3); justify-items: start; }
-.hero-figure svg { width: 100%; height: auto; display: block; border-radius: var(--r1); }
+.hero-art { aspect-ratio: 600 / 460; background: var(--wood); border-radius: var(--r1); overflow: hidden; }
+.hero-figure svg { width: 100%; height: auto; display: block; }
 @media (max-width: 860px) {
   .hero { padding-block: var(--s5) var(--s6); }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
@@ -484,11 +486,15 @@ details.more[open] > summary::before { content: "－"; }
 .picker-list a b { font-size: 16px; }
 .picker-list a span { font-size: 14px; color: var(--ink-2); }
 .chapter { display: grid; gap: var(--s5); }
-.chapter-head { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s6); align-items: end; padding-bottom: var(--s4); border-bottom: 3px solid var(--gc); }
+.chapter-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); gap: var(--s6); align-items: end; padding-bottom: var(--s5); border-bottom: 3px solid var(--gc); }
+.ch-text { display: grid; gap: var(--s2); max-width: var(--read); }
+.ch-desc { font-size: var(--fs-meta); }
+.ch-intro { font-size: 16.5px; color: var(--ink); line-height: 1.9; margin-top: var(--s2); }
+.ch-art svg { width: 100%; height: auto; display: block; border-radius: var(--r1); }
 .chapter-head h2 { font-family: var(--f-serif); font-weight: 600; font-size: clamp(24px, 2.6vw, 30px); display: flex; align-items: center; gap: 10px; }
 .chapter-head h2 .meeple { width: 22px; height: 22px; }
 .chapter-head p { color: var(--ink-2); }
-@media (max-width: 760px) { .chapter-head { grid-template-columns: minmax(0, 1fr); gap: var(--s2); } }
+@media (max-width: 760px) { .chapter-head { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } .ch-art { max-width: 320px; } }
 .skill { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: var(--s3) var(--s6); padding: var(--s5) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 96px; }
 .skill .name { display: grid; gap: var(--s2); align-content: start; }
 .skill h3 { font-size: 21px; }

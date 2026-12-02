@@ -69,7 +69,12 @@ npm test
 - **遊びの足あと**：子どもごとの記録、編集・削除、CSV・バックアップ用テキスト、復元（ブラウザ内保存）
 
 構成：`index.html`（画面の枠）、`css/style.css`（デザインルールは冒頭のコメント）、`js/data.js`（ゲーム・力・研究のデータ）、`js/app.js`（画面の動き）。
-動作確認：`node boardgames/tests/e2e.cjs`（Playwright。移行・検索・記録・7つの画面幅を確認）
+動作確認（Playwright。移行・検索・記録・7つの画面幅を確認）：
+
+```bash
+cd boardgames && python3 -m http.server 8123 &   # ファイルを直接開くと、ブラウザの保存がまれに不安定になるため
+BOARDGAMES_URL=http://127.0.0.1:8123/index.html node tests/e2e.cjs
+```
 
 ## 目指す形
 
