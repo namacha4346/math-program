@@ -3,6 +3,7 @@
 // set(config) に渡す設定：
 //   f(x, t)       … 描く関数（x の二次関数。t はスライダーで動かす文字）
 //   param         … { name, min, max, step, value } 文字 t のスライダー（省略可）
+//   openDomain   … true のとき定義域の両端を含まない（省略可）
 //   domain(t)     … 定義域 [lo, hi]（省略可）。定義域上の最大・最小を表示する
 //   ghost(x)      … 比較用に点線で描く関数（省略可）、ghostLabel … その名前
 //   vlines        … 縦の補助線の x 座標の配列（省略可）
@@ -173,7 +174,8 @@ export function createGraph(root) {
       const vals = cand.map((x) => ({ x, y: f(x) }));
       const min = Math.min(...vals.map((point) => point.y));
       const max = Math.max(...vals.map((point) => point.y));
-      const pointsAt = (value) => vals.filter((point) => Math.abs(point.y - value) <= 1e-9)
+      const pointsAt = (value) => vals.filter((point) => Math.abs(point.y - value) <= 1e-9
+        && (!cfg.openDomain || (lo < point.x && point.x < hi)))
         .sort((a, b) => a.x - b.x);
       const mn = pointsAt(min), mx = pointsAt(max);
       ext = { min, max, mn, mx, lo, hi };
@@ -182,6 +184,7 @@ export function createGraph(root) {
           out.push(`<circle class="${cls}" cx="${sx(point.x)}" cy="${sy(point.y)}" r="6"/>`);
         }
         const [first] = points;
+        if (!first) continue;
         out.push(`<text class="plbl ${cls}" x="${Math.min(sx(first.x) + 8, W - 90)}" y="${Math.max(sy(first.y) - 8, 14)}">${name} ${fmt(value)}</text>`);
       }
     }
@@ -200,10 +203,16 @@ export function createGraph(root) {
     const rows = [
       `$y = ${polyTex(k)}$`,
       `頂点 $(${fmtTex(px)},\\ ${fmtTex(py)})$、軸 $x = ${fmtTex(px)}$`,
-      `判別式 $D = ${fmtTex(D)}$ → $x$ 軸との共有点 ${roots.length} 個${roots.length ? `（$x = ${roots.map(fmtTex).join(",\\ ")}$）` : ""}`,
+      `判別式 $D = ${fmtTex(D)}$ → ${cfg.openDomain ? "放物線と " : ""}$x$ 軸との共有点 ${roots.length} 個${roots.length ? `（$x = ${roots.map(fmtTex).join(",\\ ")}$）` : ""}`,
     ];
     const locations = (points) => points.map((point) => fmtTex(point.x)).join(",\\ ");
-    if (ext) rows.push(`定義域 $${fmtTex(ext.lo)} \\leqq x \\leqq ${fmtTex(ext.hi)}$：最大値 $${fmtTex(ext.max)}$（$x = ${locations(ext.mx)}$）、最小値 $${fmtTex(ext.min)}$（$x = ${locations(ext.mn)}$）`);
+    if (ext) {
+      const relation = cfg.openDomain ? "<" : "\\leqq";
+      const describe = (name, value, points) => points.length
+        ? `${name}値 $${fmtTex(value)}$（$x = ${locations(points)}$）`
+        : `${name}値なし`;
+      rows.push(`定義域 $${fmtTex(ext.lo)} ${relation} x ${relation} ${fmtTex(ext.hi)}$：${describe("最大", ext.max, ext.mx)}、${describe("最小", ext.min, ext.mn)}`);
+    }
     if (cfg.ghost) rows.push(`点線：${cfg.ghostLabel || "比較用"}`);
     info.innerHTML = rows.map((r) => `<div>${rich(r)}</div>`).join("");
   }

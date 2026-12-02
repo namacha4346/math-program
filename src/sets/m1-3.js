@@ -107,7 +107,7 @@ const paramTheme = {
           answer: `$${ans}$`,
           steps: [
             { text: `$a = ${a0}$ のとき、$f(x) = 0$ は`, math: `⟦${poly2(1, -2 * a0, a0 + c)}⟧ = 0` },
-            { text: `$x$ の係数が偶数なので、解の公式 $x = -b' \\pm \\sqrt{b'^2 - ac}$（$b' = ⟦${-a0}⟧$）を使う。`,
+            { text: `$x$ の係数が偶数なので、解の公式 $x = -b' \\pm \\sqrt{b'^2 - C}$（$b' = ⟦${-a0}⟧$、$C = ${C}$）を使う。`,
               math: `x = ${a0} \\pm \\sqrt{${a0 * a0} - ${inner}} = ${a0} \\pm \\sqrt{⟦${d4}⟧}` },
             { text: s.m === 1 ? `$\\sqrt{${d4}} = ${s.k}$ なので $${ans}$。` : s.k > 1 ? `$\\sqrt{${d4}} = ⟦${surdTex(s)}⟧$ と簡単にして $${ans}$。` : `よって $${ans}$。` },
           ],
@@ -311,7 +311,7 @@ const areaTheme = {
     return { P, x1, u, v, scene, unit: scene.unit };
   },
   intro: ({ P, scene }) => scene.intro(2 * P),
-  graph: ({ P }) => ({ f: (x) => -x * x + P * x, domain: () => [0, P] }),
+  graph: ({ P }) => ({ f: (x) => -x * x + P * x, domain: () => [0, P], openDomain: true }),
   items: [
     {
       id: "width", name: "横の長さを式で表す", b: 36,
