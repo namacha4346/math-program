@@ -36,15 +36,15 @@
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "三角比の値と相互関係",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-02"
  },
  {
   "no": 2,
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "正弦定理・余弦定理で三角形を解く",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

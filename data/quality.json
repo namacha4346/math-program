@@ -1,5 +1,19 @@
 {
   "units": {
+    "m1-2": {
+      "updated": "2026-12-02",
+      "revision": "",
+      "checks": {
+        "math": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test で大問の小問9問×300設定を、答えの TeX を数値に直して Math.sin・二分法と照合（全件合格）。" },
+        "formats": { "state": "pending", "note": "Claude の確認のみ（未点検）：形式変換を9問×60設定で点検（変換し残し・空欄の答えの再掲なし）。" },
+        "similar": { "state": "pending", "note": "未点検。" },
+        "batch": { "state": "pending", "note": "未点検。" },
+        "browser": { "state": "pending", "note": "Claude の確認のみ（未点検）：ローカルの Chromium で5大問×9小問を6回作成し、KaTeX の表示エラー0件。印刷は未確認。" },
+        "regression": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test 全件合格（ChatGPT の回帰テストを含む）。" },
+        "release": { "state": "pending", "note": "未点検。" }
+      },
+      "issues": []
+    },
     "m1-3": {
       "updated": "2026-12-02",
       "revision": "264b9c7",

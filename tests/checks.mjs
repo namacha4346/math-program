@@ -35,6 +35,41 @@ function rootCond(cond, rs, th) {
   throw new Error(`不明な条件 ${cond}`);
 }
 
+const rad = (d) => (d * Math.PI) / 180;
+
+// 「-\frac{2\sqrt{5}}{3}」「\sqrt{3}」「\frac{1}{\sqrt{2}}」「-7」などの TeX を数値に直す
+export function texNum(s) {
+  let t = String(s).trim(), sg = 1;
+  if (t.startsWith("-")) { sg = -1; t = t.slice(1).trim(); }
+  const atom = (x) => {
+    const m = x.trim().match(/^(\d*)(?:\\sqrt\{(\d+)\})?$/);
+    assert.ok(m && (m[1] !== "" || m[2]), `数として読めない TeX: ${s}`);
+    return (m[1] === "" ? 1 : +m[1]) * (m[2] ? Math.sqrt(+m[2]) : 1);
+  };
+  const f = t.match(/^\\frac\{([^{}]*(?:\{\d+\})?)\}\{([^{}]*(?:\{\d+\})?)\}$/);
+  return sg * (f ? atom(f[1]) / atom(f[2]) : atom(t));
+}
+
+// 区間 (a, b) で g(x) = 0 となる x をすべて求める（細かく区切って符号の変化・ほぼ0の点を探し、二分法）
+function solveIn(g, a, b, N = 3600) {
+  const out = [];
+  const push = (x) => { if (!out.some((y) => Math.abs(y - x) < 1e-6)) out.push(x); };
+  const h = (b - a) / N;
+  for (let i = 0; i < N; i++) {
+    let lo = a + i * h, hi = lo + h;
+    if (i === 0) lo += 1e-9;
+    if (i === N - 1) hi -= 1e-9;
+    const gl = g(lo), gh = g(hi);
+    if (!Number.isFinite(gl) || !Number.isFinite(gh)) continue;
+    if (Math.abs(gl) < 1e-12) { push(lo); continue; }
+    if (gl * gh > 0) continue;
+    if (Math.abs(gl - gh) > 1e3) continue; // tan の不連続点
+    for (let k = 0; k < 80; k++) { const m = (lo + hi) / 2; if (g(lo) * g(m) <= 0) hi = m; else lo = m; }
+    push((lo + hi) / 2);
+  }
+  return out.sort((u, v) => u - v);
+}
+
 export const checks = {
   vertex(c) {
     const f = F(c.coef);
@@ -180,6 +215,51 @@ export const checks = {
   },
   perimeter(c) {
     for (let x = 0.5; x < c.P; x += 0.5) near(2 * (x + c.width(x)), 2 * c.P, "周の長さ");
+  },
+  // --- 三角比（m1-2）：答えの TeX を数値に直し、Math.sin などで求めた値と比べる ---
+  trigValues(c) {
+    const th = rad(c.deg);
+    near(texNum(c.sin), Math.sin(th), "sin の値");
+    near(texNum(c.cos), Math.cos(th), "cos の値");
+    near(texNum(c.tan), Math.tan(th), "tan の値");
+  },
+  trigFromGiven(c) {
+    const [fn, v] = c.given;
+    const th = solveIn((x) => Math[fn](x) - v, rad(c.range[0]), rad(c.range[1]));
+    assert.equal(th.length, 1, `${fn} = ${v} の角がちょうど1つ`);
+    for (const [k, t] of Object.entries(c.want)) near(texNum(t), Math[k](th[0]), `${k} の値`);
+  },
+  trigEquation(c) {
+    const v = texNum(c.value);
+    const sols = [];
+    for (let d = 0; d <= 180; d++) {
+      if (c.fn === "tan" && d === 90) continue;
+      if (Math.abs(Math[c.fn](rad(d)) - v) < 1e-9) sols.push(d);
+    }
+    // 整数の角以外に解がないことも確かめる（0.5° 刻みの間で符号が変わらない）
+    const all = solveIn((x) => Math[c.fn](x) - v, 0, Math.PI).map((x) => Math.round((x * 180) / Math.PI));
+    assert.deepEqual(sols, [...c.sols].sort((a, b) => a - b), "方程式の解");
+    assert.deepEqual([...new Set(all)].sort((a, b) => a - b), sols, "方程式の解（数値解）");
+  },
+  trigExpr(c) {
+    const val = c.terms.reduce((s, [k, fs]) => s + k * fs.reduce((p, [fn, d, e]) => p * Math[fn](rad(d)) ** e, 1), 0);
+    near(val, c.value, "式の値");
+  },
+  symSum(c) {
+    const ths = solveIn((x) => Math.sin(x) + Math.cos(x) - c.t, 0, Math.PI);
+    assert.ok(ths.length >= 1, "sinθ + cosθ = t となる θ がある");
+    for (const th of ths) {
+      const s = Math.sin(th), co = Math.cos(th);
+      if (c.want.prod !== undefined) near(texNum(c.want.prod), s * co, "sinθcosθ");
+      if (c.want.cube !== undefined) near(texNum(c.want.cube), s ** 3 + co ** 3, "sin³θ + cos³θ");
+      if (c.want.diff !== undefined) near(texNum(c.want.diff), s - co, "sinθ − cosθ");
+    }
+  },
+  identity(c) {
+    for (let d = c.range[0] + 0.7; d < c.range[1]; d += 1.3) {
+      const th = rad(d);
+      near(c.lhs(Math.sin(th), Math.cos(th)), c.rhs(Math.sin(th), Math.cos(th)), `恒等式 θ=${d}`, 1e-6);
+    }
   },
   area(c) {
     const f = F(c.coef);
