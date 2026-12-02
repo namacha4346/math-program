@@ -74,7 +74,7 @@ const paramTheme = {
           question: "放物線 $y = f(x)$ の頂点の座標を $a$ を用いて表せ。",
           answer: `$\\left(a,\\ ${qa}\\right)$`,
           steps: [
-            { text: "$a$ を数と同じように扱って平方完成する。", math: `f(x) = (x - ⟦a⟧)^2 ⟦- a^2 + a ${signed(c)}⟧` },
+            { text: "$a$ を数と同じように扱って平方完成する。", math: `f(x) = (x - ⟦a⟧)^2 + \\left(⟦${qa}⟧\\right)` },
             { text: `よって頂点は $\\left(a,\\ ${qa}\\right)$。` },
           ],
           check: { type: "vertexParam", coefFn: (t) => [1, -2 * t, t + c], p: (t) => t, q: (t) => -t * t + t + c },

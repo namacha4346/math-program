@@ -96,7 +96,15 @@
       <section id="result" hidden>
         <div class="result-head">
           <h2 id="summary"></h2>
-          <button type="button" id="print-btn" class="btn no-print">印刷</button>
+          <div class="print-ctl no-print">
+            <label for="print-mode" class="sr-only">印刷するもの</label>
+            <select id="print-mode">
+              <option value="q">問題用紙</option>
+              <option value="a">解答・解説</option>
+              <option value="qa">問題用紙＋解答（別ページ）</option>
+            </select>
+            <button type="button" id="print-btn" class="btn">印刷</button>
+          </div>
         </div>
         <div id="problems"></div>
       </section>

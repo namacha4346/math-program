@@ -80,8 +80,13 @@ for (const th of THEMES) {
           for (const s of [...o.blocks.map((b) => b.math), ...o.steps.map((s) => s.math)]) assert.ok(!LEFT.test(s || ""), `${where}: 数式に変換し残し`);
           if (f === "fill" || (f === "dialogue" && v === "fill")) {
             assert.ok(/ア：/.test(o.answer), `${where}: 穴埋めの答え`);
-            const boxes = [...o.blocks.map((b) => (b.text || "") + (b.math || ""))].join("").match(/\\boxed/g) || [];
-            assert.ok(boxes.length >= 1 && boxes.length <= 4, `${where}: 空欄の数 ${boxes.length}`);
+            const body = o.blocks.map((b) => (b.text || "") + " " + (b.math || "")).join(" ");
+            const labels = new Set([...body.matchAll(/\\boxed\{\\text\{(.)\}\}/g)].map((m) => m[1]));
+            assert.ok(labels.size >= 1 && labels.size <= 4, `${where}: 空欄の数 ${labels.size}`);
+            // 空欄にした答え（3文字以上）が、本文のほかの場所にそのまま出ていない
+            for (const m of o.answer.matchAll(/[ア-コ]：\$(.+?)\$/g)) {
+              if (m[1].length >= 3) assert.ok(!body.includes(m[1]), `${where}: 空欄の答え ${m[1]} が本文に見えている`);
+            }
           }
           if (f === "written" || f === "proof") {
             assert.ok(o.rubric?.length >= 2, `${where}: 採点の目安`);

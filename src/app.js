@@ -376,5 +376,49 @@ for (const k of ["a", "p", "q", "m", "n"]) {
 }
 $("#free-dom").addEventListener("change", (ev) => { free.dom = ev.target.checked; syncFree(); });
 $("#free-btn").addEventListener("click", freeMode);
-$("#print-btn").addEventListener("click", () => window.print());
+// ---------- 印刷：問題用紙と解答・解説を分ける ----------
+// 画面の結果を複製して、印刷用の紙面（#print-area）を作る。
+//   問題用紙：答え・解説・想定正答率・操作ボタンを外す（生徒に配れる形）
+//   解答・解説：答えと解説を開いた形。想定正答率は「表示する」にしているときだけ載せる
+function printSheet(kind) {
+  const clone = $("#problems").cloneNode(true);
+  clone.removeAttribute("id");
+  clone.querySelectorAll(".actions, .warn").forEach((e) => e.remove());
+  if (kind === "q") {
+    clone.querySelectorAll(".ans, .sub-rate, .rate, .rate-table").forEach((e) => e.remove());
+  } else {
+    clone.querySelectorAll(".ans").forEach((e) => { e.hidden = false; });
+    if (!$("#show-rate").checked) clone.querySelectorAll(".sub-rate, .rate, .rate-table").forEach((e) => e.remove());
+  }
+  const sheet = document.createElement("section");
+  sheet.className = `sheet sheet-${kind}`;
+  const head = document.createElement("header");
+  head.className = "sheet-head";
+  const h = document.createElement("h1");
+  h.textContent = `${$("#summary").textContent.split("／")[0].trim()}　${kind === "q" ? "問題" : "解答・解説"}`;
+  head.append(h);
+  if (kind === "q") {
+    const name = document.createElement("p");
+    name.className = "sheet-name";
+    name.textContent = "　　年　　組　　番　氏名";
+    head.append(name);
+  }
+  sheet.append(head, clone);
+  return sheet;
+}
+$("#print-btn").addEventListener("click", () => {
+  const mode = $("#print-mode").value;
+  $("#print-area")?.remove();
+  const area = document.createElement("div");
+  area.id = "print-area";
+  if (mode === "q" || mode === "qa") area.append(printSheet("q"));
+  if (mode === "a" || mode === "qa") area.append(printSheet("a"));
+  document.body.append(area);
+  document.body.classList.add("printing");
+  window.print();
+});
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("printing");
+  $("#print-area")?.remove();
+});
 freeMode();

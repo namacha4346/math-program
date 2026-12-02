@@ -4,7 +4,7 @@
 //   3. 選んだ小問に出題形式を割り当てる（目標に合い、形式がなるべくばらけるように）
 //   4. 形式に合わせて問題文・答え・解説を変換する
 import { rng, newSeed } from "./lib/rng.js";
-import { selectItems, pCorrect } from "./lib/irt.js";
+import { selectItems, pCorrect, extremePenalty } from "./lib/irt.js";
 import { formatsOf, variantsOf, formatOffset, applyFormat, FORMATS } from "./formats.js";
 
 const ALL_FORMATS = FORMATS.map((f) => f.id);
@@ -96,7 +96,8 @@ function assignFormats(items, opts, avoid, r) {
     const kinds = new Set(os.map((o) => o.format)).size;
     const repeats = os.length - kinds; // 同じ形式が重なった数
     const used = os.reduce((s, o) => s + (avoid.formats.get(o.format) || 0), 0);
-    const score = gap - spreadW * kinds + spreadW * 0.75 * repeats + 0.005 * used + r.next() * 0.01;
+    const extreme = each ? 0 : extremePenalty(ps, opts.target);
+    const score = gap + extreme - spreadW * kinds + spreadW * 0.75 * repeats + 0.005 * used + r.next() * 0.01;
     if (score < bestScore) { bestScore = score; best = os; }
   }
   return items.map((it, i) => ({ ...it, pick: best[i] }));

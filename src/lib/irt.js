@@ -23,6 +23,14 @@ function* combos(arr, k, start = 0, acc = []) {
 
 // pool から n 個選ぶ。target は平均正答率（0〜1）か、小問ごとの正答率の配列
 // 小問はやさしい順（b の小さい順）に並べ、配列の目標は大きい順にそろえて比べる
+// 平均だけを合わせるために、ほとんど誰も解けない（または全員解ける）小問を混ぜないようにする。
+// 想定正答率が 12% 未満・97% より上の小問1つにつき 0.06 の減点（目標そのものが極端なときは除く）
+export const P_MIN = 0.12, P_MAX = 0.97;
+export function extremePenalty(ps, target) {
+  if (target < 0.25 || target > 0.9) return 0;
+  return ps.reduce((s, p) => s + (p < P_MIN || p > P_MAX ? 0.06 : 0), 0);
+}
+
 // avoid：前の大問で使った小問の id。なるべく選ばないようにする（同じような問題の羅列を防ぐ）
 export function selectItems(pool, n, T, target, r, { avoid = new Set() } = {}) {
   const each = Array.isArray(target) ? [...target].sort((u, v) => v - u) : null;
@@ -36,6 +44,7 @@ export function selectItems(pool, n, T, target, r, { avoid = new Set() } = {}) {
     let penalty = 0;
     for (let i = 1; i < items.length; i++) if (items[i].b - items[i - 1].b < 3) penalty += 0.02;
     for (const it of items) if (avoid.has(it.id)) penalty += 0.03;
+    if (!each) penalty += extremePenalty(ps, target);
     scored.push({ items, ps, mean, gap, score: gap + penalty });
   }
   const best = Math.min(...scored.map((s) => s.score));

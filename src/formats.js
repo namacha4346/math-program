@@ -45,13 +45,28 @@ function blankSteps(steps, r, maxBlanks = 4) {
   // 同じ値が何度も出るときは1回目だけ空欄にする
   const uniq = all.filter((x, k) => all.findIndex((y) => y.v === x.v) === k);
   let pick = uniq;
-  while (pick.length > maxBlanks) pick = pick.filter((_, k) => k !== Math.floor(r.next() * pick.length));
+  while (pick.length > maxBlanks) {
+    const drop = Math.floor(r.next() * pick.length); // 1回に1つだけ減らす
+    pick = pick.filter((_, k) => k !== drop);
+  }
   const chosen = new Map(pick.map((x, k) => [x.v, LABELS[k]]));
   const answers = pick.map((x, k) => ({ label: LABELS[k], v: x.v }));
-  const out = steps.map((s) => {
-    const conv = (str) => str && str.replace(MARK, (_, v) => (chosen.has(v) ? `\\boxed{\\text{${chosen.get(v)}}}` : v));
-    return { ...s, text: conv(s.text), math: conv(s.math) };
-  });
+  const box = (v) => `\\boxed{\\text{${chosen.get(v)}}}`;
+  // 空欄にした値が、⟦ ⟧ の外（後の行や途中式）にそのまま出ると答えが見えてしまう。
+  // 3文字以上の値は、⟦ ⟧ の外に出てきたものも空欄にする（短い数字は別の数の一部と区別できないので対象外）
+  const longVals = [...chosen.keys()].filter((v) => v.length >= 3).sort((a, b) => b.length - a.length);
+  const longRe = longVals.length ? new RegExp(longVals.map((v) => v.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g") : null;
+  const conv = (str) => {
+    if (!str) return str;
+    const parts = [];
+    let s = str.replace(MARK, (_, v) => { parts.push(chosen.has(v) ? box(v) : v); return `\u0000${parts.length - 1}\u0000`; });
+    if (longRe) s = s.replace(longRe, (v) => box(v)); // 1回の置きかえで長い値から先に合わせる（値が重なっても入れ子にならない）
+    return s.replace(/\u0000(\d+)\u0000/g, (_, k) => parts[+k]);
+  };
+  let out = steps.map((s) => ({ ...s, text: conv(s.text), math: conv(s.math) }));
+  // 最後の「よって〜」のまとめは答えを言い直すだけなので、空欄が無ければ出さない
+  const lastStep = out.at(-1);
+  if (out.length > 1 && lastStep && !lastStep.math && /^(よって|したがって|ゆえに)/.test(lastStep.text) && !/\\boxed/.test(lastStep.text)) out = out.slice(0, -1);
   return { steps: out, answers };
 }
 const blankAnswer = (answers) => answers.map((a) => `${a.label}：$${a.v}$`).join("　");
