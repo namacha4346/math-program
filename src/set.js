@@ -82,6 +82,34 @@ export function makeSet(theme, opts, seed = newSeed()) {
   };
 }
 
+// テーマを順に使い、同じ問題文が一つのセットに入らないようにする。
+export function makeSetBatch(themes, opts, count, nextSeed = newSeed) {
+  const sets = [];
+  const avoid = { items: new Set(), formats: new Map() };
+  const seenPrompts = new Set();
+  const seenContexts = new Set();
+  for (let i = 0; i < count && themes.length; i++) {
+    const theme = themes[i % themes.length];
+    let set;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const candidate = makeSet(theme, { ...opts, avoid }, nextSeed());
+      if (!candidate.subs.length || seenPrompts.has(candidate.promptKey)) continue;
+      set = candidate;
+      if (!seenContexts.has(candidate.ctxKey)) break;
+    }
+    if (!set) continue;
+
+    sets.push(set);
+    seenPrompts.add(set.promptKey);
+    seenContexts.add(set.ctxKey);
+    for (const sub of set.subs) {
+      avoid.items.add(sub.id);
+      avoid.formats.set(sub.format, (avoid.formats.get(sub.format) || 0) + 1);
+    }
+  }
+  return sets;
+}
+
 // 類題の表示と一致するよう、整数パーセントで難しさを比較する。
 export function makeSimilarSet(theme, original, action, seed = newSeed()) {
   const same = action === "same";

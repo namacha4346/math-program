@@ -4,7 +4,7 @@
 import { generatorsOf } from "./generators/index.js";
 import { themesOf, themeById } from "./sets/index.js";
 import { makeProblem, makeSimilar, similarLevel, LEVEL_ORDER } from "./problem.js";
-import { makeSet, makeSimilarSet } from "./set.js";
+import { makeSetBatch, makeSimilarSet } from "./set.js";
 import { FORMATS, FORMAT } from "./formats.js";
 import { createGraph, fmt } from "./lib/graph.js";
 import { rich, math } from "./lib/render.js";
@@ -201,23 +201,16 @@ form.addEventListener("submit", (ev) => {
     if (!ths.length) { alert("この単元の大問はまだ準備中です"); return; }
     const opts = setOpts(), count = +$("#set-count").value;
     if (!opts.formats.length) { alert("出題形式を1つ以上選んでください"); return; }
-    // 同じような問題が並ばないように：前の大問で使った小問・形式・設定を覚えておく
-    const avoid = { items: new Set(), formats: new Map() };
-    const seenCtx = new Set();
-    const order = shuffled(ths);
-    for (let i = 0; i < count; i++) {
-      const th = order[i % order.length]; // おまかせのときはテーマを順番に（並びはランダム）
-      let set;
-      for (let k = 0; k < 8; k++) { set = makeSet(th, { ...opts, avoid }); if (!seenCtx.has(set.ctxKey)) break; }
-      seenCtx.add(set.ctxKey);
-      for (const s of set.subs) {
-        avoid.items.add(s.id);
-        avoid.formats.set(s.format, (avoid.formats.get(s.format) || 0) + 1);
-      }
-      list.append(setCard(set, `大問${i + 1}`));
-    }
+    const sets = makeSetBatch(shuffled(ths), opts, count);
+    sets.forEach((set, i) => list.append(setCard(set, `大問${i + 1}`)));
     const tgt = Array.isArray(opts.target) ? "小問ごとに指定" : pct(opts.target);
-    summary.innerHTML = `<b>${esc(u.grade.name)}「${esc(u.name)}」</b>　偏差値${opts.T}向け・正答率の目標 ${tgt}・大問${count}つ（小問${opts.n}問ずつ）`;
+    const counts = sets.map((set) => set.subs.length);
+    const min = Math.min(...counts), max = Math.max(...counts);
+    const subCountText = !counts.length ? "" : min === max ? `（小問${min}問ずつ）` : `（各大問の小問${min}〜${max}問）`;
+    const shortage = sets.length < count
+      ? ` <span class="warn">大問${count}つの指定に対し、この条件で重複せずに作れたのは${sets.length}つです。</span>`
+      : "";
+    summary.innerHTML = `<b>${esc(u.grade.name)}「${esc(u.name)}」</b>　偏差値${opts.T}向け・正答率の目標 ${tgt}・大問${sets.length}つ${subCountText}${shortage}`;
   } else {
     const gens = generatorsOf(u.id).filter((g) => [...form.querySelectorAll("input[name=kind]:checked")].some((c) => c.value === g.id));
     if (!gens.length) { alert("内容を1つ以上選んでください"); return; }
@@ -268,8 +261,8 @@ function setCard(set, label) {
   const each = Array.isArray(set.opts.target) ? [...set.opts.target].sort((a, b) => b - a) : null;
   const tgt = each ? null : set.opts.target;
   const warn = [
-    set.short ? `<p class="warn">選んだ出題形式で出せる小問が ${set.short} 問だけだったので、${set.short} 問で作りました。</p>` : "",
-    !set.opts.fixed && set.subs.length && set.gap > 0.08
+    set.short ? `<p class="warn">小問 ${set.opts.n} 問の指定に対し、選んだ出題形式で出せる ${set.short} 問で作りました。</p>` : "",
+    show && !set.opts.fixed && set.subs.length && set.gap > 0.08
       ? `<p class="warn">目標の正答率に合う組み合わせがなく、いちばん近いもの（平均 ${pct(set.mean)}）で作りました。</p>` : "",
   ].join("");
   if (!set.subs.length) {
@@ -279,7 +272,7 @@ function setCard(set, label) {
   el.innerHTML = `
     <header><span class="no">${esc(label)}</span><span class="tag">${esc(set.name)}</span>
       ${show ? `<span class="rate">偏差値${T}の生徒の正答率（見込み） <b>${pct(set.mean)}</b>${tgt !== null ? `／目標 ${pct(tgt)}` : ""}</span>` : ""}</header>
-    ${show ? warn : ""}
+    ${warn}
     <div class="intro">${rich(set.intro)}</div>
     <ol class="subs">${set.subs.map((s, i) => `<li><span class="sub-no">(${i + 1})</span>
       <div class="sub-q"><span class="fmt">${fmtLabel(s)}</span>${rich(s.question)}${show ? `<span class="sub-rate">（見込み ${pct(s.p)}${each ? `／目標 ${pct(each[i])}` : ""}）</span>` : ""}
