@@ -289,9 +289,6 @@ function setCard(set, label) {
     </div>
     <div class="ans" hidden>
       ${set.subs.map((s, i) => `<section class="sub-ans"><div class="answer"><strong>(${i + 1}) ${s.format === "proof" ? "証明の要点" : "答え"}</strong>${rich(s.answer)}</div>${stepsHtml(s.steps)}${rubricHtml(s.rubric)}</section>`).join("")}
-      ${show ? `<details class="detail"><summary>小問ごとの難しさと正答率の見込み</summary><table class="rate-table"><thead><tr><th>小問</th><th>内容</th><th>形式</th><th>難しさ（偏差値）</th><th>偏差値${T}の生徒の正答率（見込み）</th></tr></thead><tbody>
-        ${set.subs.map((s, i) => `<tr><td>(${i + 1})</td><td>${esc(s.name)}</td><td>${fmtLabel(s)}</td><td>${Math.round(s.b)}</td><td>${pct(s.p)}</td></tr>`).join("")}
-        </tbody></table><p>難しさ（偏差値）は、その偏差値の生徒のちょうど半分が正解するという見積もりです。</p></details>` : ""}
     </div>
     <div class="sims"></div>`;
   let n = 0;
@@ -427,12 +424,10 @@ function printSheet(kind) {
   const clone = $("#problems").cloneNode(true);
   clone.removeAttribute("id");
   clone.querySelectorAll(".actions, .warn").forEach((e) => e.remove());
-  if (kind === "q") {
-    clone.querySelectorAll(".ans, .sub-rate, .rate, .rate-table").forEach((e) => e.remove());
-  } else {
-    clone.querySelectorAll(".ans").forEach((e) => { e.hidden = false; });
-    if (!$("#show-rate").checked) clone.querySelectorAll(".sub-rate, .rate, .rate-table").forEach((e) => e.remove());
-  }
+  // 正答率の見込みは画面で確かめるためのもの。問題用紙にも解答・解説にも印刷しない
+  clone.querySelectorAll(".sub-rate, .rate").forEach((e) => e.remove());
+  if (kind === "q") clone.querySelectorAll(".ans").forEach((e) => e.remove());
+  else clone.querySelectorAll(".ans").forEach((e) => { e.hidden = false; });
   const sheet = document.createElement("section");
   sheet.className = `sheet sheet-${kind}`;
   const head = document.createElement("header");
