@@ -35,10 +35,11 @@
    - `README.md` の「いまできること」のテーマ一覧
    - `docs/ROADMAP.md` の該当項目に ✅ と日付
    - `docs/WORKLOG.md` に1行（日付・作ったもの・小問数・テスト結果）
-7. `node scripts/progress.mjs && node scripts/hiraki.mjs` で進捗データ（`progress/`）を作り直す
-8. コミットして main にプッシュ（`git push origin main`、ネットワークエラーは最大4回まで間隔をあけて再試行）
-9. 進捗ダッシュボードとひらき帳を更新する（下の「ダッシュボードの更新」「ひらき帳の更新」）
-10. 最後に、何を追加したか・テスト結果・気になった点を日本語で短く報告する
+7. 品質の記録を更新する：[AGENTS.md](../AGENTS.md) と [品質確保マニュアル](quality-assurance.md) に沿って、`data/quality.json` に今回の単元の記録を追加（または影響する工程を `pending` に戻す）。Claude が確かめた範囲は `note` に書くが、点検工程を `pass` にするのは品質担当（ChatGPT）。分担は [CLAUDE.md](../CLAUDE.md) を参照
+8. `node scripts/progress.mjs && node scripts/hiraki.mjs` で進捗データ（`progress/`）を作り直す
+9. コミットして main にプッシュ（`git push origin main`、ネットワークエラーは最大4回まで間隔をあけて再試行）
+10. 進捗ダッシュボードとひらき帳を更新する（下の「ダッシュボードの更新」「ひらき帳の更新」）
+11. 最後に、何を追加したか・テスト結果・気になった点を日本語で短く報告する
 
 ## ダッシュボードの更新
 
