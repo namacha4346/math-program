@@ -22,18 +22,12 @@ const metaLine = (g) => `${g.age}歳〜 ／ ${players(g)} ／ ${range(g.time, '�
 const skillText = (g, n = 2) => topSkills(g, n).map(([k]) => SKILLS[k].name).join('・');
 const HEART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2 10 2 5.9C2 4 3.4 2.6 5.2 2.6c1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6C12.6 2.6 14 4 14 5.9c0 4.1-6 7.7-6 7.7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
-/* 部品の種類のイラスト（写真が用意できるまでの共通プレースホルダー） */
+/* ゲームのイラスト（写真が用意できるまでの図版。js/illust.js で描いている） */
 function art(g, cls = '') {
-  const c = gc(topSkills(g, 1)[0][0]);
-  const S = {
-    cards: `<rect x="16" y="22" width="42" height="60" rx="4" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" transform="rotate(-10 37 52)"/><rect x="42" y="18" width="42" height="60" rx="4" fill="${c}" stroke="var(--ink)" stroke-width="2.5" transform="rotate(8 63 48)"/><circle cx="63" cy="48" r="9" fill="var(--paper-2)" transform="rotate(8 63 48)"/>`,
-    stack: `<rect x="22" y="72" width="56" height="11" rx="1.5" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/><rect x="28" y="55" width="44" height="11" rx="1.5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><rect x="34" y="38" width="32" height="11" rx="1.5" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/><rect x="40" y="21" width="20" height="11" rx="1.5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/>`,
-    wood: `<use href="#meeple" x="12" y="28" width="46" height="46" fill="${c}"/><path d="M58 76V56h28v20" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><ellipse cx="72" cy="76" rx="14" ry="5" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><ellipse cx="72" cy="56" rx="14" ry="5" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/>`,
-    board: `<rect x="16" y="16" width="68" height="68" rx="2" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"/><path d="M38.7 16v68M61.3 16v68M16 38.7h68M16 61.3h68" stroke="var(--ink)" stroke-width="1.5"/><circle cx="50" cy="50" r="7" fill="${c}"/><circle cx="27" cy="73" r="5" fill="${c}" opacity=".55"/>`,
-    tiles: `<path d="M18 30h20v20h20v20H18z" fill="${c}" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M50 22h30v20H60v20H50z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 66h20v14H62z" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/>`,
-    paper: `<path d="M24 14h40l14 14v58H24z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/><path d="M34 40h10v10H34zM50 40h10v10H50zM50 56h10v10H50zM34 72h10" fill="none" stroke="${c}" stroke-width="3"/>`,
-  };
-  return `<div class="art ${cls}" role="img" aria-label="${esc(g.name)}の部品の種類（${PARTS[g.parts]}）を表したイラスト。実際の商品写真ではありません"><svg viewBox="0 0 100 100" aria-hidden="true">${S[g.parts]}</svg>${cls.includes('wide') ? `<span class="credit" aria-hidden="true">イラスト：${PARTS[g.parts]}（写真は準備中）</span>` : ''}</div>`;
+  const I = window.ILLUST;
+  const inner = I.game(g.id) || I.parts(g.parts, gc(topSkills(g, 1)[0][0]));
+  const fit = cls.includes('sq') ? 'slice' : 'meet';
+  return `<div class="art ${cls}" role="img" aria-label="${esc(g.name)}で遊んでいる場面を描いたイラスト（実際の商品ではありません）"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">${inner}</svg>${cls.includes('wide') ? '<span class="credit" aria-hidden="true">イラスト（実際の商品ではありません）</span>' : ''}</div>`;
 }
 
 /* ===== 保存（このブラウザの中だけ） ===== */
@@ -73,12 +67,11 @@ function favBtn(g, inline) {
 function entry(g) {
   return `<article class="entry-g">
     ${art(g)}
-    <span class="type">${typeLabel(g)}</span>
+    <div class="eg-top"><span class="type">${typeLabel(g)}</span>${favBtn(g, true)}</div>
     <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
     <p class="meta">${metaLine(g)}</p>
     <p class="one">${esc(g.oneLine)}</p>
     <dl class="skillbars">${topSkills(g, 2).map(([k, n]) => `<dt>${SKILLS[k].name}</dt><dd>${lv(n, k, 'mid')}</dd>`).join('')}</dl>
-    ${favBtn(g)}
   </article>`;
 }
 function resultItem(g, reasons, extra) {
@@ -202,7 +195,7 @@ function renderHome() {
       <div class="sec-head"><h2 id="h-ages" class="feature-title">年齢から選ぶ</h2>
         <p>年齢ごとの遊び方の例です。発達の到達基準ではありません。興味や経験、育ちのペースは一人ひとり異なります。</p></div>
       <div class="ages">
-        ${AGES.map((a) => `<div class="age"><p class="num" aria-label="${a.num.replace('–', '〜')}歳ごろ">${a.num}<small>歳ごろ</small></p><h3>${a.title}</h3><ul>${a.items.map((i) => `<li>${i}</li>`).join('')}</ul><a href="#find" data-age="${a.age}">${a.num.replace('–', '〜')}歳向けのゲームを探す</a></div>`).join('')}
+        ${AGES.map((a, i) => `<div class="age"><div class="age-art" role="img" aria-label="${a.num.replace('–', '〜')}歳ごろの遊びの様子を描いたイラスト"><svg viewBox="0 0 160 120" aria-hidden="true">${window.ILLUST.age(i)}</svg></div><p class="num" aria-label="${a.num.replace('–', '〜')}歳ごろ">${a.num}<small>歳ごろ</small></p><h3>${a.title}</h3><ul>${a.items.map((i) => `<li>${i}</li>`).join('')}</ul><a href="#find" data-age="${a.age}">${a.num.replace('–', '〜')}歳向けのゲームを探す</a></div>`).join('')}
       </div>
     </section>
 
@@ -220,7 +213,7 @@ function renderHome() {
     <section class="sec" aria-labelledby="h-flow">
       <div class="sec-head"><h2 id="h-flow" class="feature-title">1回のゲームの中で使う力</h2>
         <p>多くのボードゲームは、だいたいこの流れで進みます。すべてのゲームが同じではなく、使う力もゲームによって異なります。</p></div>
-      <ol class="flow">${FLOW.map(([t, ks]) => `<li><b>${t}</b><span>${ks.map((k) => SKILLS[k].name).join('・')}</span></li>`).join('')}</ol>
+      <ol class="flow">${FLOW.map(([t, ks], i) => `<li><span class="flow-art" aria-hidden="true"><svg viewBox="0 0 160 120">${window.ILLUST.flow(i)}</svg></span><b>${t}</b><span>${ks.map((k) => SKILLS[k].name).join('・')}</span></li>`).join('')}</ol>
     </section>
 
     <section class="sec" aria-labelledby="h-picks">
@@ -228,12 +221,11 @@ function renderHome() {
       <div class="picks">
         <article class="lead-game entry-g">
           ${art(lead)}
-          <span class="type">${typeLabel(lead)}</span>
+          <div class="eg-top"><span class="type">${typeLabel(lead)}</span>${favBtn(lead, true)}</div>
           <h3><a href="#game-${lead.id}">${esc(lead.name)}</a></h3>
           <p class="meta">${metaLine(lead)}</p>
           <p>${esc(lead.summary)}</p>
           <p class="note-text">関連する力：${skillText(lead, 3)}</p>
-          ${favBtn(lead)}
         </article>
         <div>
           <ul class="index">${list.map((g) => `<li>${art(g)}<div><h4><a href="#game-${g.id}">${esc(g.name)}</a></h4><p class="meta">${typeLabel(g)} ／ ${metaLine(g)}</p><p>${esc(g.oneLine)}</p></div></li>`).join('')}</ul>
@@ -243,8 +235,11 @@ function renderHome() {
     </section>
 
     <section class="sec" aria-labelledby="h-adult">
-      <div class="sec-head"><h2 id="h-adult" class="feature-title">大人の関わり方</h2>
-        <p>大人の関わり方しだいで、遊びの経験をさらに豊かにできます。毎回すべてをする必要はありません。いちばん大切なのは、一緒に楽しむことです。</p></div>
+      <div class="adult-head">
+        <div class="sec-head"><h2 id="h-adult" class="feature-title">大人の関わり方</h2>
+          <p>大人の関わり方しだいで、遊びの経験をさらに豊かにできます。毎回すべてをする必要はありません。いちばん大切なのは、一緒に楽しむことです。</p></div>
+        <figure class="adult-art"><svg viewBox="0 0 320 160" role="img" aria-label="大人と子どもが同じテーブルでボードゲームを囲み、大人が「いま待てたね」と声をかけているイラスト">${window.ILLUST.adult()}</svg></figure>
+      </div>
       <div class="quotes">
         <div><small>遊ぶ前</small><blockquote class="say">負けても、また次があるよ。</blockquote><p>始める前に、ひとことだけ伝えます。</p></div>
         <div><small>遊んでいるとき</small><blockquote class="say">いま、待てたね。</blockquote><p>基本は見守るだけ。気づいた場面を短く言葉にします。</p></div>
@@ -470,19 +465,25 @@ function renderZukan() {
     <div class="sec">
       <div class="page-head"><h1>図鑑</h1><p>収録している${GAMES.length}タイトル。どれも、子どもと大人が一緒に遊べるゲームです。</p></div>
       <form class="sec" id="zk-form" role="search" style="gap:var(--s4)">
+        <label class="field"><span class="hint">名前・キーワード</span><input type="search" id="zk-q" value="${esc(z.q)}" placeholder="例：協力、トランプ"></label>
+        <details class="more zk-filters" id="zk-filters"><summary>条件で絞り込む（年齢・種類・力）</summary>
+        <div class="zk-inner">
         <div class="filterbar">
-          <label class="field wide"><span class="hint">名前・キーワード</span><input type="search" id="zk-q" value="${esc(z.q)}" placeholder="例：協力、トランプ"></label>
           ${selectHTML('zk-age', [['', '指定なし'], ...Array.from({ length: 10 }, (_, i) => [String(i + 3), `${i + 3}歳`])], z.age, '子どもの年齢')}
           ${selectHTML('zk-type', [['', 'すべて'], ['協力', '協力ゲーム'], ['対戦', '対戦ゲーム']], z.type, '種類')}
           ${selectHTML('zk-sort', [['age', '対象年齢の低い順'], ['time', '短い順'], ['name', '名前順']], z.sort, '並べ方')}
         </div>
-        <details class="more"${z.skills.length ? ' open' : ''}><summary>使う機会がある力でしぼりこむ</summary><div class="chips" style="padding-top:var(--s4)">${chipsHTML('zk-skill', skillItems, z.skills, 'k')}</div></details>
+        <fieldset class="field"><legend class="hint">使う機会がある力</legend><div class="chips">${chipsHTML('zk-skill', skillItems, z.skills, 'k')}</div></fieldset>
         <div class="btn-row" style="justify-content:space-between"><label class="check"><input type="checkbox" id="zk-fav"${z.fav ? ' checked' : ''}> お気に入りだけ表示</label><button type="button" class="textbtn" id="zk-reset">条件をクリア</button></div>
+        </div></details>
       </form>
     </div>
     <div id="zk-list" aria-live="polite"></div>`;
   const read = () => { Object.assign(z, { q: $('#zk-q').value.trim(), age: $('#zk-age').value, type: $('#zk-type').value, sort: $('#zk-sort').value, fav: $('#zk-fav').checked, skills: $$('input[name="zk-skill"]:checked').map((b) => b.value) }); save(); renderZukanList(); };
   const form = $('#zk-form');
+  // PCでは最初から開く。スマホでは、条件を選んでいるときだけ開く
+  const fd = $('#zk-filters');
+  if (window.innerWidth > 560 || z.age || z.type || z.skills.length || z.fav || z.sort !== 'age') fd.open = true;
   form.addEventListener('input', read); form.addEventListener('change', read); form.addEventListener('submit', (e) => e.preventDefault());
   $('#zk-reset').addEventListener('click', () => { Object.assign(z, { q: '', age: '', type: '', skills: [], fav: false, sort: 'age' }); save(); renderZukan(); });
   renderZukanList();
@@ -845,7 +846,7 @@ function renderLog() {
   };
   let body = '';
   if (!logs.length) {
-    body = `<div class="empty"><p>${all.length ? 'この条件の足あとはありません。' : 'まだ足あとはありません。'}</p>
+    body = `<div class="empty">${all.length ? '' : `<svg class="empty-art" viewBox="0 0 200 140" role="img" aria-label="ノートとペンを持ったコマのイラスト">${window.ILLUST.notebook()}</svg>`}<p>${all.length ? 'この条件の足あとはありません。' : 'まだ足あとはありません。'}</p>
       <p class="note-text">ゲームのページの「遊びの足あとを残す」から、気づいた場面や印象に残った言葉を残せます。</p><a class="btn" href="#zukan">図鑑からゲームを選ぶ</a></div>`;
   } else if (lvw.by === 'game') {
     const by = {}; logs.forEach((l) => { (by[l.game] = by[l.game] || []).push(l); });

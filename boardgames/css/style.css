@@ -183,11 +183,11 @@ textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
 
 /* ===== 図版（イラスト・写真の枠） ===== */
 .art { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; background: var(--wood); border-radius: var(--r1); overflow: hidden; }
-.art svg { width: 62%; height: 62%; }
+.art svg { width: 100%; height: 100%; display: block; }
 .art .credit { position: absolute; left: 8px; bottom: 6px; font-size: 11px; color: var(--ink-2); }
 .art.sq { aspect-ratio: 1; }
-.art.wide { aspect-ratio: 16 / 9; }
-.art.wide svg { width: 40%; height: 70%; }
+.art.wide { aspect-ratio: 4 / 3; max-width: 600px; margin-left: auto; }
+.art.wide svg { width: 100%; height: 100%; }
 figcaption { font-size: var(--fs-note); color: var(--ink-2); line-height: 1.7; margin-top: var(--s2); }
 .svg-text { fill: var(--ink); font-family: var(--f-sans); }
 .svg-muted { fill: var(--ink-2); font-family: var(--f-sans); }
@@ -236,6 +236,8 @@ figcaption { font-size: var(--fs-note); color: var(--ink-2); line-height: 1.7; m
 /* 年齢から：大きな数字で区切る */
 .ages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s6); }
 .age { display: grid; gap: var(--s2); align-content: start; border-top: 1px solid var(--ink); padding-top: var(--s4); }
+.age-art { aspect-ratio: 4 / 3; border-radius: var(--r1); overflow: hidden; margin-bottom: var(--s3); }
+.age-art svg { width: 100%; height: 100%; display: block; }
 .age .num { font-family: var(--f-serif); font-weight: 600; font-size: 40px; line-height: 1.1; font-variant-numeric: lining-nums; }
 .age .num small { font-size: 16px; font-weight: 500; margin-left: 2px; }
 .age h3 { font-size: 17px; font-weight: 700; }
@@ -260,6 +262,12 @@ figcaption { font-size: var(--fs-note); color: var(--ink-2); line-height: 1.7; m
 .flow li { position: relative; display: grid; gap: 6px; align-content: start; padding: var(--s5) var(--s4) 0 0; counter-increment: step; border-top: 2px solid var(--ink); }
 .flow li::before { content: counter(step); position: absolute; top: -13px; left: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
 .flow b { font-size: 16px; line-height: 1.5; }
+.flow-art { display: block; aspect-ratio: 4 / 3; border-radius: var(--r1); overflow: hidden; margin-bottom: var(--s2); }
+.flow-art svg { width: 100%; height: 100%; display: block; }
+@media (max-width: 860px) {
+  .flow li { grid-template-columns: 88px minmax(0, 1fr); column-gap: var(--s4); align-items: start; }
+  .flow-art { grid-row: span 2; margin: 0; }
+}
 .flow span { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
 @media (max-width: 860px) {
   .flow { grid-template-columns: minmax(0, 1fr); }
@@ -273,13 +281,13 @@ figcaption { font-size: var(--fs-note); color: var(--ink-2); line-height: 1.7; m
 .lead-game { display: grid; gap: var(--s3); }
 .lead-game h3 { font-size: 26px; }
 .lead-game .art { aspect-ratio: 3 / 2; }
-.lead-game .art svg { width: 42%; height: 62%; }
+.lead-game .art svg { width: 100%; height: 100%; }
 .lead-game h3 a { color: var(--ink); text-decoration: none; }
 .lead-game h3 a:hover { text-decoration: underline; }
 .index { list-style: none; padding: 0; border-top: 1px solid var(--ink); }
 .index li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--s4); padding: var(--s4) 0; border-bottom: 1px solid var(--line); align-items: center; }
 .index .art { aspect-ratio: 1; }
-.index .art svg { width: 66%; height: 66%; }
+.index .art svg { width: 100%; height: 100%; }
 .index h4 a { color: var(--ink); text-decoration: none; }
 .index h4 a:hover { text-decoration: underline; }
 .index p { font-size: 14px; color: var(--ink-2); line-height: 1.65; }
@@ -287,6 +295,10 @@ figcaption { font-size: var(--fs-note); color: var(--ink-2); line-height: 1.7; m
 @media (max-width: 560px) { .index li { grid-template-columns: 76px minmax(0, 1fr); gap: var(--s3); } }
 
 /* 引用（声かけ） */
+.adult-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: var(--s6); align-items: end; }
+.adult-art svg { width: 100%; height: auto; display: block; border-radius: var(--r1); }
+@media (max-width: 760px) { .adult-head { grid-template-columns: minmax(0, 1fr); gap: var(--s4); } }
+.empty-art { width: 200px; max-width: 100%; height: auto; border-radius: var(--r1); }
 .quotes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s6); }
 .quotes > div { display: grid; gap: var(--s2); align-content: start; }
 .quotes small { font-size: var(--fs-note); color: var(--ink-2); }
@@ -303,7 +315,7 @@ blockquote.say { font-family: var(--f-serif); font-size: 19px; line-height: 1.7;
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: var(--s7) var(--s5); }
 @media (max-width: 560px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6) var(--s4); } }
 .entry-g { position: relative; display: grid; gap: var(--s2); align-content: start; }
-.entry-g .art { margin-bottom: var(--s2); }
+.entry-g .art { margin-bottom: 0; }
 .entry-g .type { font-size: var(--fs-note); color: var(--ink-2); }
 .entry-g h3 { font-size: 19px; line-height: 1.4; }
 .entry-g h3 a { color: var(--ink); text-decoration: none; }
@@ -374,7 +386,12 @@ details.more[open] > summary::before { content: "－"; }
 @media (max-width: 760px) { .summary-bar { bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); } }
 
 /* ===== 図鑑の絞り込み ===== */
-.filterbar { display: grid; grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); gap: var(--s3); align-items: end; }
+.filterbar { display: grid; grid-template-columns: repeat(3, minmax(0, 14em)); gap: var(--s3); align-items: end; }
+.zk-inner { display: grid; gap: var(--s4); padding-top: var(--s4); }
+@media (min-width: 561px) { details.more.zk-filters > summary { display: none; } .zk-inner { padding-top: 0; } #zk-form > .field { max-width: 36em; } }
+.eg-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); min-height: 44px; }
+.eg-top .fav { position: relative; z-index: 2; width: 40px; height: 40px; }
+@media (pointer: coarse) { .eg-top .fav { width: 44px; height: 44px; } }
 @media (max-width: 760px) { .filterbar { grid-template-columns: repeat(2, minmax(0, 1fr)); } .filterbar .wide { grid-column: 1 / -1; } }
 
 /* ===== ゲーム詳細（特集記事） ===== */
