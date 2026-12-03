@@ -54,13 +54,18 @@ function fillUnits() {
   fillUnitOptions();
 }
 
-function fillUnitOptions() {
-  const u = unitById[unitSel.value];
-  const ok = u && ready(u.id);
+function syncSubmitAvailability() {
+  const unit = unitById[unitSel.value];
+  const ok = unit && (mode === "set" ? themesOf(unit.id) : generatorsOf(unit.id)).length > 0;
   form.querySelector("button[type=submit]").disabled = !ok;
   const why = $("#why-disabled");
   why.hidden = !!ok;
-  why.textContent = ok ? "" : "この学年・単元の問題はまだ準備中です。上の一覧で選べるものから作れます。";
+  why.textContent = ok ? "" : mode === "set" ? "この単元の大問は準備中です。" : "この単元の小問練習は準備中です。";
+}
+
+function fillUnitOptions() {
+  const u = unitById[unitSel.value];
+  syncSubmitAvailability();
   fillThemes(u);
   fillSingle(u);
   syncDev();
@@ -172,6 +177,7 @@ form.querySelectorAll(".tab").forEach((b) => b.addEventListener("click", () => {
   closeGraph();
   results[mode] = { nodes: [...list.childNodes], summary: summary.innerHTML, shown: !$("#result").hidden };
   mode = b.dataset.mode;
+  syncSubmitAvailability();
   form.querySelectorAll(".tab").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
   $("#set-opts").hidden = mode !== "set";
   $("#single-opts").hidden = mode !== "single";

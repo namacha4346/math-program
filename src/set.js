@@ -14,9 +14,9 @@ const ALL_FORMATS = FORMATS.map((f) => f.id);
 //   formats: 使ってよい出題形式, spread: 形式をなるべくばらけさせるか
 //   avoid: { items: Set<小問id>, formats: Map<形式, 使った回数> }（前の大問で使ったもの）
 //   fixed: [{ id, format, variant }]（類題で小問と形式をそのまま使うとき）
-export function makeSet(theme, opts, seed = newSeed()) {
+export function makeSet(theme, opts, seed = newSeed(), { context, difficulty } = {}) {
   const r = rng(seed);
-  const ctx = theme.build(r);
+  const ctx = context ?? theme.build(r);
   const allowed = opts.formats?.length ? opts.formats : ALL_FORMATS;
   const avoid = opts.avoid || { items: new Set(), formats: new Map() };
 
@@ -43,14 +43,20 @@ export function makeSet(theme, opts, seed = newSeed()) {
     chosen = [];
   } else {
     const n = Math.min(opts.n, cands.length);
-    const sel = selectItems(cands, n, opts.T, opts.target, r, { avoid: avoid.items });
-    chosen = assignFormats(sel.items, opts, avoid, r);
+    if (difficulty) {
+      chosen = chooseDirectional(cands, n, opts, difficulty);
+    } else {
+      const sel = selectItems(cands, n, opts.T, opts.target, r, { avoid: avoid.items });
+      chosen = assignFormats(sel.items, opts, avoid, r);
+    }
   }
   chosen.sort((u, w) => u.pick.b - w.pick.b);
 
   const subs = chosen.map((c) => ({
     id: c.id,
     name: c.name,
+    similarKey: c.sub.similarKey,
+    numericVariation: c.sub.numericVariation,
     b: c.pick.b,
     p: pCorrect(opts.T, c.pick.b),
     ...applyFormat(c.sub, c.pick.format, r, c.pick.variant),
@@ -97,6 +103,16 @@ export function makeSetBatch(themes, opts, count, nextSeed = newSeed) {
       set = candidate;
       if (!seenContexts.has(candidate.ctxKey)) break;
     }
+    if (!set && theme.proofContexts && opts.formats?.length === 1 && opts.formats[0] === "proof") {
+      const seed = nextSeed();
+      for (const context of theme.proofContexts(theme.build(rng(seed)))) {
+        const candidate = makeSet(theme, { ...opts, avoid }, seed, { context });
+        if (candidate.subs.length && !seenPrompts.has(candidate.promptKey)) {
+          set = candidate;
+          break;
+        }
+      }
+    }
     if (!set) continue;
 
     sets.push(set);
@@ -113,6 +129,7 @@ export function makeSetBatch(themes, opts, count, nextSeed = newSeed) {
 // 類題の表示と一致するよう、整数パーセントで難しさを比較する。
 export function makeSimilarSet(theme, original, action, seed = newSeed()) {
   const same = action === "same";
+  if (same && original.subs.every(({ numericVariation }) => numericVariation === false)) return null;
   const direction = action === "easier" ? 1 : -1;
   const shift = (value) => Math.min(0.95, Math.max(0.05, value + direction * 0.15));
   const { target } = original.opts;
@@ -130,14 +147,53 @@ export function makeSimilarSet(theme, original, action, seed = newSeed()) {
     if (same) {
       const keepsFormat = fixed.length === candidate.subs.length && fixed.every(({ id, format, variant }, i) => {
         const sub = candidate.subs[i];
-        return sub.id === id && sub.format === format && sub.variant === variant;
+        return sub.id === id && sub.format === format && sub.variant === variant
+          && sub.similarKey === original.subs[i].similarKey;
       });
       if (keepsFormat && candidate.promptKey !== original.promptKey) return candidate;
     } else if (candidate.subs.length && direction * (Math.round(candidate.mean * 100) - originalRate) > 0) {
       return candidate;
     }
   }
-  return null;
+  if (same) return null;
+  const candidate = makeSet(theme, opts, seed, { difficulty: { direction, originalRate } });
+  return candidate.subs.length ? candidate : null;
+}
+
+// 各小問の形式を含めた上限（または下限）から、希望の方向に動けるかを確かめる。
+// 可能なら、候補を一つずつ交換して目標との差を縮める。
+function chooseDirectional(cands, n, { T, target }, { direction, originalRate }) {
+  const each = Array.isArray(target) ? [...target].sort((a, b) => b - a) : null;
+  const choices = cands.map((item) => item.opts.map((pick) => ({ ...item, pick, p: pCorrect(T, pick.b) })));
+  let best = choices.map((items) => items.reduce((a, b) => direction * (b.p - a.p) > 0 ? b : a))
+    .sort((a, b) => direction * (b.p - a.p)).slice(0, n);
+  const valid = (items) => direction * (Math.round(avg(items.map(({ p }) => p)) * 100) - originalRate) > 0;
+  if (!valid(best)) return [];
+  const score = (items) => {
+    const ps = items.map(({ p }) => p).sort((a, b) => b - a);
+    return each ? avg(ps.map((p, i) => Math.abs(p - each[i]))) : Math.abs(avg(ps) - target);
+  };
+  let bestScore = score(best);
+  for (let pass = 0; pass < n; pass++) {
+    let next = best;
+    for (const [i, item] of best.entries()) {
+      for (const options of choices) {
+        if (options[0].id !== item.id && best.some(({ id }) => id === options[0].id)) continue;
+        for (const replacement of options) {
+          const trial = best.with(i, replacement);
+          if (!valid(trial)) continue;
+          const gap = score(trial);
+          if (gap < bestScore - 1e-12) {
+            bestScore = gap;
+            next = trial;
+          }
+        }
+      }
+    }
+    if (next === best) break;
+    best = next;
+  }
+  return best;
 }
 
 // 選んだ小問に出題形式を割り当てる。割り当て方を調べ、
