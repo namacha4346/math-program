@@ -2,17 +2,45 @@
   "units": {
     "m1-2": {
       "updated": "2026-12-03",
-      "revision": "",
+      "revision": "38400f2",
       "checks": {
-        "math": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test で「三角比の値と相互関係」9問×300設定を、答えの TeX を数値に直して Math.sin・二分法と照合。2026-12-03 追加の「正弦定理・余弦定理で三角形を解く」8問×300設定は、座標で三角形を作図して辺・角・外接円の半径を測り照合（全件合格）。" },
-        "formats": { "state": "pending", "note": "Claude の確認のみ（未点検）：形式変換を両テーマの小問×60設定で点検（変換し残し・空欄の答えの再掲なし）。正弦定理・余弦定理の誤り指摘の会話文は文面を目で確認。" },
-        "similar": { "state": "pending", "note": "未点検。" },
-        "batch": { "state": "pending", "note": "未点検。" },
-        "browser": { "state": "pending", "note": "Claude の確認のみ（未点検）：「三角比の値と相互関係」はローカルの Chromium で5大問×9小問を6回作成し、KaTeX の表示エラー0件。「正弦定理・余弦定理」はブラウザ未確認（Node の KaTeX で 300 設定の数式 42,300 個を描画しエラー0件）。印刷は未確認。" },
-        "regression": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test 全件合格（ChatGPT の回帰テストを含む）。" },
-        "release": { "state": "pending", "note": "未点検。" }
+        "math": {
+          "state": "pass",
+          "note": "補角・余角の修正式を720条件で直接評価し、表示された解答と照合。正弦定理・余弦定理の数値問題443条件は前回点検で独立計算と一致。"
+        },
+        "formats": {
+          "state": "pass",
+          "note": "空欄の答えの再掲、証明の空欄、記述理由と解説・配点の対応を修正し、回帰テストで確認。両テーマともグラフなし。"
+        },
+        "similar": {
+          "state": "pass",
+          "note": "証明の内容を維持し、数値を変えられないときに案内。難度変更で実在候補を見落とした2例を回帰テストで確認。"
+        },
+        "batch": {
+          "state": "pass",
+          "note": "証明のみの一括生成で、既知の異なる証明4題を出せることを再現条件とChromiumで確認。"
+        },
+        "browser": {
+          "state": "pass",
+          "note": "Chromiumで未対応モードのボタン無効化、証明の一括生成と類題案内を確認。印刷は前回点検でA4のPDFを確認済み。実機・別ブラウザ・本番ログイン後の操作は未確認。"
+        },
+        "regression": {
+          "state": "pass",
+          "note": "回帰テスト6件を追加。npm test全件通過。"
+        },
+        "release": {
+          "state": "pending",
+          "note": "作業ブランチで再確認済み。公開反映と配信ファイルの確認待ち。"
+        }
       },
-      "issues": []
+      "issues": [
+        {
+          "title": "三角比の設問・解説・類題と生成操作の修正",
+          "state": "release",
+          "note": "前回と今回の指摘を修正し、ローカルのテストとChromiumで確認済み。",
+          "commit": "38400f2"
+        }
+      ]
     },
     "m1-3": {
       "updated": "2026-12-02",
