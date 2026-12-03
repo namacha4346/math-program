@@ -1,0 +1,212 @@
+{
+ "size": [
+  64,
+  48
+ ],
+ "sprites": {
+  "die3": [
+   "..OOOOOOOO.",
+   ".OppppppqO.",
+   "OpppOpppqOO",
+   "OOOOOOOOOmO",
+   "OqqqqqqqqOm",
+   "OqOqqqqOqOm",
+   "OqqqqqqqqOm",
+   "OqqqqOqqqOm",
+   "OqqqqqqqqOm",
+   "OqOqqqqOqOm",
+   "OmmmmmmmmOO",
+   ".OOOOOOOOO."
+  ],
+  "tree": [
+   "........OOOOO.........",
+   ".....OOOgggGGOO.......",
+   "....OggGGGGGGGGO......",
+   "...OgGGGGRRGgggGOO....",
+   "..OgGGGGGRSgGGGGGGO...",
+   "..OGGHHGGGGGGGyYGGGO..",
+   ".OgGGbBHGGGGHHYZGGGGO.",
+   ".OGgGBCGHHHGGGGGGgGHO.",
+   ".OGGgGGGGGGRRGGGgGGHO.",
+   "OGGGGHHGGGGRSHHGGGHHHO",
+   "OGGyYGGHGGGGGGGHGGGHHO",
+   "OGGYZGGGHHGGGbBGHHHHHO",
+   ".OGGGGGGGGHHGBCGGHHHHO",
+   ".OHGGGGGGGGGGGGGHHHHO.",
+   "..OHHGGGGGGGGGHHHHOO..",
+   "...OOHHHHHHHHHHOOO....",
+   "......OOOOTtOOO.......",
+   ".........OTtO.........",
+   ".........OTtO.........",
+   ".........OTtO.........",
+   "........OTTttO........",
+   ".......OOOOOOOO......."
+  ],
+  "basket": [
+   ".OOOOOOOOOOOOOO.",
+   "OyyyyyyyyyyyyyyO",
+   "OYZYZYZYZYZYZYZO",
+   ".OYZYZYZYZYZYZO.",
+   ".OZYZYZYZYZYZYO.",
+   "..OYZYZYZYZYZO..",
+   "..OZZZZZZZZZZO..",
+   "...OOOOOOOOOO..."
+  ],
+  "fruitR": [
+   ".OO.",
+   "OrRO",
+   "ORSO",
+   ".OO."
+  ],
+  "fruitY": [
+   ".OO.",
+   "OyYO",
+   "OYZO",
+   ".OO."
+  ],
+  "fruitB": [
+   ".OO.",
+   "ObBO",
+   "OBCO",
+   ".OO."
+  ],
+  "card": [
+   ".OOOOOOOOOO.",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OppppppppqqO",
+   "OqqqqqqqqmmO",
+   ".OOOOOOOOOO."
+  ],
+  "meepleG": [
+   "....OOOO....",
+   "...OggGGO...",
+   "...OgGGGO...",
+   "...OGGGHO...",
+   ".OOOGGGHOOO.",
+   "OggGGGGGGHHO",
+   "OgGGGGGGGHHO",
+   ".OOOGGGGHOO.",
+   "...OGGGGGHO.",
+   "...OGGGGHHO.",
+   "..OGGGOGHHO.",
+   "..OGGO.OGHO.",
+   ".OGGHO.OGHHO",
+   ".OOOO...OOOO"
+  ],
+  "meepleR": [
+   "....OOOO....",
+   "...OrrRRO...",
+   "...OrRRRO...",
+   "...ORRRSO...",
+   ".OOORRRSOOO.",
+   "OrrRRRRRRSSO",
+   "OrRRRRRRRSSO",
+   ".OOORRRRSOO.",
+   "...ORRRRRSO.",
+   "...ORRRRSSO.",
+   "..ORRRORSSO.",
+   "..ORRO.ORSO.",
+   ".ORRSO.ORSSO",
+   ".OOOO...OOOO"
+  ],
+  "meepleB": [
+   "....OOOO....",
+   "...ObbBBO...",
+   "...ObBBBO...",
+   "...OBBBCO...",
+   ".OOOBBBCOOO.",
+   "ObbBBBBBBCCO",
+   "ObBBBBBBBCCO",
+   ".OOOBBBBCOO.",
+   "...OBBBBBCO.",
+   "...OBBBBCCO.",
+   "..OBBBOBCCO.",
+   "..OBBO.OBCO.",
+   ".OBBCO.OBCCO",
+   ".OOOO...OOOO"
+  ],
+  "meepleY": [
+   "....OOOO....",
+   "...OyyYYO...",
+   "...OyYYYO...",
+   "...OYYYZO...",
+   ".OOOYYYZOOO.",
+   "OyyYYYYYYZZO",
+   "OyYYYYYYYZZO",
+   ".OOOYYYYZOO.",
+   "...OYYYYYZO.",
+   "...OYYYYZZO.",
+   "..OYYYOYZZO.",
+   "..OYYO.OYZO.",
+   ".OYYZO.OYZZO",
+   ".OOOO...OOOO"
+  ]
+ },
+ "glyphs": {
+  "カ": [
+   "..O..",
+   "OOOOO",
+   "..O.O",
+   ".O..O",
+   ".O..O",
+   "O...O",
+   "..OO."
+  ],
+  "レ": [
+   "O....",
+   "O....",
+   "O....",
+   "O....",
+   "O...O",
+   "O..O.",
+   "OOO.."
+  ],
+  "ー": [
+   ".....",
+   ".....",
+   ".....",
+   "OOOOO",
+   ".....",
+   ".....",
+   "....."
+  ],
+  "ゼ": [
+   ".O.O.O",
+   ".O....",
+   "OOOOO.",
+   ".O..O.",
+   ".O.O..",
+   ".O....",
+   "..OOO."
+  ],
+  "リ": [
+   "O...O",
+   "O...O",
+   "O...O",
+   "O...O",
+   "....O",
+   "...O.",
+   "..O.."
+  ],
+  "？": [
+   ".OOO.",
+   "O...O",
+   "....O",
+   "...O.",
+   "..O..",
+   ".....",
+   "..O.."
+  ]
+ }
+}
