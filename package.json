@@ -4,7 +4,7 @@
   "type": "module",
   "description": "小学校〜高校の数学の問題・解説・類題を自動で作るアプリ",
   "scripts": {
-    "test": "node --test tests/quadratic-regressions.test.mjs tests/similar.test.mjs && node tests/m1-3.test.mjs && node tests/sets.test.mjs",
+    "test": "node --test tests/quadratic-regressions.test.mjs tests/similar.test.mjs tests/trig-regressions.test.mjs && node tests/m1-3.test.mjs && node tests/sets.test.mjs",
     "docs": "node scripts/build-curriculum-doc.mjs",
     "start": "python3 -m http.server 8000",
     "set-password": "node scripts/set-password.mjs"

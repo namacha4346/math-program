@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { applyFormat } from "../src/formats.js";
+import { rng } from "../src/lib/rng.js";
+import { makeSet, makeSetBatch, makeSimilarSet } from "../src/set.js";
+import { themeById } from "../src/sets/index.js";
+
+const trig = themeById("m1-2-set-trig");
+const laws = themeById("m1-2-set-laws");
+function question(theme, id, seed, format, variant) {
+  const item = theme.items.find((candidate) => candidate.id === id);
+  return applyFormat(item.make(theme.build(rng(seed))), format, rng(seed), variant);
+}
+
+test("補角・余角の複合式は係数がマイナス1でも括弧を付ける", () => {
+  for (const seed of [4, 9]) {
+    const q = question(trig, "complement", seed, "normal");
+    assert.match(q.question, / - \\left\(\\(?:sin|cos) .+ [+-] \\(?:sin|cos) .+\\right\)\$$/);
+  }
+});
+
+test("三角比の穴埋め・会話文で既知の値を空欄にせず、短い答えも再掲しない", () => {
+  for (const format of ["fill", "dialogue"]) {
+    const sym = question(trig, "sym-diff", 1, format, "fill");
+    assert.equal(sym.blocks.filter(({ text }) => text.includes("\\boxed{\\text{イ}}")).length, 2);
+    assert.ok(!sym.blocks.some(({ text }) => text.includes("\\sin \\theta - \\cos \\theta > 0")));
+    const comp = question(trig, "complement", 1, format, "fill");
+    assert.doesNotMatch(comp.answer, /[ア-コ]：\$1\$/);
+    for (const [seed, visible] of [[1, "\\frac{1}{\\cos \\theta}"], [3, "2"]]) {
+      const proof = question(trig, "identity-proof", seed, format, "fill");
+      assert.ok(!proof.answer.includes(`：$${visible}$`));
+    }
+    const range = question(laws, "obtuse-range", 1, format, "fill");
+    assert.ok(range.blocks.at(-1).text.includes("\\boxed{\\text{ア}} < x <"));
+    assert.doesNotMatch(range.blocks.at(-1).text, /\$1 < x </);
+  }
+});
+
+test("記述の理由に対して、その理由を解説し、作図を指示する", () => {
+  const sign = question(trig, "obtuse-others", 1, "written", "why");
+  assert.match(sign.steps.map(({ text }) => text).join(""), /第2象限/);
+  assert.doesNotMatch(sign.steps.map(({ text }) => text).join(""), /tan/);
+  const drawing = question(laws, "ambiguous", 1, "written", "why");
+  assert.match(drawing.question, /図をかき/);
+  assert.match(drawing.steps.map(({ text }) => text).join(""), /半直線と2点で交わる/);
+  const proof = question(laws, "shape-proof", 4, "proof");
+  assert.ok(!proof.rubric.some(({ text }) => /\$u\^2/.test(text)));
+  assert.match(question(trig, "equation", 5, "normal").steps[1].text, /上半平面に向かう半直線/);
+});
+
+test("数値のない証明を別の証明に取り替えない", () => {
+  for (const [theme, seed] of [[trig, 1], [laws, 3]]) {
+    const original = makeSet(theme, { n: 3, T: 55, target: 0.6, formats: ["proof"] }, seed);
+    assert.equal(makeSimilarSet(theme, original, "same", seed + 1), null);
+  }
+});
+
+test("候補のある難度変更は、目標が元の問題に近すぎても作成できる", () => {
+  for (const [theme, T, target, action, direction] of [
+    [trig, 55, 0.1, "easier", 1],
+    [laws, 35, 0.6, "harder", -1],
+  ]) {
+    const original = makeSet(theme, { n: 2, T, target, formats: ["normal"] }, 1);
+    const similar = makeSimilarSet(theme, original, action, 101);
+    assert.ok(similar);
+    assert.equal(similar.subs.length, 2);
+    assert.ok(similar.subs.every(({ format }) => format === "normal"));
+    assert.ok(direction * (Math.round(similar.mean * 100) - Math.round(original.mean * 100)) > 0);
+  }
+});
+
+test("証明だけの一括生成では乱数で見つからない既知の候補を補う", () => {
+  let seed = 45;
+  const sets = makeSetBatch([trig], { n: 3, T: 55, target: 0.6, formats: ["proof"] }, 5, () => seed++);
+  assert.equal(sets.length, 4);
+  assert.equal(new Set(sets.map(({ promptKey }) => promptKey)).size, 4);
+});
