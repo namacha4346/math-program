@@ -23,11 +23,18 @@ const skillText = (g, n = 2) => topSkills(g, n).map(([k]) => SKILLS[k].name).joi
 const HEART = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.6S2 10 2 5.9C2 4 3.4 2.6 5.2 2.6c1.2 0 2.2.6 2.8 1.6.6-1 1.6-1.6 2.8-1.6C12.6 2.6 14 4 14 5.9c0 4.1-6 7.7-6 7.7z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
 /* ゲームのイラスト（写真が用意できるまでの図版。js/illust.js で描いている） */
+/* ドット絵（64×48）。boardgames/pixel/make_pixel_games.py で作る */
+const PIXEL = new Set(['firstorchard', 'orchard', 'animalupon', 'hootowl', 'dobblekids', 'doubutsu', 'shinkei', 'nanja', 'rhino', 'shichi', 'sugoroku',
+  'dobble', 'jenga', 'dixitkids', 'blokus', 'ghost', 'vulture', 'cockroach', 'mind', 'ito', 'dixit', 'hanabi', 'pandemic', 'nimmt', 'dancing', 'catan', 'splendor']);
 function art(g, cls = '') {
   const I = window.ILLUST;
   const inner = I.game(g.id) || I.parts(g.parts, gc(topSkills(g, 1)[0][0]));
   const fit = cls.includes('sq') ? 'slice' : 'meet';
-  return `<div class="art ${cls}" role="img" aria-label="${esc(g.name)}で遊んでいる場面を描いたイラスト（実際の商品ではありません）"><svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">${inner}</svg>${cls.includes('wide') ? '<span class="credit" aria-hidden="true">イラスト（実際の商品ではありません）</span>' : ''}</div>`;
+  const label = `${esc(g.name)}で遊んでいる場面を描いたドット絵（実際の商品ではありません）`;
+  const pic = PIXEL.has(g.id)
+    ? `<img class="pixel" src="img/pixel/${g.id}.png" width="64" height="48" alt="" decoding="async" loading="lazy">`
+    : `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid ${fit}" aria-hidden="true">${inner}</svg>`;
+  return `<div class="art ${cls}" role="img" aria-label="${label}">${pic}${cls.includes('wide') ? '<span class="credit" aria-hidden="true">イラスト（実際の商品ではありません）</span>' : ''}</div>`;
 }
 
 /* ===== 保存（このブラウザの中だけ） ===== */
