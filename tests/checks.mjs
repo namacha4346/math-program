@@ -50,6 +50,74 @@ export function texNum(s) {
   return sg * (f ? atom(f[1]) / atom(f[2]) : atom(t));
 }
 
+// 「3 + \sqrt{7}」「4\sqrt{3} - 2」のような和・差の TeX を数値に直す（各項は texNum で読む）
+export function texSum(s) {
+  const parts = [];
+  let depth = 0, cur = "";
+  for (const ch of String(s).trim()) {
+    if (ch === "{") depth++;
+    if (ch === "}") depth--;
+    if (depth === 0 && (ch === "+" || ch === "-") && cur.trim() !== "") { parts.push(cur); cur = ch === "-" ? "-" : ""; continue; }
+    cur += ch;
+  }
+  parts.push(cur);
+  return parts.reduce((t, x) => t + texNum(x.replace(/^-\s*/, "-")), 0);
+}
+
+// --- 三角形（m1-2）：与えられた辺・角から座標で三角形を作図し、辺・角・外接円の半径を測る ---
+const dist = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]);
+function measure(P) {
+  const side = [dist(P[1], P[2]), dist(P[2], P[0]), dist(P[0], P[1])];
+  const ang = [0, 1, 2].map((i) => {
+    const u = [P[(i + 1) % 3][0] - P[i][0], P[(i + 1) % 3][1] - P[i][1]];
+    const v = [P[(i + 2) % 3][0] - P[i][0], P[(i + 2) % 3][1] - P[i][1]];
+    return (Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1])) * 180) / Math.PI;
+  });
+  // 外接円の中心：3頂点から等距離の点（連立1次方程式）
+  const [[ax, ay], [bx, by], [cx, cy]] = P;
+  const d = 2 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by));
+  const s2 = (x, y) => x * x + y * y;
+  const ux = (s2(ax, ay) * (by - cy) + s2(bx, by) * (cy - ay) + s2(cx, cy) * (ay - by)) / d;
+  const uy = (s2(ax, ay) * (cx - bx) + s2(bx, by) * (ax - cx) + s2(cx, cy) * (bx - ax)) / d;
+  return { a: side[0], b: side[1], c: side[2], A: ang[0], B: ang[1], C: ang[2], R: dist(P[0], [ux, uy]) };
+}
+// given のキー：a, b, c（辺）、A, B, C（度）。条件を満たす三角形の頂点 [A, B, C] の座標をすべて返す
+function buildTriangles(g) {
+  const s = ["a", "b", "c"].map((k) => g[k]), an = ["A", "B", "C"].map((k) => g[k]);
+  const known = (x) => x !== undefined;
+  const dir = (t) => [Math.cos(rad(t)), Math.sin(rad(t))];
+  if (an.filter(known).length === 2) an[an.findIndex((x) => !known(x))] = 180 - an.filter(known).reduce((u, v) => u + v, 0);
+  const out = [];
+  if (an.every(known)) {
+    // 1辺と両端の角：両端から半直線を引いて交点を求める
+    const j = s.findIndex(known), p = (j + 1) % 3, q = (j + 2) % 3;
+    const [c1, s1] = dir(an[p]), [c2, s2] = dir(an[q]);
+    // t (c1, s1) = (s_j, 0) + u (−c2, s2)
+    const det = c1 * s2 + s1 * c2;
+    const t = (s[j] * s2) / det;
+    const P = []; P[p] = [0, 0]; P[q] = [s[j], 0]; P[j] = [t * c1, t * s1];
+    out.push(P);
+  } else if (s.every(known)) {
+    // 3辺：B を原点、C を x 軸上に置き、A を B 中心の円周上で動かして |AC| = b となる点を探す
+    const phis = solveIn((f) => dist([s[2] * Math.cos(f), s[2] * Math.sin(f)], [s[0], 0]) - s[1], 0, Math.PI);
+    for (const f of phis) out.push([[s[2] * Math.cos(f), s[2] * Math.sin(f)], [0, 0], [s[0], 0]]);
+  } else {
+    const i = an.findIndex(known), j = (i + 1) % 3, k = (i + 2) % 3;
+    const [ci, si] = dir(an[i]);
+    if (known(s[j]) && known(s[k])) {
+      // 2辺とその間の角
+      const P = []; P[i] = [0, 0]; P[k] = [s[j], 0]; P[j] = [s[k] * ci, s[k] * si]; out.push(P);
+    } else {
+      // 2辺とその間にない角：角の頂点から半直線上を動かして、向かいの辺の長さになる点を探す
+      const [adj, far, move] = known(s[j]) ? [s[j], k, j] : [s[k], j, k];
+      const lim = s[i] + adj + 1;
+      const ts = solveIn((t) => dist([t * ci, t * si], [adj, 0]) - s[i], 0, lim, 20000);
+      for (const t of ts) { const P = []; P[i] = [0, 0]; P[far] = [adj, 0]; P[move] = [t * ci, t * si]; out.push(P); }
+    }
+  }
+  return out.map(measure);
+}
+
 // 区間 (a, b) で g(x) = 0 となる x をすべて求める（細かく区切って符号の変化・ほぼ0の点を探し、二分法）
 function solveIn(g, a, b, N = 3600) {
   const out = [];
@@ -259,6 +327,47 @@ export const checks = {
     for (let d = c.range[0] + 0.7; d < c.range[1]; d += 1.3) {
       const th = rad(d);
       near(c.lhs(Math.sin(th), Math.cos(th)), c.rhs(Math.sin(th), Math.cos(th)), `恒等式 θ=${d}`, 1e-6);
+    }
+  },
+  triangle(c) {
+    const tris = buildTriangles(c.given);
+    for (const [k, w] of Object.entries(c.want)) {
+      if (k === "max") {
+        for (const t of tris) assert.ok(["A", "B", "C"].every((x) => t[w] >= t[x] - 1e-9), `${w} が最も大きい角`);
+      } else if (Array.isArray(w)) {
+        assert.equal(tris.length, w.length, `${k} の値の個数（三角形の個数）`);
+        const got = tris.map((t) => t[k]).sort((u, v) => u - v), exp = w.map(texSum).sort((u, v) => u - v);
+        got.forEach((g, i) => near(exp[i], g, `${k} の値`, 1e-6));
+      } else {
+        assert.equal(tris.length, 1, "三角形がただ1つに決まる");
+        near(typeof w === "number" ? w : texSum(w), tris[0][k], `${k} の値`, 1e-6);
+      }
+    }
+  },
+  obtuseRange(c) {
+    // 3辺の長さが x, x+p, x+q のとき、三角形ができて鈍角があるかを、x を細かく動かして調べる
+    const lo = texSum(c.lo), hi = texSum(c.hi);
+    const obtuse = (x) => {
+      const s = [x, x + c.p, x + c.q].sort((u, v) => u - v);
+      if (s[2] >= s[0] + s[1]) return false;
+      // 最も長い辺を直径とする円の内側に頂点がある ⇔ 鈍角（座標で作図して確かめる）
+      const [A, B] = [[0, 0], [s[2], 0]];
+      const u = (s[2] ** 2 + s[0] ** 2 - s[1] ** 2) / (2 * s[2]);
+      const C = [u, Math.sqrt(Math.max(0, s[0] ** 2 - u * u))];
+      return dist(C, [s[2] / 2, 0]) < s[2] / 2 - 1e-12 && dist(C, A) > 0 && dist(C, B) > 0;
+    };
+    for (let x = 0.0031; x < hi * 1.5 + 3; x += 0.0073) {
+      if (Math.abs(x - lo) < 1e-6 || Math.abs(x - hi) < 1e-6) continue;
+      assert.equal(obtuse(x), x > lo && x < hi, `x = ${x} で鈍角三角形かどうか`);
+    }
+    for (const [x, want] of [[lo + 1e-6, true], [lo - 1e-6, false], [hi - 1e-6, true], [hi + 1e-6, false]]) assert.equal(obtuse(x), want, `端の近く x = ${x}`);
+  },
+  triShape(c) {
+    // 結論を満たす三角形では条件の式が成り立ち、結論から離れた三角形では成り立たない
+    for (let t = 0.013; t < 1; t += 0.017) near(c.resid(c.on(t)), 0, "結論を満たす三角形で条件が成り立つ", 1e-9);
+    for (let A = 1.3; A < 178; A += 2.1) for (let B = 0.9; A + B < 179; B += 2.3) {
+      const ang = [A, B, 180 - A - B].map(rad);
+      if (Math.abs(c.goal(ang)) > 0.02) assert.ok(Math.abs(c.resid(ang)) > 1e-5, `A=${A}, B=${B} では条件が成り立たないはず`);
     }
   },
   area(c) {

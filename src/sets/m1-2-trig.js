@@ -374,4 +374,5 @@ const trigTheme = {
   ],
 };
 
+export { sqrtParts, R, special, deg };
 export default [trigTheme];

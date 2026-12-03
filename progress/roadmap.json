@@ -44,15 +44,15 @@
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "正弦定理・余弦定理で三角形を解く",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-03"
  },
  {
   "no": 3,
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "三角形の面積と内接円",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

@@ -1,14 +1,14 @@
 {
   "units": {
     "m1-2": {
-      "updated": "2026-12-02",
+      "updated": "2026-12-03",
       "revision": "",
       "checks": {
-        "math": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test で大問の小問9問×300設定を、答えの TeX を数値に直して Math.sin・二分法と照合（全件合格）。" },
-        "formats": { "state": "pending", "note": "Claude の確認のみ（未点検）：形式変換を9問×60設定で点検（変換し残し・空欄の答えの再掲なし）。" },
+        "math": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test で「三角比の値と相互関係」9問×300設定を、答えの TeX を数値に直して Math.sin・二分法と照合。2026-12-03 追加の「正弦定理・余弦定理で三角形を解く」8問×300設定は、座標で三角形を作図して辺・角・外接円の半径を測り照合（全件合格）。" },
+        "formats": { "state": "pending", "note": "Claude の確認のみ（未点検）：形式変換を両テーマの小問×60設定で点検（変換し残し・空欄の答えの再掲なし）。正弦定理・余弦定理の誤り指摘の会話文は文面を目で確認。" },
         "similar": { "state": "pending", "note": "未点検。" },
         "batch": { "state": "pending", "note": "未点検。" },
-        "browser": { "state": "pending", "note": "Claude の確認のみ（未点検）：ローカルの Chromium で5大問×9小問を6回作成し、KaTeX の表示エラー0件。印刷は未確認。" },
+        "browser": { "state": "pending", "note": "Claude の確認のみ（未点検）：「三角比の値と相互関係」はローカルの Chromium で5大問×9小問を6回作成し、KaTeX の表示エラー0件。「正弦定理・余弦定理」はブラウザ未確認（Node の KaTeX で 300 設定の数式 42,300 個を描画しエラー0件）。印刷は未確認。" },
         "regression": { "state": "pending", "note": "Claude の確認のみ（未点検）：npm test 全件合格（ChatGPT の回帰テストを含む）。" },
         "release": { "state": "pending", "note": "未点検。" }
       },
