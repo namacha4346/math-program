@@ -316,4 +316,5 @@ const lawsTheme = {
   ],
 };
 
+export { family };
 export default [lawsTheme];

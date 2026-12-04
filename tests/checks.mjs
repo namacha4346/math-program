@@ -79,8 +79,32 @@ function measure(P) {
   const s2 = (x, y) => x * x + y * y;
   const ux = (s2(ax, ay) * (by - cy) + s2(bx, by) * (cy - ay) + s2(cx, cy) * (ay - by)) / d;
   const uy = (s2(ax, ay) * (cx - bx) + s2(bx, by) * (ax - cx) + s2(cx, cy) * (bx - ax)) / d;
-  return { a: side[0], b: side[1], c: side[2], A: ang[0], B: ang[1], C: ang[2], R: dist(P[0], [ux, uy]) };
+  const S = shoelace(P);
+  // 内心：A と B の角の二等分線（2辺の単位ベクトルの和の向き）の交点。3辺までの距離が等しいことも確かめる
+  const bis = (i) => {
+    const u = unit(P[(i + 1) % 3], P[i]), v = unit(P[(i + 2) % 3], P[i]);
+    return [u[0] + v[0], u[1] + v[1]];
+  };
+  const I = meet(P[0], bis(0), P[1], bis(1));
+  const dl = [0, 1, 2].map((i) => lineDist(I, P[(i + 1) % 3], P[(i + 2) % 3]));
+  assert.ok(Math.abs(dl[0] - dl[1]) < 1e-7 && Math.abs(dl[0] - dl[2]) < 1e-7, "内心から3辺までの距離が等しい");
+  // A の二等分線と辺 BC の交点 D
+  const D = meet(P[0], bis(0), P[1], [P[2][0] - P[1][0], P[2][1] - P[1][1]]);
+  return {
+    a: side[0], b: side[1], c: side[2], A: ang[0], B: ang[1], C: ang[2], R: dist(P[0], [ux, uy]),
+    S, r: dl[0], AD: dist(P[0], D), BD: dist(P[1], D), cosA: Math.cos(rad(ang[0])),
+  };
 }
+const shoelace = (P) => Math.abs(P.reduce((s, p, i) => { const q = P[(i + 1) % P.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0)) / 2;
+const unit = (P, O) => { const d = dist(P, O); return [(P[0] - O[0]) / d, (P[1] - O[1]) / d]; };
+// 直線 P + t u と Q + s v の交点（連立1次方程式）
+function meet(P, u, Q, v) {
+  const det = u[0] * -v[1] - u[1] * -v[0];
+  const t = ((Q[0] - P[0]) * -v[1] - (Q[1] - P[1]) * -v[0]) / det;
+  return [P[0] + t * u[0], P[1] + t * u[1]];
+}
+// 点 X から直線 PQ までの距離
+const lineDist = (X, P, Q) => Math.abs((Q[0] - P[0]) * (X[1] - P[1]) - (Q[1] - P[1]) * (X[0] - P[0])) / dist(P, Q);
 // given のキー：a, b, c（辺）、A, B, C（度）。条件を満たす三角形の頂点 [A, B, C] の座標をすべて返す
 function buildTriangles(g) {
   const s = ["a", "b", "c"].map((k) => g[k]), an = ["A", "B", "C"].map((k) => g[k]);
@@ -368,6 +392,58 @@ export const checks = {
     for (let A = 1.3; A < 178; A += 2.1) for (let B = 0.9; A + B < 179; B += 2.3) {
       const ang = [A, B, 180 - A - B].map(rad);
       if (Math.abs(c.goal(ang)) > 0.02) assert.ok(Math.abs(c.resid(ang)) > 1e-5, `A=${A}, B=${B} では条件が成り立たないはず`);
+    }
+  },
+  areaFind(c) {
+    // 2辺とその間の角で作図し、面積（座標から計算）が S になる c を二分法で探す
+    const target = texSum(c.S);
+    const tri = (x) => buildTriangles({ b: c.b, c: x, A: c.A })[0];
+    const xs = solveIn((x) => tri(x).S - target, 0, 60, 1200);
+    assert.equal(xs.length, 1, "面積が S になる c はただ1つ");
+    const t = tri(xs[0]);
+    for (const [k, w] of Object.entries(c.want)) near(texSum(w), t[k], `${k} の値`, 1e-6);
+  },
+  cyclicQuad(c) {
+    // B を原点、A を x 軸上に置き、∠B を動かして、AC を辺とする三角形 ACD の ∠D が 180° − ∠B になる角を探す
+    const [ab, bc, cd, da] = c.sides;
+    const make = (B) => {
+      const A = [ab, 0], Bp = [0, 0], C = [bc * Math.cos(B), bc * Math.sin(B)];
+      // D：A を中心とする半径 DA の円周上で |DC| = CD となる点のうち、直線 AC について B と反対側
+      const side = (X) => Math.sign((C[0] - A[0]) * (X[1] - A[1]) - (C[1] - A[1]) * (X[0] - A[0]));
+      // 2つの円（中心 A 半径 DA、中心 C 半径 CD）の交点
+      const L = dist(A, C), e = unit(C, A), x = (L * L + da * da - cd * cd) / (2 * L), h2 = da * da - x * x;
+      if (h2 <= 0) return { A, Bp, C };
+      const h = Math.sqrt(h2), M = [A[0] + x * e[0], A[1] + x * e[1]];
+      const Ds = [[M[0] - h * e[1], M[1] + h * e[0]], [M[0] + h * e[1], M[1] - h * e[0]]].filter((X) => side(X) === -side(Bp));
+      return { A, Bp, C, D: Ds[0] };
+    };
+    const angD = (q) => {
+      const u = [q.A[0] - q.D[0], q.A[1] - q.D[1]], v = [q.C[0] - q.D[0], q.C[1] - q.D[1]];
+      return Math.abs(Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]));
+    };
+    const Bs = solveIn((B) => { const q = make(B); return q.D ? angD(q) + B - Math.PI : NaN; }, 0, Math.PI);
+    assert.equal(Bs.length, 1, "円に内接する四角形がただ1つに決まる");
+    const q = make(Bs[0]);
+    near(texSum(c.want.cosB), Math.cos(Bs[0]), "cos B", 1e-6);
+    near(texSum(c.want.S), shoelace([q.A, q.Bp, q.C, q.D]), "四角形の面積", 1e-6);
+  },
+  formula(c) {
+    // いろいろな三角形・四角形を座標で作り、公式の左辺 − 右辺が 0 になることを確かめる
+    for (let i = 1; i <= 60; i++) {
+      const x = Math.sin(i * 12.9898) * 43758.5453, fr = (k) => Math.abs(Math.sin(x * k)) ;
+      if (c.kind === "tri") {
+        const P = [[0, 0], [1 + 9 * fr(1), 0], [10 * fr(2) - 3, 0.3 + 8 * fr(3)]];
+        near(c.f(measure(P)), 0, `公式（三角形 ${i}）`, 1e-7);
+      } else {
+        // へこみのない四角形：対角線が交わるように、交点 O から4方向に頂点をとる
+        const th = 0.2 + 2.7 * fr(1), u = [1, 0], v = [Math.cos(th), Math.sin(th)];
+        const [p1, p2, q1, q2] = [1, 2, 3, 4].map((k) => 0.5 + 6 * fr(k + 1));
+        const A = [-p1 * u[0], -p1 * u[1]], C = [p2 * u[0], p2 * u[1]], B = [-q1 * v[0], -q1 * v[1]], D = [q2 * v[0], q2 * v[1]];
+        const p = dist(A, C), q = dist(B, D);
+        const w = [C[0] - A[0], C[1] - A[1]], z = [D[0] - B[0], D[1] - B[1]];
+        const theta = Math.abs(Math.atan2(w[0] * z[1] - w[1] * z[0], w[0] * z[0] + w[1] * z[1]));
+        near(c.f({ S: shoelace([A, B, C, D]), p, q, theta }), 0, `公式（四角形 ${i}）`, 1e-7);
+      }
     }
   },
   area(c) {

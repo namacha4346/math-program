@@ -28,6 +28,20 @@
   "b_max": 68
  },
  {
+  "theme_id": "m1-2-set-area",
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量（三角比）",
+  "theme": "三角形の面積と内接円",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 8,
+  "settings": "3000以上",
+  "b_min": 38,
+  "b_max": 66
+ },
+ {
   "theme_id": "m1-3-set-param",
   "unit": "m1-3",
   "unit_name": "数学Ⅰ 二次関数",

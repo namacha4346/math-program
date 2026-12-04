@@ -52,15 +52,15 @@
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "三角形の面積と内接円",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-04"
  },
  {
   "no": 4,
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "測量の文章題",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
