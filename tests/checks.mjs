@@ -446,6 +446,34 @@ export const checks = {
       }
     }
   },
+  survey(c) {
+    // 測量：見上げる角・見下ろす角の半直線を座標の上で引き、交点から長さを測る（公式は使わない）
+    const ray = (t) => [Math.cos(rad(t)), Math.sin(rad(t))];
+    const ground = (P, t) => meet(P, ray(-t), [0, 0], [1, 0]); // 高さ P から見下ろす角 t の半直線と地面
+    const v = {};
+    if (c.mode === "elev") v.H = meet([0, c.e], ray(c.t), [c.d, 0], [0, 1])[1];
+    if (c.mode === "depress") v.d = ground([0, c.H], c.t)[0];
+    if (c.mode === "same") { const T = meet([0, 0], ray(c.al), [c.a, 0], ray(c.be)); v.H = T[1]; v.BH = T[0] - c.a; assert.ok(v.BH > 0, "B は A と塔の間"); }
+    if (c.mode === "opp") { const T = meet([0, 0], ray(c.al), [c.a, 0], ray(180 - c.be)); v.H = T[1]; assert.ok(T[0] > 0 && T[0] < c.a, "真下は AB の間"); }
+    if (c.mode === "ships") v.PQ = Math.abs(ground([0, c.H], c.al)[0] - ground([0, c.H], c.be)[0]);
+    if (c.mode === "river") { const C = meet([0, 0], ray(c.al), [c.a, 0], ray(180 - c.be)); v.AC = dist(C, [0, 0]); v.w = lineDist(C, [0, 0], [c.a, 0]); }
+    if (c.mode === "space") {
+      // 根もと H を原点、A を x 軸上、B を y 軸上に置き、高さ h を動かして AB = a となる h を探す
+      const hs = solveIn((h) => Math.hypot(ground([0, h], c.al)[0], ground([0, h], c.be)[0]) - c.a, 0, 3 * c.a);
+      assert.equal(hs.length, 1, "高さがただ1つに決まる");
+      v.h = hs[0];
+    }
+    for (const [k, w] of Object.entries(c.want)) near(texSum(w), v[k], `${k} の値`, 1e-6);
+  },
+  surveyFormula(c) {
+    // いろいろな α < β、a で、作図した塔の高さと公式の値を比べる
+    for (let i = 1; i <= 60; i++) {
+      const al = 1 + (i * 37) % 80, be = al + 1 + (i * 53) % (88 - al), a = 1 + (i * 7) % 50;
+      const ray = (t) => [Math.cos(rad(t)), Math.sin(rad(t))];
+      const T = meet([0, 0], ray(al), [a, 0], ray(be));
+      near(c.f(a, rad(al), rad(be)), T[1], `公式（${al}°, ${be}°, ${a}）`, 1e-6);
+    }
+  },
   area(c) {
     const f = F(c.coef);
     for (let x = 0.5; x < c.P; x += 0.5) near(f(x), x * (c.P - x), "面積");

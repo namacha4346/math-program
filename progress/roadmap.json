@@ -60,15 +60,15 @@
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "測量の文章題",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-05"
  },
  {
   "no": 5,
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量・三角比",
   "theme": "空間図形の計量",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
