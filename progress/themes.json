@@ -56,6 +56,20 @@
   "b_max": 64
  },
  {
+  "theme_id": "m1-2-set-solid",
+  "unit": "m1-2",
+  "unit_name": "数学Ⅰ 図形と計量（三角比）",
+  "theme": "空間図形の計量",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 2,
+  "fillable": 9,
+  "settings": "2978",
+  "b_min": 40,
+  "b_max": 66
+ },
+ {
   "theme_id": "m1-3-set-param",
   "unit": "m1-3",
   "unit_name": "数学Ⅰ 二次関数",

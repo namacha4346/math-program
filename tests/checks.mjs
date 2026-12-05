@@ -474,6 +474,54 @@ export const checks = {
       near(c.f(a, rad(al), rad(be)), T[1], `公式（${al}°, ${be}°, ${a}）`, 1e-6);
     }
   },
+  solid(c) {
+    // 空間図形：頂点の座標を作り、ベクトルの内積・外積・3重積で角・面積・体積・距離を測る
+    const sub3 = (P, Q) => [P[0] - Q[0], P[1] - Q[1], P[2] - Q[2]];
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    const len = (u) => Math.sqrt(dot(u, u));
+    const vol = (O, P, Q, S) => Math.abs(dot(sub3(P, O), cross(sub3(Q, O), sub3(S, O)))) / 6;
+    const triS = (P, Q, S) => len(cross(sub3(Q, P), sub3(S, P))) / 2;
+    const ang = (V, P, Q) => { const u = sub3(P, V), w = sub3(Q, V); return dot(u, w) / len(u) / len(w); };
+    const planeDist = (X, P, Q, S) => { const n = cross(sub3(Q, P), sub3(S, P)); return Math.abs(dot(n, sub3(X, P))) / len(n); };
+    const v = {};
+    if (c.mode === "box") {
+      const [a, b, h] = c.dims, A = [0, 0, 0], B = [a, 0, 0], C = [a, b, 0], F = [a, 0, h];
+      v.V = vol(B, A, C, F); v.cosA = ang(A, F, C); v.S = triS(A, F, C); v.d = planeDist(B, A, F, C);
+    }
+    if (c.mode === "pyramid") {
+      const { a, l } = c, K = [0, 0, 0], L = [a, 0, 0], M = [a, a, 0], N = [0, a, 0];
+      const hs = solveIn((z) => len(sub3([a / 2, a / 2, z], K)) - l, 0, 2 * l);
+      assert.equal(hs.length, 1, "高さがただ1つ");
+      const O = [a / 2, a / 2, hs[0]];
+      for (const X of [L, M, N]) near(len(sub3(O, X)), l, "側辺の長さ");
+      v.h = hs[0]; v.V = vol(O, K, L, M) + vol(O, K, M, N);
+    }
+    if (c.mode === "tetra") {
+      const { e } = c, Q = [0, 0, 0], R = [e, 0, 0], S = [e / 2, (e * Math.sqrt(3)) / 2, 0];
+      const ys = solveIn((y) => len(sub3([e / 2, y, 0], R)) - len(sub3([e / 2, y, 0], S)), -e, e);
+      const zs = solveIn((z) => len(sub3([e / 2, ys[0], z], Q)) - e, 0, 2 * e);
+      assert.ok(ys.length === 1 && zs.length === 1, "正四面体の頂点 P がただ1つ");
+      const P = [e / 2, ys[0], zs[0]];
+      for (const [X, Y] of [[P, R], [P, S], [Q, R], [R, S], [S, Q]]) near(len(sub3(X, Y)), e, "辺の長さ");
+      const M = [(R[0] + S[0]) / 2, (R[1] + S[1]) / 2, 0];
+      const I = [0, 1, 2].map((k) => (P[k] + Q[k] + R[k] + S[k]) / 4);
+      const ds = [[Q, R, S], [P, R, S], [P, Q, S], [P, Q, R]].map(([X, Y, Z]) => planeDist(I, X, Y, Z));
+      for (const d of ds) near(d, ds[0], "内接球の中心から4つの面まで等距離");
+      v.h = planeDist(P, Q, R, S); v.V = vol(P, Q, R, S); v.cosM = ang(M, P, Q); v.SM = triS(P, Q, M); v.r = ds[0];
+    }
+    for (const [k, w] of Object.entries(c.want)) near(texSum(w), v[k], `${k} の値`, 1e-6);
+  },
+  solidFormula() {
+    // いろいろな x, y, z で、座標で作った △XYZ の面積の2乗と、3つの直角三角形の面積の2乗の和を比べる
+    for (let i = 1; i <= 60; i++) {
+      const x = 0.5 + ((i * 37) % 97) / 10, y = 0.5 + ((i * 53) % 89) / 10, z = 0.5 + ((i * 71) % 83) / 10;
+      const u = [-x, y, 0], w = [-x, 0, z];
+      const cr = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      const S = Math.hypot(...cr) / 2;
+      near(S * S, (x * y / 2) ** 2 + (y * z / 2) ** 2 + (z * x / 2) ** 2, `公式（${x}, ${y}, ${z}）`, 1e-6);
+    }
+  },
   area(c) {
     const f = F(c.coef);
     for (let x = 0.5; x < c.P; x += 0.5) near(f(x), x * (c.P - x), "面積");
