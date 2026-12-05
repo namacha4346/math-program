@@ -597,6 +597,39 @@ export const checks = {
       assert.equal(withA, r * arrangements([...Array(n - 1).keys()], r - 1).length, `n=${n}, r=${r}：含む並び`);
     }
   },
+  prob(c) {
+    // 確率：同様に確からしい根元事象をすべて書き出し、（条件を満たす個数）÷（全体の個数）を答えと比べる
+    const range = (n, from = 0) => [...Array(n).keys()].map((i) => i + from);
+    const dice = (k) => tuples(k, 6).map((t) => t.map((x) => x + 1));
+    const EV = { even: (x) => x % 2 === 0, mul3: (x) => x % 3 === 0, one: (x) => x === 1, ge5: (x) => x >= 5 };
+    let all, ok;
+    switch (c.kind) {
+      case "diceSum": all = dice(2); ok = (t) => t[0] + t[1] === c.s; break;
+      case "cardsEven": all = subsets(range(c.N, 1), 2); ok = (s) => s.every((x) => x % 2 === 0); break;
+      case "lotteryOne": all = subsets(range(c.n), 2); ok = (s) => s.filter((x) => x < c.w).length === 1; break; // 0〜w−1 が当たり
+      case "atLeastHit": all = subsets(range(c.n), 3); ok = (s) => s.some((x) => x < c.w); break;
+      case "multOr": all = range(c.N, 1); ok = (x) => x % c.x === 0 || x % c.y === 0; break;
+      case "ends": all = arrangements(range(c.m + c.f), c.m + c.f); ok = (p) => p[0] >= c.m && p[p.length - 1] >= c.m; break;
+      case "atLeastDice": all = dice(3); ok = (t) => t.some(EV[c.ev]); break;
+      case "committee": all = subsets(range(c.m + c.f), 3); ok = (s) => s.filter((x) => x < c.m).length === c.a; break;
+      case "diceMax": all = dice(3); ok = (t) => Math.max(...t) === c.k; break;
+      default: throw new Error(`未知の確率 ${c.kind}`);
+    }
+    const hit = all.filter(ok).length;
+    near(texNum(c.want), hit / all.length, `${c.kind} の確率（${hit}/${all.length}）`, 1e-12);
+    // 答えが既約分数で書かれている
+    const m = String(c.want).match(/^\\frac\{(\d+)\}\{(\d+)\}$/);
+    if (m) { const g = (a, b) => (b ? g(b, a % b) : a); assert.equal(g(+m[1], +m[2]), 1, `既約分数: ${c.want}`); }
+  },
+  probIdentity() {
+    // いろいろな全体集合と部分集合 A、B で、個数の式 n(A∪B) = n(A) + n(B) − n(A∩B) を書き出して確かめる
+    for (let i = 1; i <= 60; i++) {
+      const U = [...Array(5 + (i % 20)).keys()];
+      const A = U.filter((x) => (x * 7 + i) % 3 === 0), B = U.filter((x) => (x * 5 + i * 3) % 4 < 2);
+      const union = U.filter((x) => A.includes(x) || B.includes(x)), both = A.filter((x) => B.includes(x));
+      near(union.length / U.length, A.length / U.length + B.length / U.length - both.length / U.length, `和事象（${i}）`, 1e-12);
+    }
+  },
   combIdentity() {
     // n 人から r 人の選び方を書き出し、人 0 を含む・含まないで分けて、それぞれの個数が右辺の各項と一致するか
     for (let n = 2; n <= 9; n++) for (let r = 1; r < n; r++) {

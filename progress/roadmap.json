@@ -92,15 +92,15 @@
   "unit": "mA-2",
   "unit_name": "数学A 場合の数と確率",
   "theme": "確率の基本",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-05"
  },
  {
   "no": 9,
   "unit": "mA-2",
   "unit_name": "数学A 場合の数と確率",
   "theme": "独立な試行・反復試行",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

@@ -152,5 +152,19 @@
   "settings": "2971",
   "b_min": 36,
   "b_max": 64
+ },
+ {
+  "theme_id": "mA-2-set-prob",
+  "unit": "mA-2",
+  "unit_name": "数学Ａ 場合の数と確率",
+  "theme": "確率の基本",
+  "subs": 10,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 10,
+  "settings": "3000以上",
+  "b_min": 36,
+  "b_max": 64
  }
 ]
