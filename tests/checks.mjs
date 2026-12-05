@@ -169,6 +169,8 @@ function arrangements(arr, r) {
   arr.forEach((x, i) => { for (const rest of arrangements([...arr.slice(0, i), ...arr.slice(i + 1)], r - 1)) out.push([x, ...rest]); });
   return out;
 }
+// arr から r 個を選ぶ選び方をすべて書き出す
+const subsets = (arr, r) => (r === 0 ? [[]] : arr.length < r ? [] : [...subsets(arr.slice(1), r - 1).map((s) => [arr[0], ...s]), ...subsets(arr.slice(1), r)]);
 // 長さ n、各要素が 0〜k−1 の列をすべて書き出す
 const tuples = (n, k) => (n === 0 ? [[]] : tuples(n - 1, k).flatMap((t) => [...Array(k).keys()].map((x) => [...t, x])));
 // 場合の数を書き出して数える（男子は 0〜m−1、女子は m 以上の番号）
@@ -185,6 +187,36 @@ function countAll(c) {
     case "digits": return arrangements(range(c.k + 1), c.d).filter((p) => p[0] !== 0).length;
     case "even": return arrangements(range(c.k + 1), c.d).filter((p) => p[0] !== 0 && p[c.d - 1] % 2 === 0).length;
     case "rooms": return tuples(c.n, c.k).filter((t) => range(c.k).every((room) => t.includes(room))).length;
+    case "choose": return subsets(range(c.n), c.r).length;
+    case "include": return subsets(range(c.n), c.r).filter((s) => s.includes(0) && !s.includes(1)).length;
+    case "gender": return subsets(range(c.m + c.f), c.a + c.b).filter((s) => s.filter((x) => !girl(c, x)).length === c.a).length;
+    case "atLeast": return subsets(range(c.m + c.f), c.r).filter((s) => s.some((x) => girl(c, x))).length;
+    case "polygon": {
+      // 頂点 0〜N−1。対角線はとなり合わない2頂点を結ぶ線分
+      const near1 = (i, j) => (j - i + c.N) % c.N === 1 || (i - j + c.N) % c.N === 1;
+      return { tri: subsets(range(c.N), 3).length, dia: subsets(range(c.N), 2).filter(([i, j]) => !near1(i, j)).length };
+    }
+    case "noSide": {
+      const near1 = (i, j) => (j - i + c.N) % c.N === 1 || (i - j + c.N) % c.N === 1;
+      return subsets(range(c.N), 3).filter(([i, j, k]) => !near1(i, j) && !near1(j, k) && !near1(i, k)).length;
+    }
+    case "path": case "through": {
+      // 右（1）と上（0）の列をすべて書き出し、右が p 回のものを道順とする。through は (a, b) を通るか
+      return tuples(c.p + c.q, 2).filter((t) => {
+        if (t.filter((x) => x === 1).length !== c.p) return false;
+        if (c.kind === "path") return true;
+        let x = 0, y = 0;
+        for (const s of t) { if (x === c.a && y === c.b) return true; if (s) x++; else y++; }
+        return x === c.a && y === c.b;
+      }).length;
+    }
+    case "letters": return new Set(arrangements(c.word.split(""), c.word.length).map((p) => p.join(""))).size;
+    case "groups": {
+      // 人を組 0, 1, 2 に入れる入れ方を書き出す。区別がない場合は、組の中身の集まりが同じものを1つにまとめる
+      const ok = tuples(c.n, 3).filter((t) => c.sizes.every((k, g) => t.filter((x) => x === g).length === k));
+      const keys = new Set(ok.map((t) => [0, 1, 2].map((g) => range(c.n).filter((i) => t[i] === g).join(".")).sort().join("|")));
+      return { named: ok.length, v: keys.size };
+    }
     case "circle": {
       // 回転して同じになるものを1つにまとめる（人 0 が先頭に来るように回す）
       const seen = new Set(), adj = new Set();
@@ -563,6 +595,14 @@ export const checks = {
       const without = all.filter((p) => !p.includes(0)).length, withA = all.length - without;
       assert.equal(without, arrangements([...Array(n - 1).keys()], r).length, `n=${n}, r=${r}：含まない並び`);
       assert.equal(withA, r * arrangements([...Array(n - 1).keys()], r - 1).length, `n=${n}, r=${r}：含む並び`);
+    }
+  },
+  combIdentity() {
+    // n 人から r 人の選び方を書き出し、人 0 を含む・含まないで分けて、それぞれの個数が右辺の各項と一致するか
+    for (let n = 2; n <= 9; n++) for (let r = 1; r < n; r++) {
+      const all = subsets([...Array(n).keys()], r), withA = all.filter((s) => s.includes(0)).length;
+      assert.equal(withA, subsets([...Array(n - 1).keys()], r - 1).length, `n=${n}, r=${r}：含む選び方`);
+      assert.equal(all.length - withA, subsets([...Array(n - 1).keys()], r).length, `n=${n}, r=${r}：含まない選び方`);
     }
   },
   solidFormula() {

@@ -138,5 +138,19 @@
   "settings": "72",
   "b_min": 36,
   "b_max": 67
+ },
+ {
+  "theme_id": "mA-2-set-comb",
+  "unit": "mA-2",
+  "unit_name": "数学Ａ 場合の数と確率",
+  "theme": "組合せ",
+  "subs": 11,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 11,
+  "settings": "2971",
+  "b_min": 36,
+  "b_max": 64
  }
 ]
