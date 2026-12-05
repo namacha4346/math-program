@@ -166,5 +166,19 @@
   "settings": "3000以上",
   "b_min": 36,
   "b_max": 64
+ },
+ {
+  "theme_id": "mA-2-set-indep",
+  "unit": "mA-2",
+  "unit_name": "数学Ａ 場合の数と確率",
+  "theme": "独立な試行・反復試行",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 8,
+  "settings": "2999",
+  "b_min": 36,
+  "b_max": 65
  }
 ]

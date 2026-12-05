@@ -100,15 +100,15 @@
   "unit": "mA-2",
   "unit_name": "数学A 場合の数と確率",
   "theme": "独立な試行・反復試行",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-05"
  },
  {
   "no": 10,
   "unit": "mA-2",
   "unit_name": "数学A 場合の数と確率",
   "theme": "条件付き確率と期待値",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

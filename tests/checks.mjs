@@ -621,6 +621,48 @@ export const checks = {
     const m = String(c.want).match(/^\\frac\{(\d+)\}\{(\d+)\}$/);
     if (m) { const g = (a, b) => (b ? g(b, a % b) : a); assert.equal(g(+m[1], +m[2]), 1, `既約分数: ${c.want}`); }
   },
+  trials(c) {
+    // 独立な試行・反復試行：結果の列（1 = A の勝ち、0 = B の勝ち など）をすべて書き出し、
+    // 各列の確率（各回の確率の積）を条件を満たす列について足して、答えと比べる
+    const p = c.p ? c.p[0] / c.p[1] : 0, q = 1 - p;
+    const seqP = (t) => t.reduce((s, x) => s * (x ? p : q), 1);
+    const wins = (t) => t.filter((x) => x).length;
+    // 3勝先取：最初に3勝した方が優勝。優勝が決まった試合の番号（1から）と勝者
+    const decide = (t) => { let a = 0, b = 0; for (let i = 0; i < t.length; i++) { if (t[i]) a++; else b++; if (a === 3) return { at: i + 1, A: true }; if (b === 3) return { at: i + 1, A: false }; } return null; };
+    let v = 0;
+    switch (c.kind) {
+      case "diceCoin": {
+        // さいころの目 1〜6 と硬貨の表（1）・裏（0）の12通りを書き出す
+        const FACE = { "3の倍数の目": (d) => d % 3 === 0, "偶数の目": (d) => d % 2 === 0, "1の目": (d) => d === 1, "5以上の目": (d) => d >= 5, "4以下の目": (d) => d <= 4 };
+        for (let d = 1; d <= 6; d++) for (const coin of [0, 1]) if (coin === 1 && FACE[c.ev](d)) v += 1 / 12;
+        break;
+      }
+      case "bags": {
+        const [r1, w1, r2, w2] = c.bags, X = [...Array(r1).fill("r"), ...Array(w1).fill("w")], Y = [...Array(r2).fill("r"), ...Array(w2).fill("w")];
+        for (const x of X) for (const y of Y) if (x === y) v += 1 / (X.length * Y.length);
+        break;
+      }
+      case "exact": for (const t of tuples(c.n, 2)) if (wins(t) === c.k) v += seqP(t); break;
+      case "atLeast2": for (const t of tuples(c.n, 2)) if (wins(t) >= 2) v += seqP(t); break;
+      case "firstAt": for (const t of tuples(c.r, 2)) if (t.indexOf(1) === c.r - 1) v += seqP(t); break;
+      case "series": for (const t of tuples(5, 2)) if (decide(t).A) v += seqP(t); break; // 5試合すべて行ったとして書き出す（決まった後の試合は結果に関係しない）
+      case "endsAt4": for (const t of tuples(5, 2)) if (decide(t).at === 4) v += seqP(t); break;
+      case "walk": for (const t of tuples(c.n, 2)) if (t.reduce((s, x) => s + (x ? 1 : -1), 0) === c.x) v += seqP(t); break;
+      default: throw new Error(`未知の試行 ${c.kind}`);
+    }
+    near(texNum(c.want), v, `${c.kind} の確率`, 1e-12);
+    const m = String(c.want).match(/^\\frac\{(\d+)\}\{(\d+)\}$/);
+    if (m) { const g = (a, b) => (b ? g(b, a % b) : a); assert.equal(g(+m[1], +m[2]), 1, `既約分数: ${c.want}`); }
+  },
+  trialsIdentity() {
+    // いろいろな p、n ≤ 7 で、結果の列を書き出して足した「ちょうど r 回」の確率と公式を比べる
+    for (const p of [0.13, 0.5, 0.71, 0.9]) for (let n = 1; n <= 7; n++) for (let r = 0; r <= n; r++) {
+      let v = 0;
+      for (const t of tuples(n, 2)) if (t.filter((x) => x).length === r) v += t.reduce((s, x) => s * (x ? p : 1 - p), 1);
+      const nCr = subsets([...Array(n).keys()], r).length;
+      near(v, nCr * p ** r * (1 - p) ** (n - r), `n=${n}, r=${r}, p=${p}`, 1e-12);
+    }
+  },
   probIdentity() {
     // いろいろな全体集合と部分集合 A、B で、個数の式 n(A∪B) = n(A) + n(B) − n(A∩B) を書き出して確かめる
     for (let i = 1; i <= 60; i++) {
