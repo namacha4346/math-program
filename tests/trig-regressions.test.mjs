@@ -75,3 +75,42 @@ test("証明だけの一括生成では乱数で見つからない既知の候�
   assert.equal(sets.length, 4);
   assert.equal(new Set(sets.map(({ promptKey }) => promptKey)).size, 4);
 });
+
+const area = themeById("m1-2-set-area");
+
+test("面積と内接円の空欄は与えられた値や後の行で答えが見えない", () => {
+  for (const format of ["fill", "dialogue"]) {
+    const ratio = question(area, "bisector-ratio", 1, format, "fill");
+    assert.doesNotMatch(ratio.answer, /：\$[36]\$/);
+    const side = question(area, "area-to-side", 1, format, "fill");
+    const [, label] = side.answer.match(/([ア-コ])：\$2\$/) ?? [];
+    assert.ok(label, side.answer);
+    const box = `\\boxed{\\text{${label}}}`;
+    const math = side.blocks.map(({ math }) => math ?? "").join(" ");
+    assert.ok(math.includes(`c = ${box}`));
+    assert.ok(math.includes(`${box}^2`));
+    assert.ok(math.includes(`\\cdot ${box} \\cdot`));
+    for (const [seed, conclusion] of [[1, "\\frac{1}{2} r (a + b + c)"], [5, "\\sin\\theta"]]) {
+      const proof = question(area, "formula-proof", seed, format, "fill");
+      assert.ok(!proof.answer.includes(`：$${conclusion}$`));
+    }
+  }
+});
+
+test("面積公式の証明は数値変更で別の公式にせず、一括生成では3題出せる", () => {
+  const opts = { n: 3, T: 55, target: 0.6, formats: ["proof"] };
+  const original = makeSet(area, opts, 1);
+  assert.equal(makeSimilarSet(area, original, "same", 2), null);
+  const batch = makeSetBatch([area], opts, 5, () => 1);
+  assert.equal(batch.length, 3);
+  assert.equal(new Set(batch.map(({ promptKey }) => promptKey)).size, 3);
+});
+
+test("面積テーマで指定の難度方向の候補が見つかる", () => {
+  for (const [T, target, action, direction] of [[35, 0.6, "harder", -1], [55, 0.1, "easier", 1]]) {
+    const original = makeSet(area, { n: 2, T, target, formats: ["normal"] }, 1);
+    const similar = makeSimilarSet(area, original, action, 101);
+    assert.ok(similar);
+    assert.ok(direction * (Math.round(similar.mean * 100) - Math.round(original.mean * 100)) > 0);
+  }
+});
