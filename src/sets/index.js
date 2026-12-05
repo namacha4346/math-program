@@ -4,10 +4,11 @@ import m12laws from "./m1-2-laws.js";
 import m12area from "./m1-2-area.js";
 import m12survey from "./m1-2-survey.js";
 import m12solid from "./m1-2-solid.js";
+import mA2perm from "./mA-2-perm.js";
 import m13 from "./m1-3.js";
 import m13move from "./m1-3-move.js";
 import m13ineq from "./m1-3-ineq.js";
 
-export const THEMES = [...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq];
+export const THEMES = [...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq, ...mA2perm];
 export const themesOf = (unitId) => THEMES.filter((t) => t.unitId === unitId);
 export const themeById = (id) => THEMES.find((t) => t.id === id);

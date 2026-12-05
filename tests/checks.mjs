@@ -162,6 +162,44 @@ function solveIn(g, a, b, N = 3600) {
   return out.sort((u, v) => u - v);
 }
 
+// arr から r 個を取り出して並べる並びをすべて書き出す
+function arrangements(arr, r) {
+  if (r === 0) return [[]];
+  const out = [];
+  arr.forEach((x, i) => { for (const rest of arrangements([...arr.slice(0, i), ...arr.slice(i + 1)], r - 1)) out.push([x, ...rest]); });
+  return out;
+}
+// 長さ n、各要素が 0〜k−1 の列をすべて書き出す
+const tuples = (n, k) => (n === 0 ? [[]] : tuples(n - 1, k).flatMap((t) => [...Array(k).keys()].map((x) => [...t, x])));
+// 場合の数を書き出して数える（男子は 0〜m−1、女子は m 以上の番号）
+function countAll(c) {
+  const range = (n) => [...Array(n).keys()];
+  const people = (m, f) => arrangements(range(m + f), m + f);
+  const girl = (c, x) => x >= c.m;
+  switch (c.kind) {
+    case "line": return arrangements(range(c.n), c.n).length;
+    case "pick": return arrangements(range(c.n), c.r).length;
+    case "ends": return people(c.m, c.f).filter((p) => girl(c, p[0]) && girl(c, p[p.length - 1])).length;
+    case "adj": return people(c.m, c.f).filter((p) => { const g = p.map((x, i) => (girl(c, x) ? i : -1)).filter((i) => i >= 0); return g[g.length - 1] - g[0] === c.f - 1; }).length;
+    case "nonadj": return people(c.m, c.f).filter((p) => p.every((x, i) => i === 0 || !(girl(c, x) && girl(c, p[i - 1])))).length;
+    case "digits": return arrangements(range(c.k + 1), c.d).filter((p) => p[0] !== 0).length;
+    case "even": return arrangements(range(c.k + 1), c.d).filter((p) => p[0] !== 0 && p[c.d - 1] % 2 === 0).length;
+    case "rooms": return tuples(c.n, c.k).filter((t) => range(c.k).every((room) => t.includes(room))).length;
+    case "circle": {
+      // 回転して同じになるものを1つにまとめる（人 0 が先頭に来るように回す）
+      const seen = new Set(), adj = new Set();
+      for (const p of arrangements(range(c.n), c.n)) {
+        const i = p.indexOf(0), q = [...p.slice(i), ...p.slice(0, i)], key = q.join();
+        seen.add(key);
+        const a = q.indexOf(0), b = q.indexOf(1);
+        if ((a - b + c.n) % c.n === 1 || (b - a + c.n) % c.n === 1) adj.add(key);
+      }
+      return { all: seen.size, adj: adj.size };
+    }
+  }
+  throw new Error(`未知の数え方 ${c.kind}`);
+}
+
 export const checks = {
   vertex(c) {
     const f = F(c.coef);
@@ -511,6 +549,21 @@ export const checks = {
       v.h = planeDist(P, Q, R, S); v.V = vol(P, Q, R, S); v.cosM = ang(M, P, Q); v.SM = triS(P, Q, M); v.r = ds[0];
     }
     for (const [k, w] of Object.entries(c.want)) near(texSum(w), v[k], `${k} の値`, 1e-6);
+  },
+  count(c) {
+    // 場合の数：並べ方・入れ方をすべて書き出して、条件を満たすものを数える（公式は使わない）
+    const v = countAll(c);
+    if (typeof c.want === "object") for (const [k, w] of Object.entries(c.want)) assert.equal(v[k], w, `${c.kind}.${k} の個数`);
+    else assert.equal(v, c.want, `${c.kind} の個数`);
+  },
+  permIdentity() {
+    // n 個から r 個の並びを書き出し、特定の1個（0）を含まない・含むで分けて、それぞれの個数が右辺の各項と一致するか
+    for (let n = 3; n <= 7; n++) for (let r = 2; r < n; r++) {
+      const all = arrangements([...Array(n).keys()], r);
+      const without = all.filter((p) => !p.includes(0)).length, withA = all.length - without;
+      assert.equal(without, arrangements([...Array(n - 1).keys()], r).length, `n=${n}, r=${r}：含まない並び`);
+      assert.equal(withA, r * arrangements([...Array(n - 1).keys()], r - 1).length, `n=${n}, r=${r}：含む並び`);
+    }
   },
   solidFormula() {
     // いろいろな x, y, z で、座標で作った △XYZ の面積の2乗と、3つの直角三角形の面積の2乗の和を比べる

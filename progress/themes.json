@@ -124,5 +124,19 @@
   "settings": "494",
   "b_min": 42,
   "b_max": 70
+ },
+ {
+  "theme_id": "mA-2-set-perm",
+  "unit": "mA-2",
+  "unit_name": "数学Ａ 場合の数と確率",
+  "theme": "順列",
+  "subs": 11,
+  "proofs": 1,
+  "mistakes": 5,
+  "whys": 2,
+  "fillable": 11,
+  "settings": "72",
+  "b_min": 36,
+  "b_max": 67
  }
 ]
