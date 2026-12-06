@@ -2,13 +2,13 @@
  *
  * タッチの決まり
  *  - 地は木のテーブル（--wood）。線はインク色、太さ2.2〜2.5。塗りは平らに、影やグラデーションは使わない。
- *  - 色は紙（--paper-2）と、4つの力の色のうち1〜2色まで。
+ *  - 色は紙（--paper-2）と、柱の色のうち1〜2色まで。
  *  - 実際の商品の絵柄・キャラクターは写さない。「そのゲームで何をするか」を、図鑑独自の形で描く。
  *  - ゲームのイラストは 160×120（4:3）。
  */
 (function () {
 'use strict';
-const C = { goal: 'var(--g-goal)', people: 'var(--g-people)', heart: 'var(--g-heart)', open: 'var(--g-open)' };
+const C = { goal: 'var(--g-goal)', people: 'var(--g-care)', heart: 'var(--g-heart)', open: 'var(--g-open)' };
 const W = 'var(--paper-2)', P3 = 'var(--paper-3)', L2 = 'var(--line-2)', K = 'var(--ink)';
 const ST = `stroke="${K}" stroke-width="2.2" stroke-linejoin="round"`;
 

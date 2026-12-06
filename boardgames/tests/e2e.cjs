@@ -109,7 +109,7 @@ function check(name, ok, detail = '') {
 
   console.log('6. 画面幅ごとの表示');
   const widths = [320, 375, 390, 430, 768, 1024, 1440];
-  const routes = ['home', 'find', 'zukan', 'skills', 'research', 'log', 'game-pandemic', 'game-firstorchard'];
+  const routes = ['home', 'find', 'zukan', 'skills', 'pillar-goal', 'pillar-care', 'pillar-base', 'research', 'log', 'game-pandemic', 'game-firstorchard'];
   for (const w of widths) {
     const q = await newPage(w, old);
     await q.goto(URL); await q.waitForTimeout(150);
@@ -142,6 +142,22 @@ function check(name, ok, detail = '') {
       check(`${w}px：タップ領域44px以上（ナビ・主要ボタン）`, small === 0);
     }
     await q.context().close();
+  }
+
+  console.log('6b. 5つの柱');
+  {
+    const q = await newPage(1280, old);
+    await q.goto(URL); await q.waitForTimeout(150);
+    await go(q, 'skills');
+    check('全体図に5つの柱と土台がある', await q.$$eval('.pcols .pcard', (a) => a.length) === 5 && !!(await q.$('.pbase')));
+    await q.click('.pcard[href="#pillar-care"]'); await q.waitForTimeout(200);
+    check('柱のページが開く', (await q.textContent('#view-pillar h1')).includes('協力し、思いやる力'));
+    check('柱の中に3つの力がある', await q.$$eval('#view-pillar article.skill', (a) => a.length) === 3);
+    await go(q, 'skill-reset');
+    check('#skill-○○ で、その力の柱のページが開く', !(await q.$eval('#view-pillar', (e) => e.hidden)) && !!(await q.$('#view-pillar #skill-reset')));
+    await go(q, 'game-ito');
+    check('ゲーム詳細から柱へリンクできる', await q.$$eval('#d-scenes .pill-link', (a) => a.length) > 0);
+    await q.close();
   }
 
   console.log('7. キーボード操作');

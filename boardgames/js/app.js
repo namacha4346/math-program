@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const Z = window.ZUKAN;
-const { GROUPS, SKILLS, STEPS, SCENES, LIKES, PARTS, DIFF, SUPPORT, LEVEL, LEVEL_SHORT, GAMES, STUDIES, PENDING, CHECKED_ON } = Z;
+const { GROUPS, PILLARS, SKILLS, STEPS, SCENES, LIKES, PARTS, DIFF, SUPPORT, LEVEL, LEVEL_SHORT, GAMES, STUDIES, PENDING, CHECKED_ON } = Z;
 
 /* ===== 小道具 ===== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -126,10 +126,10 @@ function tabletop() {
   </svg>`;
 }
 function iceberg() {
-  const rows = ['goal', 'people', 'heart', 'open'];
+  const rows = PILLARS;
   return `<svg viewBox="0 0 360 340" role="img" aria-labelledby="ice-t ice-d">
     <title id="ice-t">氷山のイメージ図</title>
-    <desc id="ice-d">水の上に見える部分が認知能力（テストの点や知識など）、水の下の部分が非認知能力（目標に向かう力、人と関わる力、気持ちと付き合う力、世界をひろげる力）。</desc>
+    <desc id="ice-d">水の上に見える部分が認知能力（テストの点や知識など）、水の下の部分が非認知能力（5つの柱：目標に向かう力、気持ちと付き合う力、協力し思いやる力、人と関わる力、世界をひろげる力）。</desc>
     <rect x="0" y="96" width="360" height="244" fill="var(--water)"/>
     <path d="M0 96H360" stroke="var(--g-goal)" stroke-width="1.5"/>
     <polygon points="236,96 268,30 282,18 298,36 330,96" fill="var(--ice)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
@@ -137,7 +137,7 @@ function iceberg() {
     <text x="0" y="36" class="svg-bold" font-size="18">見える力（認知能力）</text>
     <text x="0" y="62" class="svg-muted" font-size="15">テストの点・知識など</text>
     <text x="180" y="140" text-anchor="middle" class="svg-bold" font-size="18">見えにくい力（非認知能力）</text>
-    ${rows.map((k, i) => `<use href="#meeple" x="70" y="${160 + i * 40}" width="22" height="22" fill="${GROUPS[k].color}"/><text x="100" y="${177 + i * 40}" class="svg-text" font-size="17">${GROUPS[k].name}</text>`).join('')}
+    ${rows.map((k, i) => `<use href="#meeple" x="70" y="${156 + i * 32}" width="20" height="20" fill="${GROUPS[k].color}"/><text x="98" y="${172 + i * 32}" class="svg-text" font-size="16">${GROUPS[k].name}</text>`).join('')}
   </svg>`;
 }
 
@@ -154,7 +154,7 @@ function groupArt(gk) {
       `${blk(70, 132, 90, 'var(--paper-2)')}${blk(78, 116, 74, c)}${blk(86, 100, 58, 'var(--paper-2)')}${blk(94, 84, 42, c)}${blk(102, 68, 26, 'var(--paper-2)')}
        ${mp(100, 30, 34, c)}${mp(186, 104, 44, 'var(--line-2)')}` },
     // 1枚のカードを囲んで、相談している
-    people: { t: '3人が1枚のカードを囲んで相談している', d:
+    care: { t: '3人が1枚のカードを囲んで相談している', d:
       `${card(108, 74, 0, 'var(--paper-2)', `<circle cx="22" cy="31" r="9" fill="${c}"/>`)}${mp(40, 70, 48, c, 8)}${mp(194, 70, 48, c, -8)}${mp(116, 12, 40, c)}
        <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"><ellipse cx="222" cy="36" rx="26" ry="16"/></g><path d="M210 36h2M221 36h2M232 36h2" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>` },
     // 崩れたタワーのそばで、もう一度積み始める
@@ -167,6 +167,18 @@ function groupArt(gk) {
        <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"><ellipse cx="200" cy="40" rx="44" ry="28"/><circle cx="182" cy="80" r="6"/><circle cx="174" cy="92" r="3.5"/></g>
        <circle cx="182" cy="40" r="8" fill="${c}"/><path d="M198 50l10-20 10 20z" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>` },
   };
+  // 2人が向かい合って、考えを伝え合う
+  P.people = { t: '2つのコマが向かい合い、吹き出しで考えを伝え合っている', d:
+    `${mp(36, 92, 56, c, 6)}${mp(178, 92, 56, 'var(--line-2)', -6)}${card(113, 104, 0, 'var(--paper-2)', `<circle cx="22" cy="31" r="8" fill="${c}"/>`)}
+     <g fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5"><ellipse cx="86" cy="48" rx="46" ry="26"/><ellipse cx="200" cy="40" rx="30" ry="22"/></g>
+     <path d="M62 42h48M62 54h34" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/><path d="M90 72l-10 16 22-14z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+     <path d="M200 28v14M200 50v1" stroke="${c}" stroke-width="4" stroke-linecap="round"/>` };
+  // 土台の上に、5本の柱が立っている
+  P.base = { t: '色の違う5本の柱が、1枚の土台の上に立ち、屋根を支えている', d:
+    `<path d="M28 66L135 24L242 66Z" fill="var(--paper-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+     ${PILLARS.map((k, i) => `<rect x="${40 + i * 40}" y="70" width="28" height="60" fill="${GROUPS[k].color}" stroke="var(--ink)" stroke-width="2.5"/>`).join('')}
+     <rect x="24" y="132" width="222" height="22" fill="${c}" stroke="var(--ink)" stroke-width="2.5"/>
+     <path d="M44 143h182" stroke="var(--paper-2)" stroke-width="2" stroke-dasharray="6 6"/>` };
   const a = P[gk];
   return `<svg viewBox="0 0 270 170" role="img" aria-label="図解：${a.t}"><rect width="270" height="170" fill="var(--wood)"/><path d="M0 160H270" stroke="var(--wood-2)" stroke-width="2"/>${a.d}</svg>`;
 }
@@ -211,8 +223,8 @@ function renderHome() {
         <h2 id="h-about" class="feature-title">ボードゲームと、点数では測れない力</h2>
         <p>テストの点数のように測りやすい力を「認知能力」と呼ぶのに対して、やり抜く力、人と関わる力、気持ちを立て直す力などを「非認知能力」と呼びます。何を含めるか、どう分けるかは、研究者によって異なります。</p>
         <p>ボードゲームには、順番を待つ、作戦を考える、負けを受け止めるといった、こうした力を使う場面がたくさんあります。遊べば必ず身につくというものではありませんが、楽しく遊ぶなかで、いろいろな力を使う経験ができます。</p>
-        <div class="groups4">${Object.entries(GROUPS).map(([k, gr]) => `<div><b>${meeple(k)}${gr.name}</b><span>${gr.desc}</span></div>`).join('')}</div>
-        <p class="note-text">4つのまとまりと10の力は、ボードゲームの場面で見つけやすいように、この図鑑が独自に整理したものです。<a href="#skills">10の力を見る</a></p>
+        <div class="groups4">${PILLARS.map((k) => `<div><b>${meeple(k)}<a href="#pillar-${k}">${GROUPS[k].name}</a></b><span>${GROUPS[k].desc}</span></div>`).join('')}<div><b>${meeple('base')}<a href="#pillar-base">${GROUPS.base.short}</a></b><span>${GROUPS.base.desc}</span></div></div>
+        <p class="note-text">5つの柱は、OECD（経済協力開発機構）の「社会情動的スキル」の5つの領域をもとに、この図鑑が家庭・学校向けの言葉に言い換えたものです。<a href="#skills">5つの柱を見る</a></p>
       </div>
       <figure>${iceberg()}<figcaption>イメージ図です。氷山の大きさの比は、実際の能力の割合を表すものではありません。2つの力は別々のものではなく、互いに関係しながら働きます。</figcaption></figure>
     </section>
@@ -257,7 +269,7 @@ function renderHome() {
     <section class="sec" aria-labelledby="h-more">
       <div class="sec-head"><h2 id="h-more" class="feature-title">もっと知りたい方へ</h2></div>
       <ul class="more-index">
-        <li><a href="#skills"><b>10の力</b><span>それぞれの力の説明と、日常やゲームの中での場面。どのゲームで使う機会があるかの対応表。</span></a></li>
+        <li><a href="#skills"><b>5つの柱</b><span>非認知能力を5つの柱と土台に分けて、それぞれの中身、ゲームの中での場面、研究でわかっていることを紹介。どのゲームで使う機会があるかの対応表。</span></a></li>
         <li><a href="#research"><b>研究・参考資料</b><span>長期追跡研究や、ボードゲームを対象にした研究の内容と限界。ゲーム情報の確認状況。</span></a></li>
       </ul>
     </section>`;
@@ -371,7 +383,7 @@ function renderFind() {
         ${selectHTML('h-exp', [['', '指定なし'], ['first', 'ほとんど遊んだことがない'], ['some', '少し遊んだことがある'], ['used', 'よく遊んでいる']], f.exp, 'ボードゲームの経験')}
         ${selectHTML('h-support', [['', '指定なし'], ['adult', '大人も一緒に遊ぶ'], ['kids', '子どもだけで遊ぶことが多い']], f.support, '大人のサポート')}
         <label class="check" style="align-self:end"><input type="checkbox" id="h-noRead"${f.noRead ? ' checked' : ''}> 文字を読まなくても遊べる</label></div>`)}
-      ${qrow('10の力から選ぶ', '', `<div class="chips">${chipsHTML('h-skill', skillItems, f.skills, 'k')}</div>`)}
+      ${qrow('力から選ぶ', '', `<div class="chips">${chipsHTML('h-skill', skillItems, f.skills, 'k')}</div>`)}
     </details>`;
   const schoolForm = () => `
     ${qrow('クラスと時間', '省略してもかまいません', `<div class="four">
@@ -387,7 +399,7 @@ function renderFind() {
           <label class="chip"><input type="checkbox" id="s-noSpeed"${f.noSpeed ? ' checked' : ''}><span>早さを競わない</span></label>
           <label class="chip"><input type="checkbox" id="s-noRead"${f.noRead ? ' checked' : ''}><span>文字を読まなくても遊べる</span></label></div>`)}
       ${qrow('経験したい遊びの場面', '', `<div class="scene-list">${chipsHTML('s-scene', sceneItems, f.scenes)}</div>`)}
-      ${qrow('10の力から選ぶ', '', `<div class="chips">${chipsHTML('s-skill', skillItems, f.skills, 'k')}</div>`)}
+      ${qrow('力から選ぶ', '', `<div class="chips">${chipsHTML('s-skill', skillItems, f.skills, 'k')}</div>`)}
     </details>`;
   $('#view-find').innerHTML = `
     <div class="sec">
@@ -505,49 +517,59 @@ function renderZukanList() {
     : `<div class="empty"><p>条件に合うゲームがありません。</p><p class="note-text">${z.fav ? 'お気に入りは、各ゲームの右上のハートで追加できます。' : '条件を少しゆるめてみてください。'}</p><button type="button" class="btn" data-zk-reset>条件をクリア</button></div>`);
 }
 
-/* ===== 10の力 ===== */
+/* ===== 5つの柱 ===== */
+const subSkills = (gk) => Object.keys(SKILLS).filter((k) => SKILLS[k].group === gk);
+function pillarCard(gk) {
+  const gr = GROUPS[gk];
+  return `<a class="pcard" href="#pillar-${gk}" style="--gc:${gr.color}">
+    <span class="pnum">${gk === 'base' ? '土台' : '柱' + gr.num}</span>
+    <b>${meeple(gk)}${gk === 'base' ? gr.short : gr.name}</b>
+    <span class="pkid">${gr.kid}</span>
+    <ul>${gr.subs.map((x) => `<li>${x.skill ? SKILLS[x.skill].name : x.name}</li>`).join('')}</ul>
+    <span class="pmore">くわしく見る</span></a>`;
+}
 function renderSkills() {
   const groups = Object.keys(GROUPS);
-  const cols = groups.flatMap((gk) => Object.keys(SKILLS).filter((k) => SKILLS[k].group === gk));
+  const cols = groups.flatMap((gk) => subSkills(gk));
   const first = new Set(groups.map((gk) => cols.find((k) => SKILLS[k].group === gk)));
   const games = [...GAMES].sort((a, b) => a.age - b.age || a.name.localeCompare(b.name, 'ja'));
   const pick = state.skillPick || 'control';
   $('#view-skills').innerHTML = `
     <div class="sec">
-      <div class="page-head"><h1>10の力</h1></div>
-      <div class="skills-intro">
-        <div style="display:grid;gap:var(--s4)">
-          <p class="lead">非認知能力は、目標に向かって取り組む力、人と関わる力、気持ちと付き合う力などをまとめて指す言葉です。何を含めるか、どう分けるかは、研究者や研究機関によって異なります。</p>
-          <p>この図鑑では、ボードゲームの場面で見つけやすいように、10の力を4つのまとまりに整理しました。それぞれの力について、日常の場面、ゲームの中の場面、大人ができることを紹介します。</p>
-          <p class="note"><b>この分類について：</b>4つのまとまりと10の力は、この図鑑が独自に整理したものです。OECD（経済協力開発機構）の「社会情動的スキル」などの考え方を参考にしていますが、公式の分類そのものではありません。</p>
-        </div>
-        <nav class="map" aria-label="10の力の一覧">
-          ${Object.entries(GROUPS).map(([gk, gr]) => `<div class="q4" style="--gc:${gr.color}"><b>${meeple(gk)}${gr.name}</b><ul>${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => `<li><a href="#skill-${k}">${s.name}</a></li>`).join('')}</ul></div>`).join('')}
-        </nav>
+      <div class="page-head"><h1>5つの柱</h1></div>
+      <div class="pillars-intro">
+        <p class="lead">非認知能力は、目標に向かう力、気持ちと付き合う力、人と協力する力などをまとめて指す言葉です。この図鑑では、国際的な調査で使われている分け方をもとに、<b>5つの柱</b>と、それを支える<b>土台</b>に整理しました。</p>
+        <p class="note"><b>この分け方の根拠：</b>5つの柱は、OECD（経済協力開発機構）が10歳・15歳を対象に行っている「社会情動的スキル調査」の5つの領域と、その中の15のスキルに対応しています。この領域は、性格心理学で最も検証されている「性格の5因子（ビッグファイブ）」が元になっています。名前と説明は、この図鑑が家庭・学校向けに言い換えたもので、公式の訳ではありません。</p>
       </div>
     </div>
 
-    ${Object.entries(GROUPS).map(([gk, gr]) => `
-    <section class="chapter" style="--gc:${gr.color}" aria-labelledby="ch-${gk}">
-      <div class="chapter-head"><div class="ch-text"><h2 id="ch-${gk}">${meeple(gk)}${gr.name}</h2><p class="ch-desc">${gr.desc}</p><p class="ch-intro">${gr.intro}</p></div><figure class="ch-art">${groupArt(gk)}</figure></div>
-      ${Object.entries(SKILLS).filter(([, s]) => s.group === gk).map(([k, s]) => {
-        const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 3).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
-        return `<article class="skill" id="skill-${k}">
-          <div class="name"><h3>${s.name}</h3><p>${s.desc}</p></div>
-          <dl>
-            <dt>日常では</dt><dd>${s.daily}</dd>
-            <dt>ゲームでは</dt><dd>${s.scene}</dd>
-            <dt>見られる姿の例</dt><dd><span class="steps">${STEPS[k].map((t) => `<span>${t}</span>`).join('')}</span></dd>
-            <dt>大人ができること</dt><dd>${s.adult}</dd>
-            <dt>使う機会があるゲーム</dt><dd>${gs.map((g) => `<a href="#game-${g.id}">${esc(g.name)}</a>`).join('、')}</dd>
-          </dl></article>`;
-      }).join('')}
-    </section>`).join('')}
-    <p class="note-text read">「見られる姿の例」は、順番に進むものでも、年齢ごとの到達基準でもありません。場面や日によって行ったり来たりします。</p>
+    <section class="sec" aria-labelledby="h-temple">
+      <h2 id="h-temple" class="sr-only">5つの柱と土台の全体図</h2>
+      <div class="temple">
+        <div class="roof"><b>非認知能力</b><span>（社会情動的スキル）</span></div>
+        <div class="pcols">${PILLARS.map(pillarCard).join('')}</div>
+        <a class="pbase" href="#pillar-base" style="--gc:${GROUPS.base.color}"><span class="pnum">土台</span><b>${meeple('base')}${GROUPS.base.name.replace('土台：', '')}（実行機能）</b><span class="pkid">${GROUPS.base.subs.map((x) => x.skill ? SKILLS[x.skill].name : x.name).join('・')}</span><span class="pmore">くわしく見る</span></a>
+      </div>
+      <div class="cross note">
+        <p><b>柱をまたぐ力：</b>「自信（自分にもできると感じる力）」や「自分の考え方をふり返る力」は、1本の柱には収まらず、いくつもの柱にまたがって働く力とされています。この図鑑では、自信を「気持ちと付き合う力」の中で紹介しています。</p>
+      </div>
+    </section>
+
+    <section class="sec" aria-labelledby="h-howto">
+      <div class="sec-head"><h2 id="h-howto" class="feature-title">柱のページで紹介していること</h2>
+        <p>それぞれの柱を3つほどの力に分け、次のことを紹介しています。</p></div>
+      <ul class="howto">
+        <li><b>どんな力？</b><span>研究での位置づけと、子どもに伝えるときの言い方。</span></li>
+        <li><b>ゲームで見える場面</b><span>ボードゲームの中で、その力を使っている様子の例。</span></li>
+        <li><b>大人の声かけ</b><span>遊びの中で、大人ができること。</span></li>
+        <li><b>研究でわかっていること</b><span>根拠になる研究と、その限界。</span></li>
+      </ul>
+      <p class="note-text">ゲームごとに「力を使う機会」を評価しているのは、各柱の中の一部の力です（下の対応表の10の力）。ほかの力は、紹介のみで、まだゲームとの対応を評価していません。</p>
+    </section>
 
     <section class="sec" aria-labelledby="h-matrix">
       <div class="sec-head"><h2 id="h-matrix" class="feature-title">どのゲームで、どの力を使う機会がある？</h2>
-        <p>「力を使う機会」の目安です。教育効果や、子どもの力の伸びを測ったものではありません。</p></div>
+        <p>各柱の中で、ゲームごとに評価している10の力です。「力を使う機会」の目安で、教育効果や、子どもの力の伸びを測ったものではありません。</p></div>
       <dl class="criteria" id="skills-criteria">
         ${[5, 4, 3, 2, 1].map((n) => `<dt>${lv(n, 'control', 'mid')}</dt><dd><b>${LEVEL_SHORT[n]}</b>　${LEVEL[n]}</dd>`).join('')}
         <dt class="muted">空欄</dt><dd>はっきりした場面を特定できない</dd>
@@ -558,7 +580,7 @@ function renderSkills() {
           <table class="matrix">
             <caption class="sr-only">行がゲーム、列が力。5段階で、塗ったマスが多いほど力を使う機会が多いことを表します。</caption>
             <thead>
-              <tr class="gband"><th></th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" style="--gc:${gc(k)}"></th>`).join('')}</tr>
+              <tr class="gband"><th></th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" style="--gc:${gc(k)}"${first.has(k) ? ` title="${GROUPS[SKILLS[k].group].name}"` : ''}></th>`).join('')}</tr>
               <tr class="sk"><th style="writing-mode:horizontal-tb;text-align:left;vertical-align:bottom;font-size:12.5px;color:var(--ink-2);font-weight:400">ゲーム（対象年齢）</th>${cols.map((k) => `<th class="${first.has(k) ? 'gstart' : ''}" scope="col"><a href="#skill-${k}" title="${SKILLS[k].name}">${SKILLS[k].short}</a></th>`).join('')}</tr>
             </thead>
             <tbody>${games.map((g) => `<tr><th scope="row"><a href="#game-${g.id}">${esc(g.name)}</a><small>${g.age}歳〜</small></th>
@@ -578,6 +600,85 @@ function renderSkills() {
     $('#pick-list').innerHTML = gs.map((g) => `<li><a href="#game-${g.id}"><b>${lv(g.skills[k], k)}${esc(g.name)}</b><span>${g.age}歳〜 ／ ${esc(g.uses[k] || '')}</span></a></li>`).join('');
   };
   sel.addEventListener('change', fill); fill();
+}
+
+
+/* ===== 柱のページ ===== */
+function renderPillar(gk) {
+  const gr = GROUPS[gk] || GROUPS.goal; if (!GROUPS[gk]) gk = 'goal';
+  const order = [...PILLARS, 'base'];
+  const i = order.indexOf(gk);
+  const prev = order[i - 1], next = order[i + 1];
+  const label = gk === 'base' ? '土台' : `柱${gr.num}`;
+  const ks = subSkills(gk);
+  const top = GAMES.map((g) => [g, ks.reduce((t, k) => t + (g.skills[k] || 0), 0)]).filter(([, n]) => n > 0)
+    .sort((a, b) => b[1] - a[1] || a[0].age - b[0].age).slice(0, 6).map(([g]) => g);
+  const sub = (x, j) => {
+    if (x.skill) {
+      const k = x.skill, sk = SKILLS[k];
+      const gs = GAMES.filter((g) => (g.skills[k] || 0) >= 3).sort((a, b) => b.skills[k] - a.skills[k] || a.age - b.age);
+      return `<article class="skill" id="skill-${k}">
+        <div class="name"><p class="en">${x.en}</p><h3>${sk.name}</h3><p>${sk.desc}</p><p class="tag rated">ゲームごとに評価している力</p></div>
+        <dl>
+          <dt>日常では</dt><dd>${sk.daily}</dd>
+          <dt>ゲームで見える場面</dt><dd>${sk.scene}</dd>
+          <dt>見られる姿の例</dt><dd><span class="steps">${STEPS[k].map((t) => `<span>${t}</span>`).join('')}</span></dd>
+          <dt>大人の声かけ</dt><dd>${sk.adult}</dd>
+          <dt>使う機会があるゲーム</dt><dd>${gs.map((g) => `<a href="#game-${g.id}">${esc(g.name)}</a>`).join('、')}</dd>
+        </dl>
+        ${x.cross ? '<p class="note-text cross-note">OECDでは、1つの柱に収まらず、いくつもの柱にまたがって働く「柱をまたぐ力」として扱われています。</p>' : ''}</article>`;
+    }
+    return `<article class="skill" id="sub-${gk}-${j}">
+      <div class="name"><p class="en">${x.en}</p><h3>${x.name}</h3><p>${x.desc}</p><p class="tag">紹介のみ（ゲームとの対応は未評価）</p></div>
+      <dl>
+        <dt>子どもに伝えるなら</dt><dd>「${x.kid}」</dd>
+        <dt>ゲームで見える場面</dt><dd>${x.look}</dd>
+        <dt>大人の声かけ</dt><dd>${x.say}</dd>
+      </dl></article>`;
+  };
+  $('#view-pillar').innerHTML = `
+    <div class="sec">
+      <p class="crumb"><a href="#skills">5つの柱</a><span aria-hidden="true">／</span>${label}</p>
+      <div class="chapter-head pillar-head" style="--gc:${gr.color}">
+        <div class="ch-text">
+          <p class="pnum">${label}</p>
+          <h1>${meeple(gk)}${gk === 'base' ? gr.short : gr.name}</h1>
+          <p class="pkid">「${gr.kid}」</p>
+          <p class="ch-intro">${gr.intro}</p>
+          <dl class="pos"><dt>研究での位置づけ</dt><dd>${gr.oecd}${gr.big5 ? `<br><small>性格の5因子では「${gr.big5}」にあたる領域</small>` : '<br><small>OECDの5つの領域には含まれない、発達研究の考え方</small>'}</dd></dl>
+        </div>
+        <figure class="ch-art">${groupArt(gk)}</figure>
+      </div>
+    </div>
+
+    <section class="chapter sec" style="--gc:${gr.color}" aria-labelledby="h-subs">
+      <div class="sec-head"><h2 id="h-subs" class="feature-title">この${gk === 'base' ? '土台' : '柱'}の中身</h2>
+        <p>${gr.subs.length}つの力に分けて紹介します。名前の上の英語は、研究で使われている呼び名です。</p></div>
+      <div>${gr.subs.map(sub).join('')}</div>
+      <p class="note-text">「見られる姿の例」は、順番に進むものでも、年齢ごとの到達基準でもありません。場面や日によって行ったり来たりします。</p>
+    </section>
+
+    <section class="sec" aria-labelledby="h-evidence">
+      <div class="sec-head"><h2 id="h-evidence" class="feature-title">研究でわかっていること</h2></div>
+      <div class="evidence">
+        <p>${gr.research}</p>
+        <p class="note"><b>限界：</b>${gr.caution}</p>
+        <p class="note-text">研究の詳しい内容は<a href="#research">研究・参考資料</a>にまとめています。</p>
+      </div>
+    </section>
+
+    ${top.length ? `<section class="sec" aria-labelledby="h-pgames">
+      <div class="sec-head"><h2 id="h-pgames" class="feature-title">この${gk === 'base' ? '土台' : '柱'}の力を使う機会が多いゲーム</h2>
+        <p>ゲームごとに評価している力（${ks.map((k) => SKILLS[k].name).join('・')}）の合計が大きい順です。</p></div>
+      <ul class="index pgames">${top.map((g) => `<li>${art(g)}<div><h3 class="h4"><a href="#game-${g.id}">${esc(g.name)}</a></h3><p class="meta">${typeLabel(g)} ／ ${metaLine(g)}</p>
+        <dl class="skillbars">${ks.filter((k) => g.skills[k]).map((k) => `<dt>${SKILLS[k].name}</dt><dd>${lv(g.skills[k], k)}</dd>`).join('')}</dl></div></li>`).join('')}</ul>
+    </section>` : ''}
+
+    <nav class="sec pnav" aria-label="ほかの柱">
+      ${prev ? `<a href="#pillar-${prev}" class="prev"><small>前へ</small>${prev === 'base' ? GROUPS[prev].short : GROUPS[prev].name}</a>` : '<span></span>'}
+      <a href="#skills" class="up">5つの柱の全体図へ</a>
+      ${next ? `<a href="#pillar-${next}" class="next"><small>次へ</small>${next === 'base' ? GROUPS[next].short : GROUPS[next].name}</a>` : '<span></span>'}
+    </nav>`;
 }
 
 /* ===== 研究・参考資料 ===== */
@@ -714,7 +815,7 @@ function renderGame(id) {
         </section>
 
         <section class="a-sec" id="d-scenes"><h2>遊びの中で使う力</h2>
-          <ul class="uses">${uses.map(([k, n]) => `<li style="--gc:${gc(k)}"><b>${SKILLS[k].name}</b><span>${esc(g.uses[k] || '')}</span><span class="lvl">${lv(n, k, 'big')}<span class="lvword">${LEVEL_SHORT[n]}</span></span></li>`).join('')}</ul>
+          <ul class="uses">${uses.map(([k, n]) => `<li style="--gc:${gc(k)}"><b>${SKILLS[k].name}<a class="pill-link" href="#pillar-${SKILLS[k].group}">${SKILLS[k].group === 'base' ? '土台' : GROUPS[SKILLS[k].group].name}</a></b><span>${esc(g.uses[k] || '')}</span><span class="lvl">${lv(n, k, 'big')}<span class="lvword">${LEVEL_SHORT[n]}</span></span></li>`).join('')}</ul>
           <p class="note-text">メーターは「力を使う機会」の5段階の目安です（<a href="#skills-criteria">基準</a>）。教育効果や、子どもの力を測ったものではありません。</p>
         </section>
 
@@ -971,30 +1072,35 @@ document.addEventListener('click', (e) => {
 
 /* ===== 画面の切り替え ===== */
 const VIEWS = ['home', 'find', 'zukan', 'skills', 'research', 'log'];
+let pillarKey = 'goal';
 let last = '';
 function route() {
   const h = decodeURIComponent(location.hash.slice(1));
   let view = VIEWS.includes(h) ? h : 'home';
   if (h.startsWith('game-')) view = 'game';
-  if (h.startsWith('skill-') || h === 'skills-criteria') view = 'skills';
+  if (h === 'skills-criteria') view = 'skills';
+  if (h.startsWith('pillar-')) { view = 'pillar'; pillarKey = h.slice(7); }
+  if (h.startsWith('skill-') && SKILLS[h.slice(6)]) { view = 'pillar'; pillarKey = SKILLS[h.slice(6)].group; }
+  if (h.startsWith('sub-')) { view = 'pillar'; pillarKey = h.split('-')[1]; }
   if (h.startsWith('study-')) view = 'research';
   if (h === 'about') view = 'home';
   if ((h.startsWith('d-') && last === 'game') || (h === 'results' && last === 'find')) return;
   $$('.view[id^="view-"]').forEach((s) => { s.hidden = s.id !== `view-${view}`; });
   $('#hero').hidden = view !== 'home';
-  const navKey = view === 'game' ? 'zukan' : view === 'research' ? 'skills' : view;
+  const navKey = view === 'game' ? 'zukan' : (view === 'research' || view === 'pillar') ? 'skills' : view;
   $$('[data-nav]').forEach((a) => { if (a.dataset.nav === navKey) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (view === 'home') renderHome();
   if (view === 'find') renderFind();
   if (view === 'zukan') renderZukan();
   if (view === 'skills') renderSkills();
+  if (view === 'pillar') renderPillar(pillarKey);
   if (view === 'research') renderResearch();
   if (view === 'log') renderLog();
   if (view === 'game') renderGame(h.slice(5));
-  const titles = { home: '', find: 'ゲーム探し', zukan: '図鑑', skills: '10の力', research: '研究・参考資料', log: '遊びの足あと', game: byId[h.slice(5)]?.name || '' };
+  const titles = { home: '', find: 'ゲーム探し', zukan: '図鑑', skills: '5つの柱', pillar: GROUPS[pillarKey] ? (pillarKey === 'base' ? GROUPS.base.short : GROUPS[pillarKey].name) : '', research: '研究・参考資料', log: '遊びの足あと', game: byId[h.slice(5)]?.name || '' };
   document.title = (titles[view] ? titles[view] + '｜' : '') + '育つボードゲーム図鑑';
   last = view;
-  const target = (h.startsWith('skill-') || h === 'skills-criteria' || h.startsWith('study-') || h === 'about') && document.getElementById(h);
+  const target = (h.startsWith('skill-') || h.startsWith('sub-') || h === 'skills-criteria' || h.startsWith('study-') || h === 'about') && document.getElementById(h);
   if (target) target.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
