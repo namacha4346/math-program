@@ -66,6 +66,57 @@ function toast(msg) {
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
 }
 
+
+/* ===== 5つの柱の五角形（レーダーチャート） =====
+ * 柱の段階 = その柱の中で、ゲームごとに評価している力のうち、いちばん高い段階（0〜5）。 */
+function pillarScores(g) {
+  return PILLARS.map((pk) => {
+    const ks = Object.keys(SKILLS).filter((k) => SKILLS[k].group === pk && g.skills[k]);
+    const top = ks.sort((a, b) => g.skills[b] - g.skills[a])[0];
+    return { pk, n: top ? g.skills[top] : 0, by: ks };
+  });
+}
+function radar(g, mini = false) {
+  const sc = pillarScores(g);
+  const R = 100, ang = (i) => (-90 + i * 72) * Math.PI / 180;
+  const pt = (i, r) => [Math.cos(ang(i)) * r, Math.sin(ang(i)) * r];
+  const poly = (r) => PILLARS.map((_, i) => pt(i, r).map((v) => v.toFixed(1)).join(',')).join(' ');
+  const grid = [1, 2, 3, 4, 5].map((n) => `<polygon points="${poly(n * 20)}" class="rg${n === 5 ? ' outer' : ''}"/>`).join('');
+  const axes = PILLARS.map((_, i) => { const [x, y] = pt(i, R); return `<path d="M0 0L${x.toFixed(1)} ${y.toFixed(1)}" class="ra"/>`; }).join('');
+  const data = sc.map((s, i) => pt(i, Math.max(s.n, 0) * 20).map((v) => v.toFixed(1)).join(',')).join(' ');
+  const tip = (s) => `${GROUPS[s.pk].name}：${s.n ? `${s.n}（${LEVEL_SHORT[s.n]}）` : '評価している場面なし'}${s.by.length ? ' ／ ' + s.by.map((k) => `${SKILLS[k].name} ${g.skills[k]}`).join('、') : ''}`;
+  const dots = sc.map((s, i) => { const [x, y] = pt(i, s.n * 20); return `<g class="rv"><title>${tip(s)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="14" class="hit"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${mini ? 6 : 5}" style="fill:${GROUPS[s.pk].color}" class="dot"/></g>`; }).join('');
+  const fs = mini ? 32 : 15;
+  const labels = sc.map((s, i) => {
+    const [x, y] = pt(i, R + (mini ? 16 : 20));
+    const anchor = Math.abs(x) < 5 ? 'middle' : x > 0 ? 'start' : 'end';
+    const dy = i === 0 ? -6 : y > 0 ? fs * .9 : fs * .35;
+    const name = mini ? GROUPS[s.pk].tag : GROUPS[s.pk].name;
+    return `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="${anchor}" class="rl" font-size="${fs}">${name}${mini ? '' : `<tspan class="rn" dx="6">${s.n || '−'}</tspan>`}</text>`;
+  }).join('');
+  const vb = mini ? '-256 -160 512 310' : '-250 -140 500 268';
+  const summary = sc.map((s) => `${GROUPS[s.pk].name}${s.n ? `${s.n}（${LEVEL_SHORT[s.n]}）` : 'なし'}`).join('、');
+  return `<svg class="radar${mini ? ' mini' : ''}" viewBox="${vb}" role="img" aria-label="${esc(g.name)}で5つの柱を使う機会（5段階）：${summary}">
+    ${grid}${axes}<polygon points="${data}" class="rd"/>${dots}${labels}</svg>`;
+}
+function radarBlock(g) {
+  const sc = pillarScores(g);
+  const base = Object.keys(SKILLS).filter((k) => SKILLS[k].group === 'base' && g.skills[k]);
+  return `<div class="radar-block">
+    <figure class="radar-fig">${radar(g)}<figcaption>中心が0、外側の線が5です。点に触れると、もとになった力が表示されます。</figcaption></figure>
+    <div class="radar-side">
+      <ul class="plist">${sc.map((s) => `<li style="--gc:${GROUPS[s.pk].color}"><a href="#pillar-${s.pk}">${meeple(s.pk)}${GROUPS[s.pk].name}</a>
+        <span class="pl-lv">${s.n ? `${lv(s.n, s.by[0], 'mid')}<span>${LEVEL_SHORT[s.n]}</span>` : '<span class="muted">評価している場面なし</span>'}</span></li>`).join('')}
+        <li class="pbase-row" style="--gc:${GROUPS.base.color}"><a href="#pillar-base">${meeple('base')}${GROUPS.base.short}</a>
+        <span class="pl-lv">${base.length ? base.map((k) => `<span class="bk">${SKILLS[k].short}</span>${lv(g.skills[k], k, 'mid')}`).join('') : '<span class="muted">評価している場面なし</span>'}</span></li></ul>
+      <p class="note-text">柱の段階は、その柱の中で「力を使う機会」を評価している力のうち、いちばん高い段階です。柱ごとに評価している力は1〜2つで、柱全体を測ったものではありません。土台は五角形とは別に示しています。</p>
+      <details class="datatable"><summary>数値を表で見る</summary><table><thead><tr><th>柱</th><th>段階</th><th>もとになった力</th></tr></thead>
+        <tbody>${sc.map((s) => `<tr><td>${GROUPS[s.pk].name}</td><td>${s.n || '−'}</td><td>${s.by.map((k) => `${SKILLS[k].name}（${g.skills[k]}）`).join('、') || '−'}</td></tr>`).join('')}
+        <tr><td>${GROUPS.base.short}</td><td>−</td><td>${base.map((k) => `${SKILLS[k].name}（${g.skills[k]}）`).join('、') || '−'}</td></tr></tbody></table></details>
+    </div>
+  </div>`;
+}
+
 /* ===== ゲームの表示（図鑑の1項目／理由つきの1行） ===== */
 function favBtn(g, inline) {
   const on = state.fav.includes(g.id);
@@ -78,7 +129,7 @@ function entry(g) {
     <h3><a href="#game-${g.id}">${esc(g.name)}</a></h3>
     <p class="meta">${metaLine(g)}</p>
     <p class="one">${esc(g.oneLine)}</p>
-    <dl class="skillbars">${topSkills(g, 2).map(([k, n]) => `<dt>${SKILLS[k].name}</dt><dd>${lv(n, k, 'mid')}</dd>`).join('')}</dl>
+    <div class="eg-radar">${radar(g, true)}</div>
   </article>`;
 }
 function resultItem(g, reasons, extra) {
@@ -815,6 +866,9 @@ function renderGame(id) {
         </section>
 
         <section class="a-sec" id="d-scenes"><h2>遊びの中で使う力</h2>
+          <h3 class="radar-title">5つの柱で見ると</h3>
+          ${radarBlock(g)}
+          <h3 class="radar-title">場面ごとに見ると</h3>
           <ul class="uses">${uses.map(([k, n]) => `<li style="--gc:${gc(k)}"><b>${SKILLS[k].name}<a class="pill-link" href="#pillar-${SKILLS[k].group}">${SKILLS[k].group === 'base' ? '土台' : GROUPS[SKILLS[k].group].name}</a></b><span>${esc(g.uses[k] || '')}</span><span class="lvl">${lv(n, k, 'big')}<span class="lvword">${LEVEL_SHORT[n]}</span></span></li>`).join('')}</ul>
           <p class="note-text">メーターは「力を使う機会」の5段階の目安です（<a href="#skills-criteria">基準</a>）。教育効果や、子どもの力を測ったものではありません。</p>
         </section>

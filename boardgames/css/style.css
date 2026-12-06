@@ -668,3 +668,34 @@ footer p { max-width: 60em; }
 .pnav .up { font-size: 14px; }
 @media (max-width: 560px) { .pnav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pnav .up { grid-column: 1 / -1; grid-row: 2; } }
 .pill-link { margin-left: 10px; font-size: 12.5px; font-weight: 400; color: var(--ink-2); }
+
+/* ===== 5つの柱の五角形 ===== */
+.radar { display: block; width: 100%; height: auto; overflow: visible; }
+.radar .rg { fill: none; stroke: var(--line); stroke-width: 1; }
+.radar .rg.outer { stroke: var(--line-2); }
+.radar .ra { stroke: var(--line); stroke-width: 1; }
+.radar .rd { fill: var(--brand); fill-opacity: .16; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; }
+.radar .dot { stroke: var(--paper); stroke-width: 2; }
+.radar .hit { fill: transparent; }
+.radar .rv:hover .dot { r: 7; }
+.radar .rl { fill: var(--ink); font-family: var(--f-sans); }
+.radar .rn { font-weight: 700; }
+.radar.mini .rg { stroke-width: 1.5; }
+.radar.mini .rd { stroke-width: 3; }
+.eg-radar { max-width: 260px; margin: var(--s2) auto 0; }
+.radar-title { font-size: 17px; margin-top: var(--s2); }
+.radar-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s3) 0 var(--s5); border-bottom: 1px solid var(--line); }
+.radar-fig { max-width: 520px; width: 100%; justify-self: center; }
+.radar-fig { margin: 0; }
+.radar-fig figcaption { font-size: 13px; color: var(--ink-2); margin-top: var(--s2); }
+.radar-side { display: grid; gap: var(--s3); }
+.plist { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); }
+@media (max-width: 640px) { .plist { grid-template-columns: minmax(0, 1fr); } }
+.plist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: 6px 0 6px var(--s3); border-left: 3px solid var(--gc); border-bottom: 1px solid var(--line); }
+.plist a { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 15px; color: var(--ink); }
+.plist .meeple { width: 15px; height: 15px; flex: none; }
+.pl-lv { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); flex-wrap: wrap; justify-content: flex-end; }
+.pl-lv .bk { margin-left: 4px; }
+.plist .pbase-row { margin-top: var(--s2); border-top: 1px dashed var(--line-2); }
+.muted { color: var(--ink-2); }
+

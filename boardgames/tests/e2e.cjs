@@ -148,6 +148,8 @@ function check(name, ok, detail = '') {
   {
     const q = await newPage(1280, old);
     await q.goto(URL); await q.waitForTimeout(150);
+    await go(q, 'zukan');
+    check('図鑑のカードに小さい五角形がある', await q.$$eval('.entry-g svg.radar.mini', (a) => a.length) === 27);
     await go(q, 'skills');
     check('全体図に5つの柱と土台がある', await q.$$eval('.pcols .pcard', (a) => a.length) === 5 && !!(await q.$('.pbase')));
     await q.click('.pcard[href="#pillar-care"]'); await q.waitForTimeout(200);
@@ -156,6 +158,7 @@ function check(name, ok, detail = '') {
     await go(q, 'skill-reset');
     check('#skill-○○ で、その力の柱のページが開く', !(await q.$eval('#view-pillar', (e) => e.hidden)) && !!(await q.$('#view-pillar #skill-reset')));
     await go(q, 'game-ito');
+    check('ゲーム詳細に5つの柱の五角形がある', await q.$$eval('#d-scenes svg.radar .dot', (a) => a.length) === 5);
     check('ゲーム詳細から柱へリンクできる', await q.$$eval('#d-scenes .pill-link', (a) => a.length) > 0);
     await q.close();
   }
