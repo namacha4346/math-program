@@ -114,3 +114,52 @@ test("面積テーマで指定の難度方向の候補が見つかる", () => {
     assert.ok(direction * (Math.round(similar.mean * 100) - Math.round(original.mean * 100)) > 0);
   }
 });
+
+const survey = themeById("m1-2-set-survey");
+const solid = themeById("m1-2-set-solid");
+
+test("測量の高さを求める問題と公式の証明でBの位置を指定する", () => {
+  assert.match(question(survey, "two-points", 7, "normal").question, /B は A と根もと H の間/);
+  const proof = question(survey, "formula-proof", 1, "fill");
+  assert.match(proof.question, /B は A と根もと H の間/);
+  assert.ok(!proof.answer.includes("：$\\tan\\beta - \\tan\\alpha$"));
+});
+
+test("測量の穴埋めでは設問と同じ数値をそのまま空欄にしない", () => {
+  for (const format of ["fill", "dialogue"]) {
+    for (const [id, seed, value] of [["elev-height", 2, "9"], ["river", 3, "70"], ["two-ships", 2, "20"]]) {
+      const problem = question(survey, id, seed, format, "fill");
+      assert.ok(!problem.answer.includes(`：$${value}$`), problem.answer);
+    }
+  }
+});
+
+test("測量と空間図形の記述理由の解説は設問の理由に対応する", () => {
+  const ships = question(survey, "two-ships", 2, "written", "why");
+  assert.match(ships.steps[0].text, /錯角/);
+  assert.ok(ships.steps.every(({ math }) => !math));
+  const plane = question(solid, "plane-distance", 1, "written", "why");
+  assert.match(plane.question, /直方体.*頂点 B から3点 A、C、F/);
+  assert.match(plane.steps[0].text, /同じ四面体 ABCF/);
+  assert.ok(plane.steps.every(({ math }) => !math));
+  assert.match(question(solid, "insphere", 1, "written", "why").steps[0].text, /半径/);
+});
+
+test("四面体の底面積を体積の式でも同じ空欄で示す", () => {
+  for (const format of ["fill", "dialogue"]) {
+    const problem = question(solid, "corner-volume", 1, format, "fill");
+    const [, label] = problem.answer.match(/([ア-コ])：\$3\$/) ?? [];
+    assert.ok(label, problem.answer);
+    const box = `\\boxed{\\text{${label}}}`;
+    assert.ok(problem.blocks.some(({ math }) => math?.includes(`\\cdot ${box} \\cdot`)));
+  }
+});
+
+test("測量と空間図形の難度変更で候補を見つけられる", () => {
+  for (const theme of [survey, solid]) {
+    const original = makeSet(theme, { n: 2, T: 35, target: 0.6, formats: ["normal"] }, 1);
+    const harder = makeSimilarSet(theme, original, "harder", 101);
+    assert.ok(harder);
+    assert.ok(Math.round(harder.mean * 100) < Math.round(original.mean * 100));
+  }
+});

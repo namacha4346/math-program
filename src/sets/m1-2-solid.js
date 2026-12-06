@@ -45,7 +45,7 @@ const solidTheme = {
           steps: [
             { text: `△ABC を底面とすると、$\\angle \\mathrm{ABC} = 90^\\circ$ なので底面積は $\\frac{1}{2} \\cdot ${a} \\cdot ${b} = ⟦${new Q(a * b, 2).tex()}⟧$。` },
             { text: `辺 BF は底面に垂直なので、高さは $\\mathrm{BF} = ${c}$。` },
-            { text: "よって", math: `\\frac{1}{3} \\cdot ${new Q(a * b, 2).tex()} \\cdot ${c} = ⟦${V.tex()}⟧` },
+            { text: "よって", math: `\\frac{1}{3} \\cdot ⟦${new Q(a * b, 2).tex()}⟧ \\cdot ${c} = ⟦${V.tex()}⟧` },
           ],
           mistake: {
             claim: "底面積と高さをかけて、四面体の体積は（底面積）×（高さ）",
@@ -167,7 +167,8 @@ const solidTheme = {
             { text: "よって", math: `d = ⟦${d.tex()}⟧` },
           ],
           why: {
-            question: "この問題で、垂線の長さを直接求めずに、四面体の体積を2通りに表す方法を使うのはなぜか。説明せよ。",
+            useAnswerAsSteps: true,
+            question: `${CUBOID(a, b, c)}頂点 B から3点 A、C、F を通る平面までの距離を $d$ とする。四面体 ABCF の体積を2通りに表すと $d$ を求められるのはなぜか。説明せよ。`,
             answer: "垂線の足の位置はすぐにはわからないが、同じ四面体 ABCF の体積は、△ABC を底面（高さ BF）とみても、△AFC を底面（高さ d）とみても等しい。前者は簡単に計算できるので、等式から d が求まる。",
             rubric: [
               { pts: 4, text: "同じ四面体の体積を、底面を変えて2通りに表せることを述べている" },
@@ -193,6 +194,7 @@ const solidTheme = {
             { text: "よって", math: `r = ⟦${r.tex()}⟧` },
           ],
           why: {
+            useAnswerAsSteps: true,
             question: "内接する球の半径を求めるとき、正四面体を4つの三角錐に分けて体積を比べるのはなぜか。説明せよ。",
             answer: "球の中心から4つの面までの距離はどれも半径 r に等しい。中心を頂点として4つの三角錐に分けると、どれも底面が正四面体の面で高さが r になるので、体積の和が r の式で表せ、正四面体の体積と等しいことから r が求まる。",
             rubric: [
