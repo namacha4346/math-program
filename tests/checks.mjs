@@ -232,7 +232,143 @@ function countAll(c) {
   throw new Error(`未知の数え方 ${c.kind}`);
 }
 
+// --- 多項式（TeX の式を読んで、係数が整数の多項式として正確に計算する） ---
+// 多項式は Map（単項式のキー "x2y1" → 係数）。生成器のコードは使わず、画面に出る TeX の文字列そのものを読む
+const mono = (vars) => Object.keys(vars).sort().filter((v) => vars[v]).map((v) => v + vars[v]).join("");
+const unmono = (key) => Object.fromEntries([...key.matchAll(/([a-z])(\d+)/g)].map((m) => [m[1], +m[2]]));
+const pClean = (p) => { for (const [k, v] of p) if (v === 0) p.delete(k); return p; };
+const pConst = (c) => pClean(new Map([["", c]]));
+const pAdd = (p, q, s = 1) => { const r = new Map(p); for (const [k, v] of q) r.set(k, (r.get(k) || 0) + s * v); return pClean(r); };
+function pMul(p, q) {
+  const r = new Map();
+  for (const [k1, v1] of p) for (const [k2, v2] of q) {
+    const a = unmono(k1), b = unmono(k2);
+    for (const [v, e] of Object.entries(b)) a[v] = (a[v] || 0) + e;
+    const k = mono(a);
+    r.set(k, (r.get(k) || 0) + v1 * v2);
+  }
+  return pClean(r);
+}
+const pPow = (p, n) => (n === 0 ? pConst(1) : pMul(p, pPow(p, n - 1)));
+const pEq = (p, q) => pAdd(p, q, -1).size === 0;
+const pDeg = (p) => Math.max(0, ...[...p.keys()].map((k) => Object.values(unmono(k)).reduce((s, e) => s + e, 0)));
+const pVars = (p) => new Set([...p.keys()].flatMap((k) => Object.keys(unmono(k))));
+const pShow = (p) => [...p].map(([k, v]) => `${v}${k}`).join(" + ") || "0";
+
+// TeX を字句に分ける（\left( \right) \cdot \times は普通の記号に直す）
+function lex(s) {
+  s = s.replace(/\\left\(|\\left\[/g, "(").replace(/\\right\)|\\right\]/g, ")").replace(/\\cdot|\\times/g, "*").replace(/\\,|\\ /g, " ");
+  assert.ok(!/\\/.test(s), `読めない TeX: ${s}`);
+  const out = [];
+  for (const m of s.matchAll(/\d+|[a-z]|[-+*^(){}]|\s+|./g)) {
+    if (/^\s+$/.test(m[0])) continue;
+    assert.ok(/^(\d+|[a-z]|[-+*^(){}])$/.test(m[0]), `読めない文字「${m[0]}」: ${s}`);
+    out.push(m[0]);
+  }
+  return out;
+}
+// 式 → 多項式。top には一番外側の「積の因数」の一覧を残す（因数分解の形を調べるため）
+export function parsePoly(s) {
+  const t = lex(s);
+  let i = 0;
+  const peek = () => t[i], eat = (x) => { assert.equal(t[i], x, `「${x}」がない: ${s}`); i++; };
+  function expr(top) {
+    let sign = 1, p = new Map(), nTerms = 0, factors = null;
+    if (peek() === "-" || peek() === "+") { sign = peek() === "-" ? -1 : 1; i++; }
+    for (;;) {
+      const tm = term();
+      p = pAdd(p, tm.p, sign); nTerms++;
+      factors = { sign, list: tm.list };
+      if (peek() === "+" || peek() === "-") { sign = peek() === "-" ? -1 : 1; i++; } else break;
+    }
+    if (top) return { p, nTerms, factors: nTerms === 1 ? factors : null };
+    return p;
+  }
+  function term() {
+    let p = pConst(1); const list = [];
+    for (;;) {
+      if (peek() === "*") { i++; continue; }
+      if (peek() === undefined || ["+", "-", ")", "}"].includes(peek())) break;
+      const f = factor();
+      p = pMul(p, f.p); list.push(f);
+    }
+    assert.ok(list.length > 0, `項がない: ${s}`);
+    return { p, list };
+  }
+  function factor() {
+    let base, paren = false;
+    const x = peek();
+    if (x === "(") { i++; base = expr(false); eat(")"); paren = true; }
+    else if (x === "{") { i++; base = expr(false); eat("}"); }
+    else if (/^\d+$/.test(x)) { i++; base = pConst(+x); }
+    else if (/^[a-z]$/.test(x)) { i++; base = new Map([[x + "1", 1]]); }
+    else assert.fail(`読めない位置「${x}」: ${s}`);
+    let e = 1;
+    if (peek() === "^") {
+      i++;
+      if (peek() === "{") { i++; e = +t[i]; i++; eat("}"); } else { e = +t[i]; i++; }
+      assert.ok(Number.isInteger(e) && e >= 0, `指数: ${s}`);
+    }
+    return { p: pPow(base, e), base, e, paren };
+  }
+  const r = expr(true);
+  assert.equal(i, t.length, `読み残し: ${s}`);
+  return r;
+}
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+// 1変数の整数係数の多項式が有理数の根を持つか（有理根定理で候補をすべて試す）
+function hasRationalRoot(p, v) {
+  const c = []; for (const [k, a] of p) c[unmono(k)[v] || 0] = a;
+  for (let j = 0; j < c.length; j++) c[j] = c[j] || 0;
+  if (c[0] === 0) return true;
+  const divs = (n) => { n = Math.abs(n); const d = []; for (let j = 1; j <= n; j++) if (n % j === 0) d.push(j); return d; };
+  for (const P of divs(c[0])) for (const Qd of divs(c.at(-1))) for (const s of [1, -1]) {
+    // c(P/Q) = 0 ⇔ Σ c_j P^j Q^(n-j) = 0
+    const n = c.length - 1;
+    let sum = 0; for (let j = 0; j <= n; j++) sum += c[j] * (s * P) ** j * Qd ** (n - j);
+    if (sum === 0) return true;
+  }
+  return false;
+}
+// 因数分解の答えの形：かっこ付きの因数の積で、どの因数も整数の範囲でこれ以上分けられない
+function checkFactored(ans, where) {
+  assert.ok(ans.factors, `${where}: 積の形になっていない`);
+  let nonConst = 0;
+  for (const f of ans.factors.list) {
+    if (pDeg(f.base) === 0) continue;
+    nonConst++;
+    const b = f.base, vs = [...pVars(b)];
+    assert.equal(gcd(0, [...b.values()].reduce(gcd, 0)), 1, `${where}: 因数 ${pShow(b)} の係数に共通の約数が残っている`);
+    if (vs.length === 1 && pDeg(b) >= 2) {
+      assert.ok(pDeg(b) <= 3, `${where}: 3次より高い因数 ${pShow(b)}`);
+      assert.ok(!hasRationalRoot(b, vs[0]), `${where}: 因数 ${pShow(b)} はまだ因数分解できる`);
+    }
+    if (vs.length > 1) assert.equal(pDeg(b), 1, `${where}: 2文字以上の因数は1次式だけを想定: ${pShow(b)}`);
+  }
+  assert.ok(nonConst >= 2, `${where}: 因数が2つ以上ない`);
+}
+
 export const checks = {
+  poly(c) {
+    // 式の展開・因数分解：問題の式と答えの式（どちらも画面に出る TeX）を読んで、多項式として完全に一致するかを調べる
+    const q = parsePoly(c.expr), a = parsePoly(c.want);
+    assert.ok(pEq(q.p, a.p), `${c.kind}: ${c.expr} と ${c.want} が一致しない（${pShow(q.p)} ≠ ${pShow(a.p)}）`);
+    if (c.kind === "expand") {
+      assert.ok(!/[()]/.test(c.want), `展開の答えにかっこが残っている: ${c.want}`);
+      assert.equal(a.nTerms, a.p.size, `同類項がまとまっていない: ${c.want}`);
+    } else if (c.kind === "factor") checkFactored(a, `因数分解 ${c.want}`);
+    else assert.equal(c.kind, "identity");
+  },
+  symVal(c) {
+    // 対称式の値：x + y = s, xy = p から x, y を2次方程式の解として数値で求め、直接計算して比べる
+    const D = c.s * c.s - 4 * c.p;
+    assert.ok(D > 0, "x, y は異なる実数");
+    const x = (c.s + Math.sqrt(D)) / 2, y = (c.s - Math.sqrt(D)) / 2;
+    near(x + y, c.s, "x + y"); near(x * y, c.p, "xy");
+    near(texNum(c.want2), x * x + y * y, "x^2 + y^2", 1e-6);
+    near(texNum(c.want3), x ** 3 + y ** 3, "x^3 + y^3", 1e-6);
+    if (c.want4 !== undefined) near(texNum(c.want4), x ** 4 + y ** 4, "x^4 + y^4", 1e-6);
+  },
   vertex(c) {
     const f = F(c.coef);
     near(f(c.p), c.q, "頂点の y 座標");

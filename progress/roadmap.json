@@ -116,15 +116,15 @@
   "unit": "m1-1",
   "unit_name": "数学Ⅰ 数と式",
   "theme": "式の展開と因数分解",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-06"
  },
  {
   "no": 12,
   "unit": "m1-1",
   "unit_name": "数学Ⅰ 数と式",
   "theme": "実数と根号",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
