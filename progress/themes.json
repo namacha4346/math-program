@@ -180,5 +180,19 @@
   "settings": "2999",
   "b_min": 36,
   "b_max": 65
+ },
+ {
+  "theme_id": "mA-2-set-cond",
+  "unit": "mA-2",
+  "unit_name": "数学Ａ 場合の数と確率",
+  "theme": "条件付き確率と期待値",
+  "subs": 10,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 9,
+  "settings": "3000以上",
+  "b_min": 40,
+  "b_max": 66
  }
 ]

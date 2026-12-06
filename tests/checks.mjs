@@ -654,6 +654,64 @@ export const checks = {
     const m = String(c.want).match(/^\\frac\{(\d+)\}\{(\d+)\}$/);
     if (m) { const g = (a, b) => (b ? g(b, a % b) : a); assert.equal(g(+m[1], +m[2]), 1, `既約分数: ${c.want}`); }
   },
+  cond(c) {
+    // 条件付き確率・期待値：起こり方（またはその確率）をすべて書き出して、割合・（値）×（確率）の和を求めて答えと比べる
+    const range = (n, from = 0) => [...Array(n).keys()].map((i) => i + from);
+    const ratio = (all, cond, ev) => { const a = all.filter(cond); return a.filter(ev).length / a.length; };
+    let v;
+    switch (c.kind) {
+      case "table": {
+        // 生徒を1人ずつ書き出す（男子 0〜m−1 のうち先頭 g1 人、女子のうち先頭 g2 人が眼鏡）
+        const st = [...range(c.m).map((i) => ({ boy: true, gl: i < c.g1 })), ...range(c.f).map((i) => ({ boy: false, gl: i < c.g2 }))];
+        v = ratio(st, (x) => x.boy, (x) => x.gl);
+        break;
+      }
+      case "order": case "both": {
+        // くじ 0〜n−1（0〜w−1 が当たり）から A、B の順に1本ずつ引く引き方を書き出す
+        const all = arrangements(range(c.n), 2);
+        v = all.filter(([a, b]) => b < c.w && (c.kind === "order" || a < c.w)).length / all.length;
+        break;
+      }
+      case "diceScore": v = range(6, 1).reduce((s, d) => s + (d >= c.k ? d : 0), 0) / 6; break;
+      case "prize": case "decide": {
+        const tickets = [...Array(c.x).fill(c.a), ...Array(c.y).fill(c.b), ...Array(c.N - c.x - c.y).fill(0)];
+        v = tickets.reduce((s, t) => s + t, 0) / tickets.length;
+        if (c.kind === "decide") assert.equal(v > c.c, c.good, "得か損かの判断");
+        break;
+      }
+      case "diceCond": {
+        const all = tuples(2, 6).map((t) => t.map((x) => x + 1));
+        v = ratio(all, ([i, j]) => i + j >= c.T, ([i, j]) => i === 6 || j === 6);
+        break;
+      }
+      case "test": {
+        // 1万人を書き出す：かかっている人 a×100 人（そのうち先頭 s% が陽性）、かかっていない人（そのうち先頭 fp% が陽性）
+        const sick = c.a * 100, well = 10000 - sick, people = [];
+        for (let i = 0; i < sick; i++) people.push({ sick: true, pos: i < (sick * c.s) / 100 });
+        for (let i = 0; i < well; i++) people.push({ sick: false, pos: i < (well * c.fp) / 100 });
+        v = ratio(people, (x) => x.pos, (x) => x.sick);
+        break;
+      }
+      case "maxmin": {
+        const all = tuples(c.n, 6).map((t) => t.map((x) => x + 1));
+        v = all.reduce((s, t) => s + (c.mm === "max" ? Math.max(...t) : Math.min(...t)), 0) / all.length;
+        break;
+      }
+      default: throw new Error(`未知の条件付き確率 ${c.kind}`);
+    }
+    near(texNum(c.want), v, `${c.kind} の値`, 1e-9);
+    const m = String(c.want).match(/^\\frac\{(\d+)\}\{(\d+)\}$/);
+    if (m) { const g = (a, b) => (b ? g(b, a % b) : a); assert.equal(g(+m[1], +m[2]), 1, `既約分数: ${c.want}`); }
+  },
+  condIdentity() {
+    // いろいろな全体集合と部分集合 A、B で、P(A∩B) = P(A) P_A(B) を個数を数えて確かめる
+    for (let i = 1; i <= 60; i++) {
+      const U = [...Array(6 + (i % 25)).keys()];
+      const A = U.filter((x) => (x * 3 + i) % 4 !== 0), B = U.filter((x) => (x * 7 + i) % 5 < 2);
+      const AB = A.filter((x) => B.includes(x));
+      near(AB.length / U.length, (A.length / U.length) * (AB.length / A.length), `乗法定理（${i}）`, 1e-12);
+    }
+  },
   trialsIdentity() {
     // いろいろな p、n ≤ 7 で、結果の列を書き出して足した「ちょうど r 回」の確率と公式を比べる
     for (const p of [0.13, 0.5, 0.71, 0.9]) for (let n = 1; n <= 7; n++) for (let r = 0; r <= n; r++) {

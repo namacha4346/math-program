@@ -108,15 +108,15 @@
   "unit": "mA-2",
   "unit_name": "数学A 場合の数と確率",
   "theme": "条件付き確率と期待値",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-06"
  },
  {
   "no": 11,
   "unit": "m1-1",
   "unit_name": "数学Ⅰ 数と式",
   "theme": "式の展開と因数分解",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
