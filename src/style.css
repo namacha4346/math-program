@@ -255,6 +255,9 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   #print-area .sub-rate, #print-area .rate { color: #444; }
   #print-area details.detail { display: block; }
   #print-area .intro, #print-area .q, #print-area .sub-q { font-size: 11pt; }
+  /* 問題文・解説の文中の数式は途中で改行しない。そのぶん文は両端そろえにして、字の間隔で行末をそろえる */
+  #print-area .katex { white-space: nowrap; }
+  #print-area .intro, #print-area .q, #print-area .sub-q, #print-area .st-q > div, #print-area .st-intro { text-align: justify; }
 }
 
 /* 生徒用シート（考え方・ポイントつきの解説）。紺1色。
