@@ -34,7 +34,7 @@ export function studentGuide(sub) {
 }
 
 // 式の見た目の長さのおおよそ（\frac などの命令・かっこ { } を除いた文字数）
-const isLong = (tex) => tex.replace(/\\[a-zA-Z]+/g, "").replace(/[{}^_\s]/g, "").length > 40;
+const isLong = (tex) => tex.replace(/\\[a-zA-Z]+/g, "").replace(/[{}^_\s]/g, "").length > 30;
 
 // 生徒用シートの HTML。sets：[{ title, intro, subs:[小問] }]、h：{ math, rich, esc, blocks }
 export function studentSheetHtml(sets, h) {
