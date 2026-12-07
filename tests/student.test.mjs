@@ -56,7 +56,7 @@ for (const th of THEMES) {
         assert.equal((html.match(/>注意</g) || []).length, g.caution ? 1 : 0, `${where}: 注意の数`);
         // 番号つきの補足（説明が長い小問）：式に付けた番号と右の欄の番号が同じ数だけあり、どの行にもはみ出す文がない
         if (html.includes("st-numbered")) {
-          const all = (html.match(/class="st-mk"/g) || []).length, side = (html.match(/<li><span class="st-mk">/g) || []).length;
+          const all = (html.match(/class="st-mk[ "]/g) || []).length, side = (html.match(/<li><span class="st-mk">/g) || []).length;
           assert.ok(side >= 1 && all === side * 2, `${where}: 補足の番号の数が合わない（式 ${all - side}、右 ${side}）`);
           numbered++;
         }

@@ -158,7 +158,7 @@ export function studentSheetHtml(sets, h) {
         let t = al ? (j ? `\\phantom{${lhs}}${l.replace("&=", "=")}` : l.replace("&=", "=")) : l;
         // 番号つきの補足がある行は、説明している式（1行目の = の右側）に下線を引き、番号を付ける
         if (mk && j === 0) t = underlineRhs(t);
-        return `<div class="st-ml">${h.math(t, true)}${mk && j === 0 ? mk : ""}</div>`;
+        return `<div class="st-ml${mk && j === 0 ? " st-ml-mk" : ""}">${h.math(t, true)}${mk && j === 0 ? mk : ""}</div>`;
       }).join("") };
     };
     const notes = g.rows.map((r, i) => (r.note && r.math ? r.note : "") || (i === g.cautionRow ? " " : ""));
@@ -183,7 +183,7 @@ export function studentSheetHtml(sets, h) {
       const left = g.rows.map((r, i) => {
         const has = notes[i].trim() || i === g.cautionRow;
         const k = has ? ++n : 0;
-        const mk = k ? `<span class="st-mk">${k}</span>` : "";
+        const mk = k ? `<span class="st-mk st-mk-in">${k}</span>` : "";
         if (k) side.push(`<li><span class="st-mk">${k}</span><div>${r.math && r.note ? richFit(h, r.note, 14) : ""}${i === g.cautionRow ? cau : ""}</div></li>`);
         if (!r.math) return `<div class="st-text">${richFit(h, r.note)}${mk}</div>`;
         return mathHtml(r, mk).html;
