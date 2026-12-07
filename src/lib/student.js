@@ -183,8 +183,8 @@ export function studentSheetHtml(sets, h) {
       const left = g.rows.map((r, i) => {
         const has = notes[i].trim() || i === g.cautionRow;
         const k = has ? ++n : 0;
-        const mk = k ? `<span class="st-mk st-mk-in">${k}</span>` : "";
-        if (k) side.push(`<li><span class="st-mk">${k}</span><div>${r.math && r.note ? richFit(h, r.note, 14) : ""}${i === g.cautionRow ? cau : ""}</div></li>`);
+        const mk = k ? `<span class="st-mk st-mk-in"><i>${k}</i></span>` : "";
+        if (k) side.push(`<li><span class="st-mk"><i>${k}</i></span><div>${r.math && r.note ? richFit(h, r.note, 14) : ""}${i === g.cautionRow ? cau : ""}</div></li>`);
         if (!r.math) return `<div class="st-text">${richFit(h, r.note)}${mk}</div>`;
         return mathHtml(r, mk).html;
       }).join("");
