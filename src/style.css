@@ -278,15 +278,16 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-title { margin: 0 0 2mm; font-size: 12pt; }
   .sheet-s .st-intro { margin: 0 0 5mm; }
   /* 1問：左の縦線。問題と問題の間は、問題の中の間隔よりはっきり広くあける */
-  .sheet-s .st-item { position: relative; display: flex; flex-direction: column; gap: 2.3mm; margin: 0 0 11mm; padding: 0 0 0 11mm; break-inside: avoid; }
+  .sheet-s .st-item { position: relative; display: flex; flex-direction: column; gap: 3.6mm; margin: 0 0 11mm; padding: 0 0 0 11mm; break-inside: avoid; }
   .sheet-s .st-item::before { content: ""; position: absolute; left: 3.4mm; top: 8.5mm; bottom: 0; border-left: 1.6px solid var(--st-c); }
   .sheet-s .st-item::after { content: ""; position: absolute; left: 1.6mm; bottom: -1px; width: 4mm; border-bottom: 1.6px solid var(--st-c); }
   .sheet-s .st-q { order: 0; display: flex; gap: 2.5mm; align-items: baseline; font-size: 10.5pt; }
   .sheet-s .st-no { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 8mm; height: 8mm; border-radius: 2mm; background: var(--st-c); color: #fff; font-weight: 700; font-size: 11pt; line-height: 1; }
   .sheet-s .st-q > div { min-height: 8mm; padding-top: .6mm; }
   /* ポイント：問題のすぐ下に、見出しつきの枠で1行 */
-  .sheet-s .st-point { order: 1; position: relative; margin: 2.2mm 0 .8mm; padding: 2.4mm 4mm 1.6mm; border: 1px solid var(--st-c); border-radius: 2mm; font-weight: 700; color: var(--st-c); }
-  .sheet-s .st-point > b { position: absolute; left: 3mm; top: -2.3mm; padding: 0 1.6mm; background: #fff; font-size: 8pt; line-height: 1.5; }
+  /* ポイントは最後に、淡い色で塗りつぶした帯で */
+  .sheet-s .st-point { order: 6; margin: .6mm 0 0; padding: 1.8mm 4mm 2mm; border-radius: 2mm; background: #e9eff7; font-weight: 700; color: var(--st-c); }
+  .sheet-s .st-point > b { display: block; margin: 0 0 .4mm; font-size: 8pt; line-height: 1.5; }
   .sheet-s .st-lead { order: 2; display: flex; flex-direction: column; gap: 1mm; }
   /* 考え方・注意：ラベルは左端のまま、2行目からの文と式を2文字下げる（ぶら下げ） */
   .sheet-s .st-lead p, .sheet-s .st-why p, .sheet-s .st-ans { padding-left: 2em; text-indent: -2em; }
