@@ -281,6 +281,10 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-m { width: 66%; padding-right: 10px; }
   .sheet-s .st-m .katex-display { margin: 2px 0; text-align: left; }
   .sheet-s .st-note-wide { width: auto; border-left: 0; padding: 4px 0 0; }
+  /* 改行の整え：式・短い言葉のまとまりは途中で折り返さない。右の欄に入りきらない式は1行を独り占め */
+  .sheet-s { word-break: auto-phrase; line-break: strict; }
+  .sheet-s .st-im, .sheet-s .st-ph { white-space: nowrap; }
+  .sheet-s .st-bm { display: block; margin: .8mm 0 .8mm 1.5mm; white-space: nowrap; }
   .sheet-s .st-m .katex-display > .katex { text-align: left; }
   .sheet-s .st-note { width: 34%; padding-left: 8px; border-left: 1px solid #b4b3ab; color: #1f3a5f; font-size: 8.5pt; line-height: 1.45; }
   .sheet-s .st-text { padding: 3px 0; }

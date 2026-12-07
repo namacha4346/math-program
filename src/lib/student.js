@@ -34,25 +34,83 @@ export function studentGuide(sub) {
 }
 
 // 式の見た目の長さのおおよそ（\frac などの命令・かっこ { } を除いた文字数）
-const isLong = (tex) => tex.replace(/\\[a-zA-Z]+/g, "").replace(/[{}^_\s]/g, "").length > 30;
+const visLen = (tex) => tex.replace(/\\[a-zA-Z]+/g, "").replace(/[{}^_\s]/g, "").length;
+const isLong = (tex) => visLen(tex) > 30;
+
+// 文章中の式の改行を整える。
+//   式の途中（= や + の後ろ）では折り返さない（.st-im）。
+//   blockAt を超える長さの式は、細い欄に入りきらず途中で切れて見えるので、1行を独り占めさせる（.st-bm）
+// 日本語の文を、改行してよい切れ目ごとのまとまり（文節に近いもの）に分ける。
+//   切れ目：「、」「。」「）」の後ろ、ひらがなから漢字・カタカナ・英数字に変わるところ、「（」の前。
+//   「たすきがけ」のようなひらがなの言葉が途中で切れないように、まとまりの中では折り返さない（.st-ph）
+export function phrases(text) {
+  const out = []; let cur = "";
+  const hira = (c) => /[ぁ-ゖー]/.test(c);
+  const kanji = (c) => /[一-鿿々]/.test(c);
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i], next = text[i + 1] || "", prev = text[i - 1] || "";
+    if (c === "（" && cur) { out.push(cur); cur = ""; }
+    cur += c;
+    // 「真ん中」「書き方」のように漢字にはさまれた1文字のかな（助詞でないもの）は言葉の一部なので切らない
+    const inWord = kanji(prev) && kanji(next) && !/[はがをにでとのもへや]/.test(c);
+    if (/[、。）]/.test(c) || (hira(c) && next && !hira(next) && !/[、。）」]/.test(next) && !inWord)) { out.push(cur); cur = ""; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+// 10文字をこえる長いまとまりは、そのまま残すと行の終わりが大きく空くので、折り返しを許す
+const phraseHtml = (h, text) => phrases(text).map((p) => /^\s*$/.test(p) || p.length > 10 ? h.esc(p) : `<span class="st-ph">${h.esc(p)}</span>`).join("");
+
+// 長い等式（= が続く式）を、= の位置でそろえて2行以上に分ける。細い欄で式が横にはみ出さないようにするため
+export function splitEq(tex, width = 30) {
+  if (/\\begin|&/.test(tex)) return null;
+  const parts = []; let depth = 0, cur = "";
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if (c === "\\" && /[a-zA-Z{}]/.test(tex[i + 1] || "")) { const m = tex.slice(i).match(/^\\([a-zA-Z]+|.)/)[0]; cur += m; i += m.length - 1; continue; }
+    if ("{([".includes(c)) depth++;
+    if ("})]".includes(c)) depth--;
+    if (c === "=" && depth === 0) { parts.push(cur.trim()); cur = ""; continue; }
+    cur += c;
+  }
+  parts.push(cur.trim());
+  if (parts.length < 3 || parts.some((p) => !p)) return null;
+  // 1行目は「左辺 = 1つ目」、そのあとは幅に収まるだけ「= …」を詰める
+  const lines = [`${parts[0]} &= ${parts[1]}`]; let line = "";
+  for (const p of parts.slice(2)) {
+    if (line && visLen(line + p) > width) { lines.push(`&= ${line}`); line = ""; }
+    line = line ? `${line} = ${p}` : p;
+  }
+  lines.push(`&= ${line}`);
+  return `\\begin{aligned}${lines.join(" \\\\ ")}\\end{aligned}`;
+}
+
+function richFit(h, text, blockAt) {
+  return String(text).split("$").map((seg, i) => {
+    if (i % 2 === 0) return phraseHtml(h, seg);
+    const m = h.math(seg);
+    return blockAt && visLen(seg) > blockAt ? `<span class="st-bm">${m}</span>` : `<span class="st-im">${m}</span>`;
+  }).join("");
+}
+const SIDE_BLOCK = 13; // 右の欄（考え方・注意）で、1行を独り占めさせる式の長さ
 
 // 生徒用シートの HTML。sets：[{ title, intro, subs:[小問] }]、h：{ math, rich, esc, blocks }
 export function studentSheetHtml(sets, h) {
   const item = (sub, no) => {
     const g = studentGuide(sub);
     const rows = g.rows.map((r) => {
-      if (!r.math) return `<tr><td class="st-text" colspan="2">${h.rich(r.note)}</td></tr>`;
+      if (!r.math) return `<tr><td class="st-text" colspan="2">${richFit(h, r.note)}</td></tr>`;
       // 長い式は右の欄に食いこむので、説明を上の行に出して式は横いっぱいに使う
-      if (isLong(r.math)) return `${r.note ? `<tr><td class="st-note st-note-wide" colspan="2">▼ ${h.rich(r.note)}</td></tr>` : ""}<tr><td class="st-m" colspan="2">${h.math(r.math, true)}</td></tr>`;
-      return `<tr><td class="st-m">${h.math(r.math, true)}</td><td class="st-note">${r.note ? `◀ ${h.rich(r.note)}` : ""}</td></tr>`;
+      if (isLong(r.math)) return `${r.note ? `<tr><td class="st-note st-note-wide" colspan="2">▼ ${richFit(h, r.note)}</td></tr>` : ""}<tr><td class="st-m" colspan="2">${h.math(splitEq(r.math) || r.math, true)}</td></tr>`;
+      return `<tr><td class="st-m">${h.math(r.math, true)}</td><td class="st-note">${r.note ? `◀ ${richFit(h, r.note)}` : ""}</td></tr>`;
     }).join("");
     return `<section class="st-item">
       <div class="st-q"><span class="st-no">${h.esc(no)}</span><div>${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div>
-      ${g.lead || g.caution ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${h.rich(g.lead)}</p>` : ""}${g.caution ? `<p class="st-caution"><b class="st-lbl">注意</b>${h.rich(g.caution)}</p>` : ""}</div>` : ""}
+      ${g.lead || g.caution ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
       ${g.point ? `<div class="st-point"><b>ポイント</b><span>${h.esc(g.point)}</span></div>` : ""}
       ${rows ? `<div class="st-sol"><b class="st-lbl">解答</b><table class="st-rows">${rows}</table></div>` : ""}
-      ${g.answer ? `<p class="st-ans"><b class="st-lbl">答</b>${h.rich(g.answer)}</p>` : ""}
-      ${g.why ? `<div class="st-why"><p><b class="st-lbl">なぜ？</b>${h.rich(g.why.question)}</p><p>${h.rich(g.why.answer)}</p></div>` : ""}
+      ${g.answer ? `<p class="st-ans"><b class="st-lbl">答</b>${richFit(h, g.answer)}</p>` : ""}
+      ${g.why ? `<div class="st-why"><p><b class="st-lbl">なぜ？</b>${richFit(h, g.why.question)}</p><p>${richFit(h, g.why.answer)}</p></div>` : ""}
     </section>`;
   };
   return sets.map((s) => `<section class="st-set">
