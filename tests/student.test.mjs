@@ -30,7 +30,7 @@ for (const th of THEMES) for (const it of th.items) {
   }
 }
 
-let n = 0;
+let n = 0, numbered = 0;
 for (const th of THEMES) {
   for (const formats of [undefined, ["normal"], ["fill"], ["dialogue"], ["written"], ["proof"]]) {
     for (let seed = 1; seed <= 20; seed++) {
@@ -54,10 +54,17 @@ for (const th of THEMES) {
         const html = studentSheetHtml([{ title: "大問1", intro: set.intro, subs: [sub] }], h);
         assert.ok(!LEFT.test(html), `${where}: 変換し残し`);
         assert.equal((html.match(/>注意</g) || []).length, g.caution ? 1 : 0, `${where}: 注意の数`);
+        // 番号つきの補足（説明が長い小問）：式に付けた番号と右の欄の番号が同じ数だけあり、どの行にもはみ出す文がない
+        if (html.includes("st-numbered")) {
+          const all = (html.match(/class="st-mk"/g) || []).length, side = (html.match(/<li><span class="st-mk">/g) || []).length;
+          assert.ok(side >= 1 && all === side * 2, `${where}: 補足の番号の数が合わない（式 ${all - side}、右 ${side}）`);
+          numbered++;
+        }
+        assert.ok(!/colspan/.test(html), `${where}: 右の補足の列にはみ出す行がある`);
         assert.equal((html.match(/<section/g) || []).length, (html.match(/<\/section>/g) || []).length, `${where}: タグの対応`);
         n++;
       }
     }
   }
 }
-console.log(`OK: 生徒用シートを ${n} 小問分組み立てて確かめました`);
+console.log(`OK: 生徒用シートを ${n} 小問分組み立てて確かめました（うち番号つきの補足 ${numbered} 小問）`);
