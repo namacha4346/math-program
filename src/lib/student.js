@@ -191,7 +191,7 @@ export function studentSheetHtml(sets, h) {
       rows = `<tr class="st-numbered"><td class="st-m">${left}</td><td class="st-note"><ol class="st-notes">${side.join("")}</ol></td></tr>`;
     }
     return `<section class="st-item">
-      <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div>${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div>
+      <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div><div class="st-qt">${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div></div>
       ${g.lead || (g.caution && g.cautionRow < 0) ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution && g.cautionRow < 0 ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
       ${g.point ? `<div class="st-point"><b>POINT</b><span>${richFit(h, g.point)}</span></div>` : ""}
       ${rows ? `<div class="st-sol"><b class="st-lbl">解答</b><table class="st-rows">${rows}</table></div>` : ""}

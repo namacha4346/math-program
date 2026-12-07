@@ -257,7 +257,7 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   #print-area .intro, #print-area .q, #print-area .sub-q { font-size: 11pt; }
   /* 問題文・解説の文中の数式は途中で改行しない。そのぶん文は両端そろえにして、字の間隔で行末をそろえる */
   #print-area .katex { white-space: nowrap; }
-  #print-area .intro, #print-area .q, #print-area .sub-q, #print-area .st-q > div, #print-area .st-intro { text-align: justify; }
+  #print-area .intro, #print-area .q, #print-area .sub-q, #print-area .st-qt, #print-area .st-intro { text-align: justify; }
 }
 
 /* 生徒用シート（考え方・ポイントつきの解説）。紺1色。
@@ -286,7 +286,8 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-item::after { content: ""; position: absolute; left: 1.6mm; bottom: -1px; width: 4mm; border-bottom: 1.6px solid var(--st-c); }
   .sheet-s .st-q { order: 0; display: flex; gap: 2.5mm; align-items: baseline; font-size: 10.5pt; }
   .sheet-s .st-no { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 8mm; height: 8mm; border-radius: 2mm; background: var(--st-c); color: #fff; font-weight: 700; font-size: 11pt; line-height: 1; }
-  .sheet-s .st-q > div { min-height: 8mm; padding-top: .6mm; }
+  /* 問題文が1行なら問題番号（8mm の四角）の上下まん中に。2行以上なら1行目を番号のまん中にそろえ、そのまま下へ続ける */
+  .sheet-s .st-q > div { display: flex; flex-direction: column; justify-content: center; min-height: 8mm; padding: 1.25mm 0 .45mm; box-sizing: border-box; }
   /* ポイント：問題のすぐ下に、見出しつきの枠で1行 */
   /* ポイントは最後に、淡い色で塗りつぶした帯で */
   .sheet-s .st-point { order: 6; margin: .6mm 0 0; padding: 1.8mm 4mm 2mm; border-radius: 2mm; background: #e9eff7; font-weight: 700; color: var(--st-c); }
