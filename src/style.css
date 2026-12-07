@@ -284,6 +284,10 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-point { order: 1; position: relative; margin: 2.2mm 0 .8mm; padding: 2.4mm 4mm 1.6mm; border: 1px solid var(--st-c); border-radius: 2mm; font-weight: 700; color: var(--st-c); }
   .sheet-s .st-point > b { position: absolute; left: 3mm; top: -2.3mm; padding: 0 1.6mm; background: #fff; font-size: 8pt; line-height: 1.5; }
   .sheet-s .st-lead { order: 2; display: flex; flex-direction: column; gap: 1mm; }
+  /* 考え方・注意は左を1文字下げ、2行目からはラベルの後ろの位置まで下げる（ぶら下げ） */
+  .sheet-s .st-lead { margin-left: 1em; }
+  .sheet-s .st-lead p, .sheet-s .st-why p, .sheet-s .st-ans { padding-left: 1.5em; text-indent: -1.5em; }
+  .sheet-s .st-lbl, .sheet-s .st-bm, .sheet-s .st-lead .katex, .sheet-s .st-why .katex, .sheet-s .st-ans .katex { text-indent: 0; }
   .sheet-s .st-sol { order: 3; }
   .sheet-s .st-ans { order: 4; font-weight: 700; }
   .sheet-s .st-why { order: 5; display: flex; flex-direction: column; gap: 1mm; }
