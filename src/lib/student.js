@@ -112,7 +112,8 @@ function richFit(h, text, blockAt) {
     return `<span class="st-bm">${parts.map((p, j) => `<span class="st-im">${h.math(j ? `= ${p}` : p)}</span>`).join(" ")}</span>`;
   }).join("");
 }
-const SIDE_BLOCK = 13; // 右の欄（考え方・注意）で、1行を独り占めさせる式の長さ
+// 考え方・注意で、1行を独り占めさせる式の長さ。欄は横いっぱいなので、ふつうの公式は文の中で1行に収める
+const SIDE_BLOCK = 40;
 
 // 生徒用シートの HTML。sets：[{ title, intro, subs:[小問] }]、h：{ math, rich, esc, blocks }
 export function studentSheetHtml(sets, h) {
