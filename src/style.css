@@ -267,6 +267,10 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .sheet-head h1, .sheet-s .st-title { color: var(--st-c); }
   .sheet-s .sheet-name { border-bottom: 0; font-size: 9.5pt; }
   .sheet-s p { margin: 0; }
+  /* 見出しを各ページにくり返す（thead）。大問の見出しはくり返さない */
+  .sheet-s .st-page { width: 100%; border-collapse: collapse; }
+  .sheet-s .st-page > thead > tr > td, .sheet-s .st-page > tbody > tr > td { padding: 0; }
+  .sheet-s .st-page > thead { display: table-header-group; }
   .sheet-s .katex { font-size: 1.08em; }
   .sheet-s .katex-display { margin: 0; text-align: left; }
   .sheet-s .katex-display > .katex { text-align: left; }

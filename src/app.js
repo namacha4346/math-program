@@ -461,9 +461,15 @@ function studentSheet() {
   name.className = "sheet-name";
   name.textContent = "　　年　　組　　番　氏名";
   head.append(h, name);
-  const body = document.createElement("div");
+  // 見出し（題名・年組番氏名）を2枚目以降の紙にも出すため、表の見出し行（thead）に入れる。
+  // 印刷では thead が各ページの上にくり返される
+  const page = document.createElement("table");
+  page.className = "st-page";
+  const thead = page.createTHead().insertRow().insertCell();
+  thead.append(head);
+  const body = page.createTBody().insertRow().insertCell();
   body.innerHTML = studentSheetHtml(sets, { math, rich, esc, blocks: blocksHtml });
-  sheet.append(head, body);
+  sheet.append(page);
   return sheet;
 }
 $("#print-btn").addEventListener("click", async () => {
