@@ -54,6 +54,8 @@ export function makeSet(theme, opts, seed = newSeed()) {
     b: c.pick.b,
     p: pCorrect(opts.T, c.pick.b),
     ...applyFormat(c.sub, c.pick.format, r, c.pick.variant),
+    // 生徒用シート（src/lib/student.js）で使う：形式を変える前の問題と答え、よくある間違いの指摘、理由の説明
+    guide: { question: c.sub.question, answer: c.sub.answer, proof: c.sub.kind === "proof", point: c.sub.mistake?.point || null, why: c.sub.why || null },
   }));
   const intro = theme.intro(ctx);
   const prompts = chosen.map(({ sub, pick }) => {

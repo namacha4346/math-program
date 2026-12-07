@@ -1,0 +1,36 @@
+// 生徒用シート（考え方・ポイントつきの解説）が、どの大問・どの出題形式でも組み立てられるかを確かめる
+// 実行: node tests/student.test.mjs
+import assert from "node:assert/strict";
+import { THEMES } from "../src/sets/index.js";
+import { makeSet } from "../src/set.js";
+import { studentGuide, studentSheetHtml } from "../src/lib/student.js";
+
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const h = { math: (t) => `<m>${esc(t)}</m>`, rich: (t) => esc(t), esc, blocks: (b) => (b?.length ? `<blocks>${b.length}</blocks>` : "") };
+const LEFT = /⟦|⟧|undefined|NaN|\[object/;
+
+let n = 0;
+for (const th of THEMES) {
+  for (const formats of [undefined, ["normal"], ["fill"], ["dialogue"], ["written"], ["proof"]]) {
+    for (let seed = 1; seed <= 20; seed++) {
+      const set = makeSet(th, { n: 4, T: 55, target: 0.6, ...(formats ? { formats } : {}) }, seed);
+      for (const sub of set.subs) {
+        const where = `${th.id}/${sub.id}/${sub.format}/${sub.variant}/seed ${seed}`;
+        const g = studentGuide(sub);
+        assert.ok(g.point, `${where}: ポイント（小問の名前）がない`);
+        assert.ok(g.lead || g.rows.length, `${where}: 考え方も解答もない`);
+        assert.ok(!g.lead || /[。）)]$/.test(g.lead.trim()), `${where}: 考え方が言いかけで終わっている: ${g.lead}`);
+        assert.ok(g.rows.every((r) => r.math || r.note), `${where}: 空の行`);
+        // 会話文の【誤りの指摘】は注意の欄に出すので、解答には残さない
+        assert.ok(!g.rows.some((r) => /【誤りの指摘】/.test(r.note)) && !/【誤りの指摘】/.test(g.lead), `${where}: 誤りの指摘が解答に残っている`);
+        if (sub.guide.point) assert.equal(g.caution, sub.guide.point, `${where}: 注意の欄`);
+        if (sub.format === "proof") assert.equal(g.answer, null, `${where}: 証明に「答」を出さない`);
+        const html = studentSheetHtml([{ title: "大問1", intro: set.intro, subs: [sub] }], h);
+        assert.ok(!LEFT.test(html), `${where}: 変換し残し`);
+        assert.equal((html.match(/<section/g) || []).length, (html.match(/<\/section>/g) || []).length, `${where}: タグの対応`);
+        n++;
+      }
+    }
+  }
+}
+console.log(`OK: 生徒用シートを ${n} 小問分組み立てて確かめました`);

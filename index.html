@@ -9,9 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600&display=swap">
-<link rel="stylesheet" href="src/style.css?v=20261202e">
-<script type="module" src="src/gate.js?v=20261202e"></script>
-<script type="module" src="src/app.js?v=20261202e"></script>
+<link rel="stylesheet" href="src/style.css?v=20261207a">
+<script type="module" src="src/gate.js?v=20261207a"></script>
+<script type="module" src="src/app.js?v=20261207a"></script>
 </head>
 <body>
 <div id="gate" class="gate" hidden>
@@ -111,9 +111,14 @@
           <div class="print-ctl no-print">
             <label for="print-mode" class="sr-only">印刷するもの</label>
             <select id="print-mode">
-              <option value="q">問題用紙</option>
-              <option value="a">解答・解説</option>
-              <option value="qa">問題用紙＋解答（別ページ）</option>
+              <optgroup label="先生用">
+                <option value="q">問題用紙</option>
+                <option value="a">解答・解説</option>
+                <option value="qa">問題用紙＋解答（別ページ）</option>
+              </optgroup>
+              <optgroup label="生徒用">
+                <option value="s">考え方・ポイントつきの解説</option>
+              </optgroup>
             </select>
             <button type="button" id="print-btn" class="btn">印刷</button>
           </div>
