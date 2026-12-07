@@ -294,9 +294,8 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-sol { order: 3; }
   .sheet-s .st-ans { order: 4; font-weight: 700; }
   .sheet-s .st-why { order: 5; display: flex; flex-direction: column; gap: 1mm; }
-  /* ラベル（考え方・注意・解答・答・なぜ？）は同じ横幅にし、字を均等に割り付ける（例「解　答」）。1文字の「答」はまん中 */
-  .sheet-s .st-lbl { display: inline-block; box-sizing: border-box; width: 5.4em; margin-right: 2mm; padding: 0 .75em; border: .9px solid var(--st-c); border-radius: 1.4mm; color: var(--st-c); font-size: 7.8pt; font-weight: 700; line-height: 1.55; vertical-align: .1em; text-align: justify; text-align-last: justify; white-space: nowrap; }
-  .sheet-s .st-ans .st-lbl { text-align: center; text-align-last: center; }
+  /* ラベルの横幅は「考え方」（3文字）に合わせ、解答・答え・注意もその幅で字を均等に割り付ける（例「解　答」） */
+  .sheet-s .st-lbl { display: inline-block; box-sizing: content-box; width: 3em; margin-right: 2mm; padding: 0 1.6mm; border: .9px solid var(--st-c); border-radius: 1.4mm; color: var(--st-c); font-size: 7.8pt; font-weight: 700; line-height: 1.55; vertical-align: .1em; text-align: justify; text-align-last: justify; white-space: nowrap; }
   .sheet-s .st-caution .st-lbl { border-color: var(--st-warn); color: var(--st-warn); }
   .sheet-s .st-sol > .st-lbl { margin-bottom: .8mm; }
   /* 解答：左に式、右にその式の説明 */
@@ -309,7 +308,7 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   /* 注意：間違いやすい行の右（説明の下）に補足として出す */
   .sheet-s .st-cau { display: block; padding-left: 2em; text-indent: -2em; color: #5a3129; }
   .sheet-s .st-note > * + .st-cau, .sheet-s .st-note > .st-ph + .st-cau, .sheet-s .st-note > .st-im + .st-cau { margin-top: 1mm; }
-  .sheet-s .st-cau .st-lbl { margin-right: 1.2mm; font-size: 7.2pt; border-color: var(--st-warn); color: var(--st-warn); }
+  .sheet-s .st-cau .st-lbl { margin-right: 1.2mm; padding: 0 1.2mm; font-size: 7.2pt; border-color: var(--st-warn); color: var(--st-warn); }
   .sheet-s .st-rows tr.st-has-cau td { padding-bottom: 1.2mm; }
   .sheet-s .st-im, .sheet-s .st-ph { white-space: nowrap; }
   .sheet-s .st-bm { display: block; margin: .6mm 0; white-space: nowrap; }

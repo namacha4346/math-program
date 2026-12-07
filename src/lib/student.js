@@ -139,7 +139,7 @@ export function studentSheetHtml(sets, h) {
       ${g.lead || (g.caution && g.cautionRow < 0) ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution && g.cautionRow < 0 ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
       ${g.point ? `<div class="st-point"><b>ポイント</b><span>${richFit(h, g.point)}</span></div>` : ""}
       ${rows ? `<div class="st-sol"><b class="st-lbl">解答</b><table class="st-rows">${rows}</table></div>` : ""}
-      ${g.answer ? `<p class="st-ans"><b class="st-lbl">答</b>${richFit(h, g.answer)}</p>` : ""}
+      ${g.answer ? `<p class="st-ans"><b class="st-lbl">答え</b>${richFit(h, g.answer)}</p>` : ""}
       ${g.why ? `<div class="st-why"><p><b class="st-lbl">なぜ？</b>${richFit(h, g.why.question)}</p><p>${richFit(h, g.why.answer)}</p></div>` : ""}
     </section>`;
   };
