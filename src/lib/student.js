@@ -1,6 +1,6 @@
 // 生徒用シート（考え方・ポイントつきの解説）
 // 小問のデータ（問題文・解説の手順・よくある間違い・理由の説明）から自動で組み立てる。
-//   ポイント：小問の名前（例「たすきがけで因数分解」）
+//   ポイント：類題でも使える解き方の1行（src/sets/tips.js）。ない小問は小問の名前
 //   考え方　：解説のはじめの、式を書く前の説明（なければ最初の式の説明）
 //   注意　　：よくある間違いの指摘（ある小問だけ）
 //   解答　　：左に式、右に「◀ 説明」を並べる2列の形
@@ -22,7 +22,7 @@ export function studentGuide(sub) {
     // 穴埋め・会話文・記述などの形式に変える前の、もとの問題をのせる（解き方を見て学ぶシートなので）
     question: sub.guide?.question || sub.question,
     blocks: sub.guide?.question ? [] : sub.blocks || [],
-    point: sub.name || "",
+    point: sub.tip || sub.name || "",
     lead: lead.filter(Boolean).join(""),
     rows,
     caution: sub.guide?.point || null,
@@ -107,7 +107,7 @@ export function studentSheetHtml(sets, h) {
     return `<section class="st-item">
       <div class="st-q"><span class="st-no">${h.esc(no)}</span><div>${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div>
       ${g.lead || g.caution ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
-      ${g.point ? `<div class="st-point"><b>ポイント</b><span>${h.esc(g.point)}</span></div>` : ""}
+      ${g.point ? `<div class="st-point"><b>ポイント</b><span>${richFit(h, g.point)}</span></div>` : ""}
       ${rows ? `<div class="st-sol"><b class="st-lbl">解答</b><table class="st-rows">${rows}</table></div>` : ""}
       ${g.answer ? `<p class="st-ans"><b class="st-lbl">答</b>${richFit(h, g.answer)}</p>` : ""}
       ${g.why ? `<div class="st-why"><p><b class="st-lbl">なぜ？</b>${richFit(h, g.why.question)}</p><p>${richFit(h, g.why.answer)}</p></div>` : ""}

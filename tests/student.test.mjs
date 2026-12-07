@@ -9,6 +9,14 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const h = { math: (t) => `<m>${esc(t)}</m>`, rich: (t) => esc(t), esc, blocks: (b) => (b?.length ? `<blocks>${b.length}</blocks>` : "") };
 const LEFT = /⟦|⟧|undefined|NaN|\[object/;
 
+// ポイント（類題の解き方の1行）がどの小問にもあり、長すぎない（式を除いて 48 字まで）
+for (const th of THEMES) for (const it of th.items) {
+  assert.ok(it.tip, `${th.id}/${it.id}: ポイント（tips.js）がない`);
+  const plain = it.tip.replace(/\$[^$]*\$/g, "式");
+  assert.ok(plain.length <= 48, `${th.id}/${it.id}: ポイントが長い（${plain.length} 字）: ${it.tip}`);
+  assert.equal((it.tip.match(/\$/g) || []).length % 2, 0, `${th.id}/${it.id}: $ の対応`);
+}
+
 let n = 0;
 for (const th of THEMES) {
   for (const formats of [undefined, ["normal"], ["fill"], ["dialogue"], ["written"], ["proof"]]) {
@@ -17,7 +25,8 @@ for (const th of THEMES) {
       for (const sub of set.subs) {
         const where = `${th.id}/${sub.id}/${sub.format}/${sub.variant}/seed ${seed}`;
         const g = studentGuide(sub);
-        assert.ok(g.point, `${where}: ポイント（小問の名前）がない`);
+        assert.ok(g.point, `${where}: ポイントがない`);
+        assert.equal(g.point, sub.tip, `${where}: ポイントが類題の解き方（tips.js）になっていない`);
         assert.ok(g.lead || g.rows.length, `${where}: 考え方も解答もない`);
         assert.ok(!g.lead || /[。）)]$/.test(g.lead.trim()), `${where}: 考え方が言いかけで終わっている: ${g.lead}`);
         assert.ok(g.rows.every((r) => r.math || r.note), `${where}: 空の行`);

@@ -27,7 +27,7 @@ export function makeSet(theme, opts, seed = newSeed()) {
     const os = [];
     for (const f of formatsOf(sub).filter((f) => allowed.includes(f)))
       for (const v of variantsOf(sub, f)) os.push({ format: f, variant: v, b: it.b + formatOffset(f, v) });
-    if (os.length) cands.push({ id: it.id, name: it.name, sub, opts: os, b: avg(os.map((o) => o.b)) });
+    if (os.length) cands.push({ id: it.id, name: it.name, tip: it.tip || null, sub, opts: os, b: avg(os.map((o) => o.b)) });
   }
 
   let chosen;
@@ -51,6 +51,7 @@ export function makeSet(theme, opts, seed = newSeed()) {
   const subs = chosen.map((c) => ({
     id: c.id,
     name: c.name,
+    tip: c.tip,
     b: c.pick.b,
     p: pCorrect(opts.T, c.pick.b),
     ...applyFormat(c.sub, c.pick.format, r, c.pick.variant),
