@@ -333,7 +333,12 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-rows tr.st-has-cau td { padding-bottom: 1.2mm; }
   .sheet-s .st-im, .sheet-s .st-ph { white-space: nowrap; }
   .sheet-s .st-bm { display: block; margin: .6mm 0; white-space: nowrap; }
-  .sheet-s .blocks { margin-top: 4px; }
+  .sheet-s .blocks { margin-top: 2mm; gap: 1.6mm; }
+  /* 形式に合わせた本文（会話・問題の枠・空欄つきの解答）も、問題文と同じ字の大きさ・書体・紺の色づかいで */
+  .sheet-s .qbox, .sheet-s .say .line, .sheet-s .fill-step { font-family: inherit; font-size: inherit; }
+  .sheet-s .qbox { padding: 1.4mm 3mm; border-left: 0; border-radius: 1.6mm; background: #f1f4f9; }
+  .sheet-s .say .who { font-family: "Zen Maru Gothic", var(--sans); font-size: 9pt; color: var(--st-c); }
+  .sheet-s .fill-step { padding-left: 3mm; border-left: .9px solid #b9c4d4; }
 }
 
 /* パスワード画面 */

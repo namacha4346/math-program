@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { THEMES } from "../src/sets/index.js";
 import { makeSet } from "../src/set.js";
-import { studentGuide, studentSheetHtml } from "../src/lib/student.js";
+import { studentGuide, studentSheetHtml, problemSheetHtml } from "../src/lib/student.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const h = { math: (t) => `<m>${esc(t)}</m>`, rich: (t) => esc(t), esc, blocks: (b) => (b?.length ? `<blocks>${b.length}</blocks>` : "") };
@@ -62,6 +62,11 @@ for (const th of THEMES) {
         }
         assert.ok(!/colspan/.test(html), `${where}: 右の補足の列にはみ出す行がある`);
         assert.equal((html.match(/<section/g) || []).length, (html.match(/<\/section>/g) || []).length, `${where}: タグの対応`);
+        // 問題用紙（同じ組み方）：問題文だけで、答え・解説・考え方・POINT を出さない
+        const q = problemSheetHtml([{ title: "大問1", intro: set.intro, subs: [sub] }], h);
+        assert.ok(!LEFT.test(q), `${where}: 問題用紙の変換し残し`);
+        assert.ok(!/st-lbl|st-point|st-rows|st-ans/.test(q), `${where}: 問題用紙に解答・解説が入っている`);
+        assert.equal((q.match(/<section/g) || []).length, (q.match(/<\/section>/g) || []).length, `${where}: 問題用紙のタグの対応`);
         n++;
       }
     }

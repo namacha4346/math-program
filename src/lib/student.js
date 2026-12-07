@@ -205,3 +205,16 @@ export function studentSheetHtml(sets, h) {
     ${s.subs.map((sub, i) => item(sub, s.subs.length > 1 || s.numbered ? `(${i + 1})` : "")).join("")}
   </section>`).join("");
 }
+
+// 問題用紙（先生用の「問題用紙」）の HTML。生徒用シートと同じ組み方（縦線でくくる・番号の四角・見出しのくり返し）で、
+// 問題文と、形式に合わせた本文（会話・枠・空欄つきの解答）だけをのせる。答え・解説・考え方は出さない
+export function problemSheetHtml(sets, h) {
+  const item = (sub, no) => `<section class="st-item st-item-q">
+      <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div><div class="st-qt">${h.rich(sub.question)}${h.blocks ? h.blocks(sub.blocks) : ""}</div></div></div>
+    </section>`;
+  return sets.map((s) => `<section class="st-set">
+    <h2 class="st-title">${h.esc(s.title)}</h2>
+    ${s.intro ? `<div class="st-intro">${h.rich(s.intro)}</div>` : ""}
+    ${s.subs.map((sub, i) => item(sub, s.subs.length > 1 || s.numbered ? `(${i + 1})` : "")).join("")}
+  </section>`).join("");
+}

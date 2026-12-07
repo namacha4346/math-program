@@ -8,7 +8,7 @@ import { makeSetBatch, makeSimilarSet } from "./set.js";
 import { FORMATS, FORMAT } from "./formats.js";
 import { createGraph, fmt } from "./lib/graph.js";
 import { rich, math } from "./lib/render.js";
-import { studentSheetHtml } from "./lib/student.js";
+import { studentSheetHtml, problemSheetHtml } from "./lib/student.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -449,14 +449,15 @@ function printSheet(kind) {
 }
 // 生徒用シート：問題 → 考え方・注意 → ポイント → 解答（左に式、右に説明）→ 答 → なぜ？
 // 画面に出ている大問（類題も含む）を、上から順に1枚の紙面にまとめる
-function studentSheet() {
+//   kind が "q" のときは、同じ組み方の問題用紙（問題文と形式に合わせた本文だけ）にする
+function studentSheet(kind = "s") {
   const sets = [...$("#problems").querySelectorAll("article.card")].map((el) => el.studentData).filter(Boolean);
   const sheet = document.createElement("section");
-  sheet.className = "sheet sheet-s";
+  sheet.className = `sheet sheet-s${kind === "q" ? " sheet-sq" : ""}`;
   const head = document.createElement("header");
   head.className = "sheet-head";
   const h = document.createElement("h1");
-  h.textContent = `${$("#summary b")?.textContent || "数学"}　考え方と解説`;
+  h.textContent = `${$("#summary b")?.textContent || "数学"}　${kind === "q" ? "問題" : "考え方と解説"}`;
   const name = document.createElement("p");
   name.className = "sheet-name";
   name.textContent = "　　年　　組　　番　氏名";
@@ -468,7 +469,7 @@ function studentSheet() {
   const thead = page.createTHead().insertRow().insertCell();
   thead.append(head);
   const body = page.createTBody().insertRow().insertCell();
-  body.innerHTML = studentSheetHtml(sets, { math, rich, esc, blocks: blocksHtml });
+  body.innerHTML = (kind === "q" ? problemSheetHtml : studentSheetHtml)(sets, { math, rich, esc, blocks: blocksHtml });
   sheet.append(page);
   return sheet;
 }
@@ -477,7 +478,7 @@ $("#print-btn").addEventListener("click", async () => {
   $("#print-area")?.remove();
   const area = document.createElement("div");
   area.id = "print-area";
-  if (mode === "q" || mode === "qa") area.append(printSheet("q"));
+  if (mode === "q" || mode === "qa") area.append(studentSheet("q"));
   if (mode === "a" || mode === "qa") area.append(printSheet("a"));
   if (mode === "s") area.append(studentSheet());
   document.body.append(area);
