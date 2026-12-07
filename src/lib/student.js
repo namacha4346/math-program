@@ -3,7 +3,7 @@
 //   ポイント：類題でも使える解き方の1行（src/sets/tips.js）。ない小問は小問の名前
 //   考え方　：解説のはじめの、式を書く前の説明（なければ最初の式の説明）
 //   注意　　：よくある間違いの指摘（ある小問だけ）
-//   解答　　：左に式、右に「◀ 説明」を並べる2列の形
+//   解答　　：左に式、右にその式の説明を並べる2列の形
 //   なぜ？　：理由を説明する問いと答え（ある小問だけ）
 // 画面の部品（KaTeX など）に頼らないよう、数式・文章の HTML 化は呼び出し側から関数で受け取る。
 
@@ -62,6 +62,22 @@ export function phrases(text) {
 const phraseHtml = (h, text) => phrases(text).map((p) => /^\s*$/.test(p) || p.length > 10 ? h.esc(p) : `<span class="st-ph">${h.esc(p)}</span>`).join("");
 
 // 長い等式（= が続く式）を、= の位置でそろえて2行以上に分ける。細い欄で式が横にはみ出さないようにするため
+// かっこの外にある = で式を分ける（分けられないときは null）
+function eqParts(tex) {
+  if (/\\begin|&/.test(tex)) return null;
+  const parts = []; let depth = 0, cur = "";
+  for (let i = 0; i < tex.length; i++) {
+    const c = tex[i];
+    if (c === "\\" && /[a-zA-Z{}]/.test(tex[i + 1] || "")) { const m = tex.slice(i).match(/^\\([a-zA-Z]+|.)/)[0]; cur += m; i += m.length - 1; continue; }
+    if ("{([".includes(c)) depth++;
+    if ("})]".includes(c)) depth--;
+    if (c === "=" && depth === 0) { parts.push(cur.trim()); cur = ""; continue; }
+    cur += c;
+  }
+  parts.push(cur.trim());
+  return parts.length < 2 || parts.some((p) => !p) ? null : parts;
+}
+
 export function splitEq(tex, width = 30) {
   if (/\\begin|&/.test(tex)) return null;
   const parts = []; let depth = 0, cur = "";
@@ -82,14 +98,18 @@ export function splitEq(tex, width = 30) {
     line = line ? `${line} = ${p}` : p;
   }
   lines.push(`&= ${line}`);
-  return `\\begin{aligned}${lines.join(" \\\\ ")}\\end{aligned}`;
+  return `\\begin{aligned}${lines.join(" \\\\[0.62em] ")}\\end{aligned}`;
 }
 
 function richFit(h, text, blockAt) {
   return String(text).split("$").map((seg, i) => {
     if (i % 2 === 0) return phraseHtml(h, seg);
     const m = h.math(seg);
-    return blockAt && visLen(seg) > blockAt ? `<span class="st-bm">${m}</span>` : `<span class="st-im">${m}</span>`;
+    if (!(blockAt && visLen(seg) > blockAt)) return `<span class="st-im">${m}</span>`;
+    // 1行にも入りきらない等式は、= の前でだけ折り返せるようにする
+    const parts = eqParts(seg);
+    if (!parts) return `<span class="st-bm">${m}</span>`;
+    return `<span class="st-bm">${parts.map((p, j) => `<span class="st-im">${h.math(j ? `= ${p}` : p)}</span>`).join(" ")}</span>`;
   }).join("");
 }
 const SIDE_BLOCK = 13; // 右の欄（考え方・注意）で、1行を独り占めさせる式の長さ
@@ -100,12 +120,16 @@ export function studentSheetHtml(sets, h) {
     const g = studentGuide(sub);
     const rows = g.rows.map((r) => {
       if (!r.math) return `<tr><td class="st-text" colspan="2">${richFit(h, r.note)}</td></tr>`;
-      // 長い式は右の欄に食いこむので、説明を上の行に出して式は横いっぱいに使う
-      if (isLong(r.math)) return `${r.note ? `<tr><td class="st-note st-note-wide" colspan="2">▼ ${richFit(h, r.note)}</td></tr>` : ""}<tr><td class="st-m" colspan="2">${h.math(splitEq(r.math) || r.math, true)}</td></tr>`;
-      return `<tr><td class="st-m">${h.math(r.math, true)}</td><td class="st-note">${r.note ? `◀ ${richFit(h, r.note)}` : ""}</td></tr>`;
+      // 式の右に、その式の説明を並べる（長い等式は = でそろえて2行に分ける）
+      // 長い等式は罫線1行に1行ずつ。2行目からは左辺の幅だけ空けて = をそろえる
+      const al = isLong(r.math) ? splitEq(r.math) : null;
+      const ls = al ? al.replace(/^\\begin\{aligned\}|\\end\{aligned\}$/g, "").split(/ \\\\\[0\.62em\] /) : [r.math];
+      const lhs = al ? ls[0].split("&=")[0] : "";
+      const html = ls.map((l, j) => `<div class="st-ml">${h.math(al ? (j ? `\\phantom{${lhs}}${l.replace("&=", "=")}` : l.replace("&=", "=")) : l, true)}</div>`).join("");
+      return `<tr${al ? ' class="st-long"' : ""}><td class="st-m">${html}</td><td class="st-note">${r.note ? richFit(h, r.note, 14) : ""}</td></tr>`;
     }).join("");
     return `<section class="st-item">
-      <div class="st-q"><span class="st-no">${h.esc(no)}</span><div>${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div>
+      <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div>${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div>
       ${g.lead || g.caution ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
       ${g.point ? `<div class="st-point"><b>ポイント</b><span>${richFit(h, g.point)}</span></div>` : ""}
       ${rows ? `<div class="st-sol"><b class="st-lbl">解答</b><table class="st-rows">${rows}</table></div>` : ""}

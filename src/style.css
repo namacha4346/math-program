@@ -257,40 +257,48 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   #print-area .intro, #print-area .q, #print-area .sub-q { font-size: 11pt; }
 }
 
-/* 生徒用シート（考え方・ポイントつきの解説）。紙では紺1色＋淡い紺の帯にする */
+/* 生徒用シート（考え方・ポイントつきの解説）。紺1色。
+   1問を左の縦線でくくり（問題番号から答まで）、ポイントは問題のすぐ下の見出しつきの枠に1つだけ置く。
+   解説の後ろには色をつけない。本文は UD 明朝、見出し・ラベルは丸ゴシック */
 @media print {
-  .sheet-s { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10.5pt; }
+  .sheet-s { --st-c: #2f4a6e; --st-g: #636b76; --st-warn: #a9472f; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: "BIZ UDPMincho", var(--serif); color: #222; font-size: 10pt; line-height: 1.7; word-break: auto-phrase; line-break: strict; }
+  .sheet-s .sheet-head { border-bottom: 1.6px solid var(--st-c); }
+  .sheet-s .sheet-head h1, .sheet-s .st-title, .sheet-s .st-lbl, .sheet-s .st-point > b, .sheet-s .st-no { font-family: "Zen Maru Gothic", var(--sans); }
+  .sheet-s .sheet-head h1, .sheet-s .st-title { color: var(--st-c); }
+  .sheet-s .sheet-name { border-bottom: 0; font-size: 9.5pt; }
+  .sheet-s p { margin: 0; }
+  .sheet-s .katex { font-size: 1.08em; }
+  .sheet-s .katex-display { margin: 0; text-align: left; }
+  .sheet-s .katex-display > .katex { text-align: left; }
   .sheet-s .st-set + .st-set { break-before: page; }
-  .sheet-s .st-title { font-size: 12.5pt; margin: 0 0 6px; padding: 3px 8px; color: #fff; background: #1f3a5f; }
-  .sheet-s .st-intro { margin: 0 0 8px; font-family: var(--serif); }
-  .sheet-s .st-item { margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px dashed #8a909a; }
-  .sheet-s .st-item:last-child { border-bottom: 0; }
-  .sheet-s .st-q { display: flex; gap: 6px; padding: 6px 8px; border: 1.5px solid #1f3a5f; font-family: var(--serif); break-inside: avoid; }
-  .sheet-s .st-no { font-weight: 700; flex: 0 0 auto; }
-  .sheet-s .st-lead { margin: 6px 0 0; padding: 5px 8px; background: #e6ebf2; break-inside: avoid; }
-  .sheet-s .st-lead p { margin: 2px 0; }
-  .sheet-s .st-lbl { display: inline-block; margin-right: 6px; padding: 0 5px; border: 1px solid #1f3a5f; color: #1f3a5f; font-size: 9pt; font-weight: 700; line-height: 1.5; }
-  .sheet-s .st-point { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; padding: 3px 8px; border-left: 5px solid #1f3a5f; border-bottom: 1px solid #1f3a5f; break-inside: avoid; break-after: avoid; }
-  .sheet-s .st-point b { color: #1f3a5f; font-size: 9.5pt; }
-  .sheet-s .st-point span { font-weight: 700; }
-  .sheet-s .st-sol { margin: 4px 0 0; }
-  .sheet-s .st-rows { width: 100%; border-collapse: collapse; margin-top: 3px; }
+  .sheet-s .st-title { margin: 0 0 2mm; font-size: 12pt; }
+  .sheet-s .st-intro { margin: 0 0 5mm; }
+  /* 1問：左の縦線。問題と問題の間は、問題の中の間隔よりはっきり広くあける */
+  .sheet-s .st-item { position: relative; display: flex; flex-direction: column; gap: 2.3mm; margin: 0 0 11mm; padding: 0 0 0 11mm; break-inside: avoid; }
+  .sheet-s .st-item::before { content: ""; position: absolute; left: 3.4mm; top: 8.5mm; bottom: 0; border-left: 1.6px solid var(--st-c); }
+  .sheet-s .st-item::after { content: ""; position: absolute; left: 1.6mm; bottom: -1px; width: 4mm; border-bottom: 1.6px solid var(--st-c); }
+  .sheet-s .st-q { order: 0; display: flex; gap: 2.5mm; align-items: baseline; font-size: 10.5pt; }
+  .sheet-s .st-no { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 8mm; height: 8mm; border-radius: 2mm; background: var(--st-c); color: #fff; font-weight: 700; font-size: 11pt; line-height: 1; }
+  .sheet-s .st-q > div { min-height: 8mm; padding-top: .6mm; }
+  /* ポイント：問題のすぐ下に、見出しつきの枠で1行 */
+  .sheet-s .st-point { order: 1; position: relative; margin: 2.2mm 0 .8mm; padding: 2.4mm 4mm 1.6mm; border: 1px solid var(--st-c); border-radius: 2mm; font-weight: 700; color: var(--st-c); }
+  .sheet-s .st-point > b { position: absolute; left: 3mm; top: -2.3mm; padding: 0 1.6mm; background: #fff; font-size: 8pt; line-height: 1.5; }
+  .sheet-s .st-lead { order: 2; display: flex; flex-direction: column; gap: 1mm; }
+  .sheet-s .st-sol { order: 3; }
+  .sheet-s .st-ans { order: 4; font-weight: 700; }
+  .sheet-s .st-why { order: 5; display: flex; flex-direction: column; gap: 1mm; }
+  .sheet-s .st-lbl { display: inline-block; margin-right: 2mm; padding: 0 1.6mm; border: .9px solid var(--st-c); border-radius: 1.4mm; color: var(--st-c); font-size: 7.8pt; font-weight: 700; line-height: 1.55; vertical-align: .1em; }
+  .sheet-s .st-caution .st-lbl { border-color: var(--st-warn); color: var(--st-warn); }
+  .sheet-s .st-sol > .st-lbl { margin-bottom: .8mm; }
+  /* 解答：左に式、右にその式の説明 */
+  .sheet-s .st-rows { width: 100%; border-collapse: collapse; }
   .sheet-s .st-rows tr { break-inside: avoid; }
-  .sheet-s .st-rows td { vertical-align: middle; padding: 1px 0; }
-  .sheet-s .st-rows { table-layout: fixed; }
-  .sheet-s .st-m { width: 66%; padding-right: 10px; }
-  .sheet-s .st-m .katex-display { margin: 2px 0; text-align: left; }
-  .sheet-s .st-note-wide { width: auto; border-left: 0; padding: 4px 0 0; }
-  /* 改行の整え：式・短い言葉のまとまりは途中で折り返さない。右の欄に入りきらない式は1行を独り占め */
-  .sheet-s { word-break: auto-phrase; line-break: strict; }
+  .sheet-s .st-rows td { padding: 0; vertical-align: top; }
+  .sheet-s .st-rows td.st-m { width: 62%; padding: .4mm 4mm .4mm 0; }
+  .sheet-s .st-rows tr.st-long td.st-m { width: 72%; }
+  .sheet-s .st-rows td.st-note { padding: 1.1mm 0 0; color: var(--st-g); font-size: 8.5pt; line-height: 1.5; }
   .sheet-s .st-im, .sheet-s .st-ph { white-space: nowrap; }
-  .sheet-s .st-bm { display: block; margin: .8mm 0 .8mm 1.5mm; white-space: nowrap; }
-  .sheet-s .st-m .katex-display > .katex { text-align: left; }
-  .sheet-s .st-note { width: 34%; padding-left: 8px; border-left: 1px solid #b4b3ab; color: #1f3a5f; font-size: 8.5pt; line-height: 1.45; }
-  .sheet-s .st-text { padding: 3px 0; }
-  .sheet-s .st-ans { margin: 6px 0 0; }
-  .sheet-s .st-why { margin: 6px 0 0; padding: 5px 8px; border: 1px dashed #1f3a5f; break-inside: avoid; }
-  .sheet-s .st-why p { margin: 2px 0; }
+  .sheet-s .st-bm { display: block; margin: .6mm 0; white-space: nowrap; }
   .sheet-s .blocks { margin-top: 4px; }
 }
 
