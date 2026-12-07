@@ -300,6 +300,11 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-rows td.st-m { width: 62%; padding: .4mm 4mm .4mm 0; }
   .sheet-s .st-rows tr.st-long td.st-m { width: 72%; }
   .sheet-s .st-rows td.st-note { padding: 1.1mm 0 0; color: var(--st-g); font-size: 8.5pt; line-height: 1.5; }
+  /* 注意：間違いやすい行の右（説明の下）に補足として出す */
+  .sheet-s .st-cau { display: block; padding-left: 2em; text-indent: -2em; color: #5a3129; }
+  .sheet-s .st-note > * + .st-cau, .sheet-s .st-note > .st-ph + .st-cau, .sheet-s .st-note > .st-im + .st-cau { margin-top: 1mm; }
+  .sheet-s .st-cau .st-lbl { margin-right: 1.2mm; padding: 0 1.2mm; font-size: 7.2pt; border-color: var(--st-warn); color: var(--st-warn); }
+  .sheet-s .st-rows tr.st-has-cau td { padding-bottom: 1.2mm; }
   .sheet-s .st-im, .sheet-s .st-ph { white-space: nowrap; }
   .sheet-s .st-bm { display: block; margin: .6mm 0; white-space: nowrap; }
   .sheet-s .blocks { margin-top: 4px; }

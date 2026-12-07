@@ -14,10 +14,13 @@ import mA2cond from "./mA-2-cond.js";
 import m13 from "./m1-3.js";
 import m13move from "./m1-3-move.js";
 import m13ineq from "./m1-3-ineq.js";
-import { TIPS } from "./tips.js";
+import { TIPS, CAUTION_AT } from "./tips.js";
 
 export const THEMES = [...m11expand, ...m11root,...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq, ...mA2perm, ...mA2comb, ...mA2prob, ...mA2indep, ...mA2cond];
 // 生徒用シートの「ポイント」（類題の解き方の1行）を小問に付ける
-for (const t of THEMES) for (const it of t.items) it.tip ??= TIPS[t.id]?.[it.id] || null;
+for (const t of THEMES) for (const it of t.items) {
+  it.tip ??= TIPS[t.id]?.[it.id] || null;
+  it.cautionAt ??= CAUTION_AT[t.id]?.[it.id] ?? null; // 注意を出す解答の行
+}
 export const themesOf = (unitId) => THEMES.filter((t) => t.unitId === unitId);
 export const themeById = (id) => THEMES.find((t) => t.id === id);

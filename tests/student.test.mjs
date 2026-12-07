@@ -17,6 +17,16 @@ for (const th of THEMES) for (const it of th.items) {
   assert.equal((it.tip.match(/\$/g) || []).length % 2, 0, `${th.id}/${it.id}: $ の対応`);
 }
 
+// 誤り指摘のある小問には、注意を出す解答の行（tips.js の CAUTION_AT）が決めてある
+{
+  const { rng } = await import("../src/lib/rng.js");
+  for (const th of THEMES) for (const it of th.items) {
+    let has = false;
+    for (let s = 1; s < 30 && !has; s++) has = !!it.make(th.build(rng(s))).mistake;
+    if (has) assert.ok(it.cautionAt != null, `${th.id}/${it.id}: 注意を出す行（CAUTION_AT）がない`);
+  }
+}
+
 let n = 0;
 for (const th of THEMES) {
   for (const formats of [undefined, ["normal"], ["fill"], ["dialogue"], ["written"], ["proof"]]) {
@@ -33,9 +43,13 @@ for (const th of THEMES) {
         // 会話文の【誤りの指摘】は注意の欄に出すので、解答には残さない
         assert.ok(!g.rows.some((r) => /【誤りの指摘】/.test(r.note)) && !/【誤りの指摘】/.test(g.lead), `${where}: 誤りの指摘が解答に残っている`);
         if (sub.guide.point) assert.equal(g.caution, sub.guide.point, `${where}: 注意の欄`);
+        // 注意は、決めた解答の行（CAUTION_AT）の右に1回だけ出す
+        if (sub.guide.point && g.rows.length && sub.guide.cautionAt != null && sub.guide.cautionAt >= 0)
+          assert.ok(sub.guide.cautionAt < g.rows.length, `${where}: 注意を出す行 ${sub.guide.cautionAt} が解答の行数 ${g.rows.length} をこえている`);
         if (sub.format === "proof") assert.equal(g.answer, null, `${where}: 証明に「答」を出さない`);
         const html = studentSheetHtml([{ title: "大問1", intro: set.intro, subs: [sub] }], h);
         assert.ok(!LEFT.test(html), `${where}: 変換し残し`);
+        if (sub.guide.point) assert.equal((html.match(/>注意</g) || []).length, 1, `${where}: 注意がちょうど1回出ていない`);
         assert.equal((html.match(/<section/g) || []).length, (html.match(/<\/section>/g) || []).length, `${where}: タグの対応`);
         n++;
       }

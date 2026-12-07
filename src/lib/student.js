@@ -2,7 +2,7 @@
 // 小問のデータ（問題文・解説の手順・よくある間違い・理由の説明）から自動で組み立てる。
 //   ポイント：類題でも使える解き方の1行（src/sets/tips.js）。ない小問は小問の名前
 //   考え方　：解説のはじめの、式を書く前の説明（なければ最初の式の説明）
-//   注意　　：よくある間違いの指摘（ある小問だけ）
+//   注意　　：よくある間違いの指摘（ある小問だけ）。その間違いが起こる解答の行の右に、説明と並べて補足する
 //   解答　　：左に式、右にその式の説明を並べる2列の形
 //   なぜ？　：理由を説明する問いと答え（ある小問だけ）
 // 画面の部品（KaTeX など）に頼らないよう、数式・文章の HTML 化は呼び出し側から関数で受け取る。
@@ -26,6 +26,8 @@ export function studentGuide(sub) {
     lead: lead.filter(Boolean).join(""),
     rows,
     caution: sub.guide?.point || null,
+    // 注意を出す解答の行（src/sets/tips.js の CAUTION_AT）。解答の行がなければ -1（考え方の下に出す）
+    cautionRow: !sub.guide?.point || !rows.length ? -1 : sub.guide.cautionAt == null ? rows.length - 1 : Math.min(Math.max(sub.guide.cautionAt, 0), rows.length - 1),
     why: sub.guide?.why || null,
     // 証明の「答え」は「解説を参照」なので出さない
     answer: sub.guide?.proof || sub.format === "proof" || sub.kind === "proof" ? null : sub.guide?.answer || sub.answer,
@@ -119,19 +121,21 @@ const SIDE_BLOCK = 40;
 export function studentSheetHtml(sets, h) {
   const item = (sub, no) => {
     const g = studentGuide(sub);
-    const rows = g.rows.map((r) => {
-      if (!r.math) return `<tr><td class="st-text" colspan="2">${richFit(h, r.note)}</td></tr>`;
+    const cau = g.caution ? `<span class="st-cau"><b class="st-lbl">注意</b>${richFit(h, g.caution, 14)}</span>` : "";
+    const rows = g.rows.map((r, i) => {
+      const c = i === g.cautionRow ? cau : "";
+      if (!r.math) return c ? `<tr class="st-has-cau"><td class="st-m st-text">${richFit(h, r.note)}</td><td class="st-note">${c}</td></tr>` : `<tr><td class="st-text" colspan="2">${richFit(h, r.note)}</td></tr>`;
       // 式の右に、その式の説明を並べる（長い等式は = でそろえて2行に分ける）
       // 長い等式は罫線1行に1行ずつ。2行目からは左辺の幅だけ空けて = をそろえる
       const al = isLong(r.math) ? splitEq(r.math) : null;
       const ls = al ? al.replace(/^\\begin\{aligned\}|\\end\{aligned\}$/g, "").split(/ \\\\\[0\.62em\] /) : [r.math];
       const lhs = al ? ls[0].split("&=")[0] : "";
       const html = ls.map((l, j) => `<div class="st-ml">${h.math(al ? (j ? `\\phantom{${lhs}}${l.replace("&=", "=")}` : l.replace("&=", "=")) : l, true)}</div>`).join("");
-      return `<tr${al ? ' class="st-long"' : ""}><td class="st-m">${html}</td><td class="st-note">${r.note ? richFit(h, r.note, 14) : ""}</td></tr>`;
+      return `<tr${al || c ? ` class="${[al ? "st-long" : "", c ? "st-has-cau" : ""].join(" ").trim()}"` : ""}><td class="st-m">${html}</td><td class="st-note">${r.note ? richFit(h, r.note, 14) : ""}${c}</td></tr>`;
     }).join("");
     return `<section class="st-item">
       <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div>${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div>
-      ${g.lead || g.caution ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
+      ${g.lead || (g.caution && g.cautionRow < 0) ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution && g.cautionRow < 0 ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
       ${g.point ? `<div class="st-point"><b>ポイント</b><span>${richFit(h, g.point)}</span></div>` : ""}
       ${rows ? `<div class="st-sol"><b class="st-lbl">解答</b><table class="st-rows">${rows}</table></div>` : ""}
       ${g.answer ? `<p class="st-ans"><b class="st-lbl">答</b>${richFit(h, g.answer)}</p>` : ""}

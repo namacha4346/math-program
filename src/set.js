@@ -27,7 +27,7 @@ export function makeSet(theme, opts, seed = newSeed()) {
     const os = [];
     for (const f of formatsOf(sub).filter((f) => allowed.includes(f)))
       for (const v of variantsOf(sub, f)) os.push({ format: f, variant: v, b: it.b + formatOffset(f, v) });
-    if (os.length) cands.push({ id: it.id, name: it.name, tip: it.tip || null, sub, opts: os, b: avg(os.map((o) => o.b)) });
+    if (os.length) cands.push({ id: it.id, name: it.name, tip: it.tip || null, cautionAt: it.cautionAt ?? null, sub, opts: os, b: avg(os.map((o) => o.b)) });
   }
 
   let chosen;
@@ -56,7 +56,7 @@ export function makeSet(theme, opts, seed = newSeed()) {
     p: pCorrect(opts.T, c.pick.b),
     ...applyFormat(c.sub, c.pick.format, r, c.pick.variant),
     // 生徒用シート（src/lib/student.js）で使う：形式を変える前の問題と答え、よくある間違いの指摘、理由の説明
-    guide: { question: c.sub.question, answer: c.sub.answer, proof: c.sub.kind === "proof", point: c.sub.mistake?.point || null, why: c.sub.why || null },
+    guide: { question: c.sub.question, answer: c.sub.answer, proof: c.sub.kind === "proof", point: c.sub.mistake?.point || null, cautionAt: c.cautionAt, why: c.sub.why || null },
   }));
   const intro = theme.intro(ctx);
   const prompts = chosen.map(({ sub, pick }) => {

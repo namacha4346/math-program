@@ -177,3 +177,25 @@ export const TIPS = {
     "mult-proof": "$P_A(B) = \\frac{n(A \\cap B)}{n(A)}$ と $P(A) = \\frac{n(A)}{n(U)}$ をかけて $n(A)$ を約分する",
   },
 };
+
+// 生徒用シートの「注意」（よくある間違いの指摘）を、解答のどの行の右に出すか。
+// 数は解答の行の番号（0 から）。-1 は考え方に関わる注意で、解答の最初の行の右に出す。
+// 解答の行がない小問は、考え方の下に出す。ここにない小問は最後の行の右に出す。
+export const CAUTION_AT = {
+  "m1-1-set-expand": { square: 1, tasuki: 0, symmetric: 1, cube: 0, "replace-factor": 1 },
+  "m1-1-set-root": { expand: 0, rationalize: 0, "int-frac": 1, "double-root": 1 },
+  "m1-2-set-trig": { equation: -1, "obtuse-others": 1, "tan-given": 1, "sym-diff": 1 },
+  "m1-2-set-laws": { "cosine-side": 0, "sine-side": 0, ambiguous: 3, "obtuse-range": 2 },
+  "m1-2-set-area": { "area-sss": 2, "bisector-ratio": 0, "cyclic-quad": 2 },
+  "m1-2-set-survey": { "elev-height": 1, depression: 0, "two-points": 0 },
+  "m1-2-set-solid": { "corner-volume": 0, pyramid: 0, "tetra-section": 0 },
+  "m1-3-set-param": { "vertex-at": 2, "two-points": 0, "min-case": 1, "both-gt-1": 1 },
+  "m1-3-set-area": { width: 0, "area-expr": 1, "area-ineq": 0 },
+  "m1-3-set-move": { translate: 0, reflect: 0, "tangent-through": 1 },
+  "m1-3-set-ineq": { "solve-1": 1, "solve-2": 1, exists: -1, "int-count": -1 },
+  "mA-2-set-perm": { "choose-arrange": 0, ends: -1, adjacent: 0, digits: -1, rooms2: -1 },
+  "mA-2-set-comb": { gender: 0, path: 0, "at-least": 0, groups: 1 },
+  "mA-2-set-prob": { "lottery-one": -1, "multiple-or": 0, "atleast-dice": 1, "dice-max": 0 },
+  "mA-2-set-indep": { bags: 2, exact: 0, series: -1 },
+  "mA-2-set-cond": { table: 0, order: 2, prize: 0, test: 0 },
+};
