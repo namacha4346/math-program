@@ -348,7 +348,90 @@ function checkFactored(ans, where) {
   assert.ok(nonConst >= 2, `${where}: 因数が2つ以上ない`);
 }
 
+// --- 実数と根号（m1-1）：根号・分数を含む TeX をそのまま数値として計算する ---
+// 数、文字（vars で値を与える）、\sqrt{}、\frac{}{}、+ − \cdot \times、かっこ（( ) \left( \right) \{ \}）、^ を読む。かけ算の記号の省略（2\sqrt{3}、3x、(…)(…)）も読む
+export function texEval(src, vars = {}) {
+  const s = String(src).replace(/\\left|\\right|\\,|\\;|\\quad/g, "").replace(/\\\{/g, "(").replace(/\\\}/g, ")");
+  let i = 0;
+  const ws = () => { while (s[i] === " ") i++; };
+  const peek = (t) => { ws(); return s.startsWith(t, i); };
+  const eat = (t) => { assert.ok(peek(t), `「${t}」がない: ${src}（${i}文字目）`); i += t.length; };
+  const startsAtom = () => { ws(); return /[0-9a-zA-Z({.]/.test(s[i] || "") || peek("\\sqrt") || peek("\\frac"); };
+  function group() { eat("{"); const v = expr(); eat("}"); return v; }
+  function atom() {
+    ws();
+    if (peek("\\sqrt")) { eat("\\sqrt"); const v = group(); assert.ok(v >= -1e-12, `負の数の平方根: ${src}`); return Math.sqrt(Math.max(0, v)); }
+    if (peek("\\frac")) { eat("\\frac"); const a = group(), b = group(); assert.ok(Math.abs(b) > 1e-12, `分母が0: ${src}`); return a / b; }
+    if (peek("(")) { eat("("); const v = expr(); eat(")"); return v; }
+    if (peek("{")) return group();
+    const m = s.slice(i).match(/^\d+(\.\d+)?/);
+    if (m) { i += m[0].length; return +m[0]; }
+    const v = s[i];
+    assert.ok(/[a-zA-Z]/.test(v || "") && vars[v] !== undefined, `読めない文字「${v}」: ${src}`);
+    i++;
+    return vars[v];
+  }
+  function power() {
+    let v = atom();
+    if (peek("^")) { eat("^"); ws(); const e = s[i] === "{" ? group() : +s[i++]; v = v ** e; }
+    return v;
+  }
+  function unary() { if (peek("-")) { eat("-"); return -unary(); } if (peek("+")) { eat("+"); return unary(); } return power(); }
+  function term() {
+    let v = unary();
+    for (;;) {
+      if (peek("\\cdot")) { eat("\\cdot"); v *= unary(); } else if (peek("\\times")) { eat("\\times"); v *= unary(); } else if (startsAtom()) v *= power(); else return v;
+    }
+  }
+  function expr() {
+    let v = term();
+    for (;;) { if (peek("+")) { eat("+"); v += term(); } else if (peek("-")) { eat("-"); v -= term(); } else return v; }
+  }
+  const v = expr(); ws();
+  assert.equal(i, s.length, `読み残し「${s.slice(i)}」: ${src}`);
+  return v;
+}
+const squareFree = (n) => { for (let k = 2; k * k <= n; k++) if (n % (k * k) === 0) return false; return n > 1; };
+// 根号の答えの形：根号の中は平方因数を含まない整数で、分母に根号を残さない（有理化してある）
+function checkRootForm(t, where) {
+  for (const m of String(t).matchAll(/\\sqrt\{([^{}]*)\}/g)) assert.ok(/^\d+$/.test(m[1]) && squareFree(+m[1]), `${where}: 根号の中 ${m[1]} がこれ以上簡単にできる（または整数でない）: ${t}`);
+  for (const m of String(t).matchAll(/\\frac\{[^{}]*(?:\{\d+\}[^{}]*)*\}\{([^{}]*(?:\{\d+\}[^{}]*)*)\}/g)) assert.ok(!/\\sqrt/.test(m[1]), `${where}: 分母に根号が残っている: ${t}`);
+  assert.ok(!/\\sqrt\{[^{}]*\\sqrt/.test(t), `${where}: 二重根号が残っている: ${t}`);
+}
+
 export const checks = {
+  rootVal(c) {
+    // 根号の計算：問題の式と答えを、それぞれ TeX のまま数値計算して比べ、答えの形（根号の中・分母）も調べる
+    near(texEval(c.want), texEval(c.expr), `${c.expr} の値`, 1e-9);
+    checkRootForm(c.want, "答え");
+  },
+  rootVals(c) {
+    // 答えが複数あるとき：組ごとに rootVal と同じように調べる
+    for (const [expr, want] of c.pairs) checks.rootVal({ expr, want });
+  },
+  rootFn(c) {
+    // 文字を含む根号の式：範囲内のいくつかの x で、問題の式（根号のまま）と答えの式の値を比べる
+    assert.ok(c.xs.length >= 3, "調べる x が少ない");
+    for (const x of c.xs) {
+      assert.ok(c.lo === null || x > c.lo, `x = ${x} が範囲外`); assert.ok(c.hi === null || x < c.hi, `x = ${x} が範囲外`);
+      near(texEval(c.want, { x }), texEval(c.expr, { x }), `x = ${x} での値`, 1e-9);
+    }
+    assert.ok(!/\\sqrt/.test(c.want), "答えに根号が残っている");
+  },
+  intFrac(c) {
+    // 整数部分・小数部分：もとの式を小数で計算し、切り捨てで整数部分を出して比べる
+    const x = texEval(c.expr), a = Math.floor(x + 1e-12);
+    assert.equal(+c.wantA, a, `整数部分（x ≒ ${x}）`);
+    const b = texEval(c.wantB);
+    near(b, x - a, "小数部分", 1e-9);
+    assert.ok(b >= 0 && b < 1, `小数部分 ${b} が 0 以上 1 未満でない`);
+    checkRootForm(c.wantB, "小数部分");
+  },
+  irrational(c) {
+    // √p が無理数であることの証明：p が素数（平方数でない）こと、分母が小さい分数で √p にならないことを確かめる
+    for (let k = 2; k * k <= c.p; k++) assert.ok(c.p % k !== 0, `${c.p} は素数でない`);
+    for (let n = 1; n <= 2000; n++) { const m = Math.round(Math.sqrt(c.p) * n); assert.ok(m * m !== c.p * n * n, `${m}/${n} の2乗が ${c.p}`); }
+  },
   poly(c) {
     // 式の展開・因数分解：問題の式と答えの式（どちらも画面に出る TeX）を読んで、多項式として完全に一致するかを調べる
     const q = parsePoly(c.expr), a = parsePoly(c.want);

@@ -14,6 +14,20 @@
   "b_max": 65
  },
  {
+  "theme_id": "m1-1-set-root",
+  "unit": "m1-1",
+  "unit_name": "数学Ⅰ 数と式",
+  "theme": "実数と根号",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 9,
+  "settings": "3000以上",
+  "b_min": 36,
+  "b_max": 66
+ },
+ {
   "theme_id": "m1-2-set-trig",
   "unit": "m1-2",
   "unit_name": "数学Ⅰ 図形と計量（三角比）",
