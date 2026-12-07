@@ -2,7 +2,7 @@
 // 小問のデータ（問題文・解説の手順・よくある間違い・理由の説明）から自動で組み立てる。
 //   ポイント：類題でも使える解き方の1行（src/sets/tips.js）。ない小問は小問の名前
 //   考え方　：解説のはじめの、式を書く前の説明（なければ最初の式の説明）
-//   注意　　：よくある間違いの指摘（ある小問だけ）。その間違いが起こる解答の行の右に、説明と並べて補足する
+//   注意　　：間違える生徒が多い場面だけ（src/sets/tips.js の CAUTION_AT）。その間違いが起こる解答の行の右に補足する
 //   解答　　：左に式、右にその式の説明を並べる2列の形
 //   なぜ？　：理由を説明する問いと答え（ある小問だけ）
 // 画面の部品（KaTeX など）に頼らないよう、数式・文章の HTML 化は呼び出し側から関数で受け取る。
@@ -25,9 +25,10 @@ export function studentGuide(sub) {
     point: sub.tip || sub.name || "",
     lead: lead.filter(Boolean).join(""),
     rows,
-    caution: sub.guide?.point || null,
+    // 注意は、CAUTION_AT で選んだ「間違える生徒が多い場面」だけに出す
+    caution: sub.guide?.point && sub.guide.cautionAt != null ? sub.guide.point : null,
     // 注意を出す解答の行（src/sets/tips.js の CAUTION_AT）。解答の行がなければ -1（考え方の下に出す）
-    cautionRow: !sub.guide?.point || !rows.length ? -1 : sub.guide.cautionAt == null ? rows.length - 1 : Math.min(Math.max(sub.guide.cautionAt, 0), rows.length - 1),
+    cautionRow: !sub.guide?.point || sub.guide.cautionAt == null || !rows.length ? -1 : Math.min(Math.max(sub.guide.cautionAt, 0), rows.length - 1),
     why: sub.guide?.why || null,
     // 証明の「答え」は「解説を参照」なので出さない
     answer: sub.guide?.proof || sub.format === "proof" || sub.kind === "proof" ? null : sub.guide?.answer || sub.answer,

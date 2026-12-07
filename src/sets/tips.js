@@ -178,24 +178,23 @@ export const TIPS = {
   },
 };
 
-// 生徒用シートの「注意」（よくある間違いの指摘）を、解答のどの行の右に出すか。
-// 数は解答の行の番号（0 から）。-1 は考え方に関わる注意で、解答の最初の行の右に出す。
-// 解答の行がない小問は、考え方の下に出す。ここにない小問は最後の行の右に出す。
+// 生徒用シートの「注意」：間違える生徒が多く、絶対に間違えてはいけない場面だけに出す。
+// ここにない小問は、誤り指摘（会話文の形式などで使う）があっても生徒用シートには注意を出さない。
+// 数は、注意を右に出す解答の行の番号（0 から）。-1 は考え方に関わる注意で、解答の最初の行の右に出す。
+// 解答の行がない小問は、考え方の下に出す。
 export const CAUTION_AT = {
-  "m1-1-set-expand": { square: 1, tasuki: 0, symmetric: 1, cube: 0, "replace-factor": 1 },
-  "m1-1-set-root": { expand: 0, rationalize: 0, "int-frac": 1, "double-root": 1 },
-  "m1-2-set-trig": { equation: -1, "obtuse-others": 1, "tan-given": 1, "sym-diff": 1 },
-  "m1-2-set-laws": { "cosine-side": 0, "sine-side": 0, ambiguous: 3, "obtuse-range": 2 },
-  "m1-2-set-area": { "area-sss": 2, "bisector-ratio": 0, "cyclic-quad": 2 },
-  "m1-2-set-survey": { "elev-height": 1, depression: 0, "two-points": 0 },
-  "m1-2-set-solid": { "corner-volume": 0, pyramid: 0, "tetra-section": 0 },
-  "m1-3-set-param": { "vertex-at": 2, "two-points": 0, "min-case": 1, "both-gt-1": 1 },
-  "m1-3-set-area": { width: 0, "area-expr": 1, "area-ineq": 0 },
-  "m1-3-set-move": { translate: 0, reflect: 0, "tangent-through": 1 },
-  "m1-3-set-ineq": { "solve-1": 1, "solve-2": 1, exists: -1, "int-count": -1 },
-  "mA-2-set-perm": { "choose-arrange": 0, ends: -1, adjacent: 0, digits: -1, rooms2: -1 },
-  "mA-2-set-comb": { gender: 0, path: 0, "at-least": 0, groups: 1 },
-  "mA-2-set-prob": { "lottery-one": -1, "multiple-or": 0, "atleast-dice": 1, "dice-max": 0 },
-  "mA-2-set-indep": { bags: 2, exact: 0, series: -1 },
-  "mA-2-set-cond": { table: 0, order: 2, prize: 0, test: 0 },
+  "m1-1-set-expand": { square: 1, cube: 0, "replace-factor": 1 },  // 2乗の真ん中の項、3乗の公式の ab、因数分解を最後まで
+  "m1-1-set-root": { "int-frac": 1, "double-root": 1 },  // c√N の整数部分、二重根号の引く順
+  "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
+  "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
+  "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す
+  "m1-3-set-param": { "two-points": 0, "both-gt-1": 1 },  // D > 0（= を含まない）、軸の条件
+  "m1-3-set-area": { "area-ineq": 0 },  // −1 をかけたら不等号の向きを逆に
+  "m1-3-set-move": { translate: 0 },  // x を x − p に置きかえる（符号が逆）
+  "m1-3-set-ineq": { "solve-2": 1, "int-count": -1 },  // 文字の大小で場合分け、端を含むか
+  "mA-2-set-perm": { adjacent: 0, rooms2: -1 },  // まとめた中の並び方、2^n と n^2
+  "mA-2-set-comb": { "at-least": 0, groups: 1 },  // 少なくとも1人の重複、区別のない組は割る
+  "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
+  "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
+  "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
 };
