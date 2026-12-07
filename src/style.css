@@ -314,9 +314,8 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .st-cau { display: block; color: #5a3129; }
   /* 番号つきの補足：式の下線のあとに番号、右の欄に同じ番号の説明を並べる */
   .sheet-s .st-mk { display: inline-flex; align-items: center; justify-content: center; width: 1.45em; height: 1.45em; margin-left: 1.2mm; border-radius: 50%; background: var(--st-c); color: #fff; font-family: "Zen Maru Gothic", var(--sans); font-size: 7pt; font-weight: 700; line-height: 1; vertical-align: .15em; text-indent: 0; font-variant-numeric: tabular-nums; }
-  .sheet-s .st-mk > i { font-style: normal; transform: translateY(-.11em); }
-  .sheet-s .st-notes .st-mk > i { transform: translateY(-.17em); }
-  /* 丸ゴシックの数字は字の枠の中で下に寄るので、数字だけを少し上げて円のまん中に置く（transform は画素にそろえられないので細かく動かせる） */
+  .sheet-s .st-mk > i { display: block; font-style: normal; text-box: trim-both cap alphabetic; transform: translateY(.04em); }
+  /* 数字を円のまん中に：字の枠の上下の余白を切り落とし（text-box）、数字の高さそのものを円の中央にそろえる。印刷では文字の位置が細かい画素にそろえられて少し上に出るので、その分だけ下げる */
   .sheet-s .st-ml .katex-display { display: inline-block; }
   /* 解答の中の番号は、下線の右端の真下に小さく置く（右の欄の番号はそのまま） */
   .sheet-s .st-ml.st-ml-mk { position: relative; display: table; margin-bottom: 2.4mm; }
