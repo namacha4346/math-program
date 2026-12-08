@@ -132,15 +132,15 @@
   "unit": "m1-1",
   "unit_name": "数学Ⅰ 数と式",
   "theme": "1次不等式",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-08"
  },
  {
   "no": 14,
   "unit": "m1-1",
   "unit_name": "数学Ⅰ 数と式",
   "theme": "集合と命題",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

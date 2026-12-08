@@ -25,6 +25,17 @@ export const TIPS = {
     "double-root-half": "根号の中に $2\\sqrt{\\ }$ がなければ、中の分母と分子に 2 をかけてつくる",
     "irrational-proof": "既約分数 $\\frac{m}{n}$ と仮定して2乗し、$m$ も $n$ も $p$ の倍数になる矛盾を導く",
   },
+  "m1-1-set-lineq": {
+    solve: "移項して $kx > c$ の形にし、$k$ が負なら割るときに不等号の向きを逆にする",
+    "frac-ineq": "分母の最小公倍数を両辺のすべての項にかけてから、1次不等式として解く",
+    system: "1つずつ解いて数直線にかき、共通部分をとる。端の等号はもとの不等号で決まる",
+    "int-count": "解の範囲を出し、分数の端は小数で見当をつけて、整数を書き出して数える",
+    word: "求める数を $x$ とおいて条件を不等式にし、解の範囲から条件に合う整数を選ぶ",
+    "abs-eq": "絶対値の中の正負で場合分けし、出た解がその場合の範囲に入るか確かめる",
+    "abs-ineq": "絶対値の中が 0 になる値で区切って場合分けし、各範囲の解をあわせる",
+    "param-count": "入る整数を書き出し、端の整数が入る・次の整数が入らない条件を不等式にする",
+    "abs-proof": "両辺が 0 以上なら2乗の差を調べる。$|a|^2 = a^2$、$|ab| \\geqq ab$ を使う",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -185,6 +196,7 @@ export const TIPS = {
 export const CAUTION_AT = {
   "m1-1-set-expand": { square: 1, cube: 0, "replace-factor": 1 },  // 2乗の真ん中の項、3乗の公式の ab、因数分解を最後まで
   "m1-1-set-root": { "int-frac": 1, "double-root": 1 },  // c√N の整数部分、二重根号の引く順
+  "m1-1-set-lineq": { solve: 1 },  // 負の数で割ると不等号の向きが逆
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す

@@ -363,6 +363,7 @@ export function texEval(src, vars = {}) {
     if (peek("\\sqrt")) { eat("\\sqrt"); const v = group(); assert.ok(v >= -1e-12, `負の数の平方根: ${src}`); return Math.sqrt(Math.max(0, v)); }
     if (peek("\\frac")) { eat("\\frac"); const a = group(), b = group(); assert.ok(Math.abs(b) > 1e-12, `分母が0: ${src}`); return a / b; }
     if (peek("(")) { eat("("); const v = expr(); eat(")"); return v; }
+    if (peek("|")) { eat("|"); const v = expr(); eat("|"); return Math.abs(v); } // 絶対値（入れ子にしない）
     if (peek("{")) return group();
     const m = s.slice(i).match(/^\d+(\.\d+)?/);
     if (m) { i += m[0].length; return +m[0]; }
@@ -399,7 +400,95 @@ function checkRootForm(t, where) {
   assert.ok(!/\\sqrt\{[^{}]*\\sqrt/.test(t), `${where}: 二重根号が残っている: ${t}`);
 }
 
+// --- 1次不等式（m1-1）：不等式を TeX のまま x に数を入れて調べ、答えの範囲と比べる ---
+const IOPS = { ">": (d) => d > 1e-9, "<": (d) => d < -1e-9, ge: (d) => d >= -1e-9, le: (d) => d <= 1e-9 };
+const TOK = { ">": ">", "<": "<", "\\geqq": "ge", "\\leqq": "le" };
+// 不等式の組 [[左辺, 不等号, 右辺], ...] をすべて満たすか（変数は vars）
+const holds = (ineqs, vars) => ineqs.every(([l, op, r]) => IOPS[op](texEval(l, vars) - texEval(r, vars)));
+// 答えの範囲「x < 3」「-2 < x \leqq 5」「3 < a \leqq 4」を、数を入れると真偽を返す関数に直す（端の値も返す）
+function parseRange(ans, v = "x") {
+  const parts = ans.split(/(\\geqq|\\leqq|<|>)/).map((t) => t.trim());
+  const cmp = (u, op, w) => IOPS[TOK[op]](u - w);
+  if (parts.length === 3) {
+    assert.equal(parts[0], v, `答えの形: ${ans}`);
+    const b = texEval(parts[2]);
+    return { bounds: [b], test: (x) => cmp(x, parts[1], b) };
+  }
+  assert.ok(parts.length === 5 && parts[2] === v, `答えの形: ${ans}`);
+  assert.ok(["<", "\\leqq"].includes(parts[1]) && ["<", "\\leqq"].includes(parts[3]), `範囲の向き: ${ans}`);
+  const lo = texEval(parts[0]), hi = texEval(parts[4]);
+  assert.ok(lo < hi, `範囲が空: ${ans}`);
+  return { bounds: [lo, hi], test: (x) => cmp(lo, parts[1], x) && cmp(x, parts[3], hi) };
+}
+
 export const checks = {
+  linIneq(c) {
+    // 1次不等式・連立・絶対値を含む不等式：粗い格子の点と、答えの端の前後の細かい点で、もとの不等式と答えの真偽が一致するか
+    const R = parseRange(c.ans);
+    const xs = [];
+    for (let x = -30; x <= 30; x += 0.25) xs.push(x);
+    for (const b of R.bounds) for (let j = -120; j <= 120; j++) xs.push(b + j / 120);
+    for (const x of xs) assert.equal(R.test(x), holds(c.ineqs, { x }), `x = ${x} で不等式と答えが合わない`);
+  },
+  intSolutions(c) {
+    // 連立不等式の整数解：-300〜300 の整数をすべて代入して数え、個数と和を比べる
+    const xs = [];
+    for (let x = -300; x <= 300; x++) if (holds(c.ineqs, { x })) xs.push(x);
+    assert.equal(xs.length, c.count, "整数解の個数");
+    assert.equal(xs.reduce((t, x) => t + x, 0), c.sum, "整数解の和");
+  },
+  wordMax(c) {
+    // 文章題：場面の数で代金・料金を1つずつ計算し、条件を満たす最大（最小）の整数を探す
+    if (c.scene === "shop") {
+      let best = -1;
+      for (let x = 0; x <= c.n; x++) if (c.p * x + c.q * (c.n - x) <= c.M) best = x;
+      assert.equal(best, c.want, "買える個数の最大");
+      assert.ok(best >= 1 && best < c.n, "答えが場面に合う");
+    } else if (c.scene === "plan") {
+      let t = 0;
+      while (!(c.f2 + c.u2 * t < c.f1 + c.u1 * t)) t++;
+      assert.equal(t, c.want, "B が安くなる最小の通話時間");
+      for (let u = t; u < t + 200; u++) assert.ok(c.f2 + c.u2 * u < c.f1 + c.u1 * u, "それ以上ずっと B が安い");
+    } else {
+      let x = 1;
+      while (!(c.p * x > c.N * c.q)) x++;
+      assert.equal(x, c.want, "団体料金が安くなる最小の人数");
+      assert.ok(x < c.N, "団体の人数未満");
+    }
+  },
+  absEq(c) {
+    // 絶対値を含む方程式：1/12 刻みで左辺 − 右辺を調べ、0 になる点と符号が変わる所を数える。答えはすべて代入して確かめる
+    const f = (x) => texEval(c.lhs, { x }) - texEval(c.rhs, { x });
+    for (const t of c.sols) near(f(texEval(t)), 0, `x = ${t} を代入`, 1e-9);
+    let roots = 0, prev = null;
+    for (let i = -360; i <= 360; i++) {
+      const v = f(i / 12);
+      if (Math.abs(v) < 1e-9) { roots++; prev = null; continue; }
+      if (prev !== null && Math.sign(prev) !== Math.sign(v)) roots++;
+      prev = v;
+    }
+    assert.equal(roots, c.sols.length, "解の個数");
+    // 誤り指摘（範囲を確かめずに両方を答えにした誤答）は、正しい答えと違う値の組になっている
+    if (c.wrong) assert.notDeepEqual(c.wrong, c.sols, "誤答例が正しい答えと同じ");
+  },
+  paramIntCount(c) {
+    // 整数解がちょうど n 個になる a の範囲：a を 1/8 刻みで動かし、整数解を数えて答えの範囲と比べる
+    const R = parseRange(c.ans, "a");
+    const base = [];
+    for (let x = -100; x <= 100; x++) if (holds([c.ineq], { x })) base.push(x);
+    for (let a = R.bounds[0] - 5; a <= R.bounds[1] + 5; a += 0.125) {
+      const n = base.filter((x) => (c.op2 === "<" ? x < a : x <= a)).length;
+      assert.equal(R.test(a), n === c.n, `a = ${a} で整数解 ${n} 個`);
+    }
+  },
+  absTriangle(c) {
+    // |a ± b| ≦ |a| + |b| と等号の条件：整数・小数の組を総当たりで確かめる
+    for (let a = -6; a <= 6; a += 0.5) for (let b = -6; b <= 6; b += 0.5) {
+      const L = Math.abs(a + c.s * b), R = Math.abs(a) + Math.abs(b);
+      assert.ok(L <= R + 1e-12, `a=${a}, b=${b} で不等式が成り立たない`);
+      assert.equal(Math.abs(L - R) < 1e-12, c.s > 0 ? a * b >= 0 : a * b <= 0, `a=${a}, b=${b} で等号の条件`);
+    }
+  },
   rootVal(c) {
     // 根号の計算：問題の式と答えを、それぞれ TeX のまま数値計算して比べ、答えの形（根号の中・分母）も調べる
     near(texEval(c.want), texEval(c.expr), `${c.expr} の値`, 1e-9);
