@@ -421,6 +421,36 @@ function parseRange(ans, v = "x") {
   return { bounds: [lo, hi], test: (x) => cmp(lo, parts[1], x) && cmp(x, parts[3], hi) };
 }
 
+// --- 集合と命題（m1-1）：条件の TeX（「かつ」「または」でつないだ等式・不等式）を、数を入れると真偽を返す関数に直す ---
+const COPS = { "=": (d) => Math.abs(d) < 1e-9, "\\neq": (d) => Math.abs(d) >= 1e-9, "<": (d) => d < -1e-9, ">": (d) => d > 1e-9, "\\leqq": (d) => d <= 1e-9, "\\geqq": (d) => d >= -1e-9 };
+function parseCond(tex) {
+  const and = tex.includes("\\text{ かつ }"), or = tex.includes("\\text{ または }");
+  assert.ok(!(and && or), `「かつ」と「または」がまざっている: ${tex}`);
+  const clauses = tex.split(and ? "\\text{ かつ }" : "\\text{ または }").map((cl) => {
+    const m = cl.split(/(\\neq|\\leqq|\\geqq|=|<|>)/);
+    assert.equal(m.length, 3, `条件の形: ${cl}`);
+    return (v) => COPS[m[1]](texEval(m[0], v) - texEval(m[2], v));
+  });
+  return (v) => (and ? clauses.every((f) => f(v)) : clauses.some((f) => f(v)));
+}
+// x（と y）を -7〜7 の 0.5 刻みで動かした格子点
+function condGrid(vars) {
+  const xs = [];
+  for (let i = -14; i <= 14; i++) xs.push(i / 2);
+  return vars.length === 1 ? xs.map((x) => ({ x })) : xs.flatMap((x) => xs.map((y) => ({ x, y })));
+}
+// 解説の式変形 [左辺, 右辺, 使う文字] を、文字にいろいろな数を入れて確かめる
+function checkIds(ids, from) {
+  for (const [l, r, letters] of ids) {
+    const ls = [...letters];
+    for (let t = 0; t < 40; t++) {
+      const v = Object.fromEntries(ls.map((k, j) => [k, from + ((t * (j + 3) + j) % 13)]));
+      if (ls.length === 0 && t > 0) break;
+      near(texEval(l, v), texEval(r, v), `${l} = ${r}（${JSON.stringify(v)}）`, 1e-7);
+    }
+  }
+}
+
 export const checks = {
   linIneq(c) {
     // 1次不等式・連立・絶対値を含む不等式：粗い格子の点と、答えの端の前後の細かい点で、もとの不等式と答えの真偽が一致するか
@@ -488,6 +518,98 @@ export const checks = {
       assert.ok(L <= R + 1e-12, `a=${a}, b=${b} で不等式が成り立たない`);
       assert.equal(Math.abs(L - R) < 1e-12, c.s > 0 ? a * b >= 0 : a * b <= 0, `a=${a}, b=${b} で等号の条件`);
     }
+  },
+  // --- 集合と命題（m1-1） ---
+  setElems(c) {
+    // 集合の要素：U, A, B を定義どおり1つずつ調べて作り、答えに書かれた要素と比べる
+    const U = [];
+    for (let x = 1; x <= c.N; x++) U.push(x);
+    const inA = (x) => x % c.p === 0, inB = (x) => c.M % x === 0;
+    const want = [U.filter((x) => inA(x) && inB(x)), U.filter((x) => !inA(x) && inB(x)), U.filter((x) => !(inA(x) || inB(x)))];
+    c.ans.forEach((t, i) => {
+      const got = t === "\\varnothing" ? [] : (t.match(/\d+/g) || []).map(Number);
+      assert.deepEqual(got, want[i], `${i + 1}つめの集合 ${t}`);
+    });
+  },
+  countDiv(c) {
+    // 倍数の個数：1〜N を1つずつ割ってみて数える
+    let un = 0;
+    for (let x = 1; x <= c.N; x++) if (x % c.p === 0 || x % c.q === 0) un++;
+    assert.equal(un, c.un, "p または q で割り切れる数");
+    assert.equal(c.N - un, c.rest, "どちらでも割り切れない数");
+  },
+  setInterval(c) {
+    // 範囲で表された集合：細かい点ごとに A・B に入るかを調べ、答えの範囲と比べる
+    const A = parseRange(c.A), B = parseRange(c.B), I = parseRange(c.and), U = parseRange(c.or), D = parseRange(c.diff);
+    const xs = [];
+    for (let x = -15; x <= 15; x += 0.125) xs.push(x);
+    for (const b of [...A.bounds, ...B.bounds]) for (const e of [-1e-3, 0, 1e-3]) xs.push(b + e);
+    for (const x of xs) {
+      const a = A.test(x), b = B.test(x);
+      assert.equal(I.test(x), a && b, `x = ${x} で共通部分`);
+      assert.equal(U.test(x), a || b, `x = ${x} で和集合`);
+      assert.equal(D.test(x), !a && b, `x = ${x} で補集合との共通部分`);
+    }
+  },
+  condition(c) {
+    // 必要条件・十分条件：p, q の TeX をそのまま格子点で調べ、「p ならば q」「q ならば p」の真偽を決める
+    const P = parseCond(c.p), Qc = parseCond(c.q), pts = condGrid(c.vars);
+    const pq = pts.every((v) => !P(v) || Qc(v)), qp = pts.every((v) => !Qc(v) || P(v));
+    assert.equal(pq, c.pq, "p ならば q の真偽");
+    assert.equal(qp, c.qp, "q ならば p の真偽");
+    for (const v of c.cex) assert.ok((P(v) && !Qc(v)) || (Qc(v) && !P(v)), `反例 ${JSON.stringify(v)}`);
+    const want = pq && qp ? "必要十分条件である" : pq ? "十分条件であるが、必要条件ではない" : qp ? "必要条件であるが、十分条件ではない" : "必要条件でも十分条件でもない";
+    assert.equal(c.label, want, "答えの条件");
+  },
+  converse(c) {
+    // 逆・裏・対偶：否定の条件が本当に否定になっているかを格子点で確かめ、4つの命題の真偽を調べる
+    const P = parseCond(c.p), Qc = parseCond(c.q), NP = parseCond(c.np), NQ = parseCond(c.nq), pts = condGrid(c.vars);
+    for (const v of pts) {
+      assert.equal(NP(v), !P(v), `p の否定 ${c.np} が ${JSON.stringify(v)} で否定になっていない`);
+      assert.equal(NQ(v), !Qc(v), `q の否定 ${c.nq} が ${JSON.stringify(v)} で否定になっていない`);
+    }
+    const imp = (X, Y) => pts.every((v) => !X(v) || Y(v));
+    assert.deepEqual(c.truth, [imp(P, Qc), imp(Qc, P), imp(NP, NQ), imp(NQ, NP)], "もとの命題・逆・裏・対偶の真偽");
+    for (const v of c.cex) assert.ok((P(v) && !Qc(v)) || (Qc(v) && !P(v)), `反例 ${JSON.stringify(v)}`);
+  },
+  quant(c) {
+    // 「すべて」「ある」の命題：x を 1/8 刻みで動かして真偽を決め、否定の不等号がちょうど反対になっているかも調べる
+    const OPS = { ">": (d) => d > 0, "<": (d) => d < 0, "\\geqq": (d) => d >= 0, "\\leqq": (d) => d <= 0 };
+    const vals = [];
+    for (let i = -240; i <= 240; i++) vals.push(texEval(c.f, { x: i / 8 }));
+    for (const v of vals) assert.ok(OPS[c.op](v) !== OPS[c.nop](v), "否定の不等号が反対になっていない");
+    assert.notEqual(c.all, c.nAll, "否定で「すべて」「ある」を入れかえていない");
+    const truth = (all, op) => (all ? vals.every((v) => OPS[op](v)) : vals.some((v) => OPS[op](v)));
+    assert.equal(truth(c.all, c.op), c.orig, "もとの命題の真偽");
+    assert.equal(truth(c.nAll, c.nop), c.neg, "否定の真偽");
+    assert.notEqual(c.orig, c.neg, "命題と否定の真偽が逆");
+  },
+  surveyMinMax(c) {
+    // 人数の最大・最小：両方に当てはまる人数 x を 0〜N で全部試し、ほかの部分の人数が 0 以上になるものを集める
+    const ok = [];
+    for (let x = 0; x <= c.N; x++) if (c.a - x >= 0 && c.b - x >= 0 && c.N - (c.a + c.b - x) >= 0) ok.push(x);
+    assert.equal(Math.max(...ok), c.max, "最大値");
+    assert.equal(Math.min(...ok), c.min, "最小値");
+  },
+  contraProof(c) {
+    // 対偶を使った証明：命題そのものを整数の範囲で総当たりし、解説の式変形を数値で確かめる
+    const md = (x, k) => ((x % k) + k) % k;
+    const ST = {
+      sq2: () => { for (let n = -60; n <= 60; n++) if (md(n * n, 2) === 0) assert.equal(md(n, 2), 0, `n = ${n}`); },
+      sq3: () => { for (let n = -60; n <= 60; n++) if (md(n * n, 3) === 0) assert.equal(md(n, 3), 0, `n = ${n}`); },
+      prod: () => { for (let m = -20; m <= 20; m++) for (let n = -20; n <= 20; n++) if (md(m * n, 2) === 0) assert.ok(md(m, 2) === 0 || md(n, 2) === 0, `m = ${m}, n = ${n}`); },
+      sum: () => { for (let m = -20; m <= 20; m++) for (let n = -20; n <= 20; n++) if (md(m * m + n * n, 2) === 1) assert.equal(md(m + n, 2), 1, `m = ${m}, n = ${n}`); },
+    };
+    ST[c.v]();
+    checkIds(c.ids, -6);
+  },
+  absurdProof(c) {
+    // 背理法の証明：前提（素数・平方数でない）を確かめ、解説の式変形を数値で確かめる
+    if (c.v === "sqrt") {
+      for (let k = 2; k * k <= c.p; k++) assert.notEqual(c.p % k, 0, `${c.p} は素数でない`);
+      for (let n = 1; n <= 500; n++) { const m = Math.round(Math.sqrt(c.p) * n); assert.notEqual(m * m, c.p * n * n, `√${c.p} = ${m}/${n}`); }
+    } else assert.notEqual(Math.round(Math.sqrt(c.p)) ** 2, c.p, `${c.p} は平方数`);
+    checkIds(c.ids, 1);
   },
   rootVal(c) {
     // 根号の計算：問題の式と答えを、それぞれ TeX のまま数値計算して比べ、答えの形（根号の中・分母）も調べる

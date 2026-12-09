@@ -140,15 +140,15 @@
   "unit": "m1-1",
   "unit_name": "数学Ⅰ 数と式",
   "theme": "集合と命題",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-09"
  },
  {
   "no": 15,
   "unit": "m1-4",
   "unit_name": "数学Ⅰ データの分析",
   "theme": "代表値・分散・標準偏差",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

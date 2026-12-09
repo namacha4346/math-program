@@ -36,6 +36,17 @@ export const TIPS = {
     "param-count": "入る整数を書き出し、端の整数が入る・次の整数が入らない条件を不等式にする",
     "abs-proof": "両辺が 0 以上なら2乗の差を調べる。$|a|^2 = a^2$、$|ab| \\geqq ab$ を使う",
   },
+  "m1-1-set-logic": {
+    "set-elem": "$A$、$B$ の要素を書き出してから考える。$\\overline{A \\cup B} = \\overline{A} \\cap \\overline{B}$（ド・モルガン）",
+    "count-mult": "両方の倍数は最小公倍数の倍数。$n(A \\cup B) = n(A) + n(B) - n(A \\cap B)$ を使う",
+    interval: "数直線にかいて重なりを見る。補集合をとると、端の値を含むかどうかが逆になる",
+    condition: "「$p \\Rightarrow q$」が真なら $p$ は十分条件、$q$ は必要条件。偽は反例を1つ示す",
+    converse: "逆・裏・対偶を書き分ける。対偶はもとの命題と、裏は逆と真偽が一致する",
+    quant: "「すべて」と「ある」を入れかえ、結論を否定する。真偽は平方完成して最小値で判断",
+    survey: "$n(A \\cap B) \\leqq n(A),\\ n(B)$ と $n(A \\cup B) \\leqq$ 全体の人数から範囲を出す",
+    "contra-proof": "直接示しにくいときは対偶を証明する。仮定を文字で表して式変形する",
+    "absurd-proof": "結論を否定して仮定し、式変形して矛盾を導く。無理数の証明の定番",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -197,6 +208,7 @@ export const CAUTION_AT = {
   "m1-1-set-expand": { square: 1, cube: 0, "replace-factor": 1 },  // 2乗の真ん中の項、3乗の公式の ab、因数分解を最後まで
   "m1-1-set-root": { "int-frac": 1, "double-root": 1 },  // c√N の整数部分、二重根号の引く順
   "m1-1-set-lineq": { solve: 1 },  // 負の数で割ると不等号の向きが逆
+  "m1-1-set-logic": { quant: 0 },  // 否定では「すべて」と「ある」も入れかえる
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す
