@@ -439,6 +439,14 @@ function condGrid(vars) {
   for (let i = -14; i <= 14; i++) xs.push(i / 2);
   return vars.length === 1 ? xs.map((x) => ({ x })) : xs.flatMap((x) => xs.map((y) => ({ x, y })));
 }
+// --- データの分析（m1-4）：平均値・分散（偏差の2乗の平均）・四分位数を小数で計算する ---
+const fMean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+const fVar = (xs) => { const m = fMean(xs); return xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length; };
+function fQuart(xs) {
+  const s = [...xs].sort((a, b) => a - b), n = s.length, h = Math.floor(n / 2);
+  const med = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
+  return [med(s.slice(0, h)), med(s), med(s.slice(n - h))];
+}
 // 解説の式変形 [左辺, 右辺, 使う文字] を、文字にいろいろな数を入れて確かめる
 function checkIds(ids, from) {
   for (const [l, r, letters] of ids) {
@@ -602,6 +610,67 @@ export const checks = {
     };
     ST[c.v]();
     checkIds(c.ids, -6);
+  },
+  // --- データの分析（m1-4）：生のデータから小数で計算し直して、答え（TeX を読み取る）と比べる ---
+  center(c) {
+    const s = [...c.data].sort((a, b) => a - b), n = s.length;
+    near(texEval(c.mean), fMean(c.data), "平均値");
+    near(texEval(c.median), n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2, "中央値");
+    const cnt = {}; for (const x of c.data) cnt[x] = (cnt[x] || 0) + 1;
+    const top = Math.max(...Object.values(cnt)), modes = Object.keys(cnt).filter((k) => cnt[k] === top).map(Number);
+    assert.deepEqual(modes, [c.mode], "最頻値");
+  },
+  quartile(c) {
+    const q = fQuart(c.data);
+    c.q.forEach((t, i) => near(texEval(t), q[i], `第${i + 1}四分位数`));
+    near(texEval(c.iqr), q[2] - q[0], "四分位範囲");
+  },
+  variance(c) {
+    near(texEval(c.mean), fMean(c.data), "平均値");
+    near(texEval(c.v), fVar(c.data), "分散");
+    near(texEval(c.sd), Math.sqrt(fVar(c.data)), "標準偏差");
+    checkRootForm(c.sd, "標準偏差");
+  },
+  varFormula(c) {
+    near(texEval(c.m2), fMean(c.data.map((x) => x * x)), "2乗の平均値");
+    near(texEval(c.v), fVar(c.data), "分散");
+  },
+  transform(c) {
+    near(texEval(c.mean), fMean(c.data), "x の平均値（問題文）");
+    near(texEval(c.v), fVar(c.data), "x の分散（問題文）");
+    const y = c.data.map((x) => c.a * x + c.b);
+    near(texEval(c.ans[0]), fMean(y), "y の平均値");
+    near(texEval(c.ans[1]), fVar(y), "y の分散");
+    near(texEval(c.ans[2]), Math.sqrt(fVar(y)), "y の標準偏差");
+    checkRootForm(c.ans[2], "y の標準偏差");
+  },
+  outlier(c) {
+    const [q1, , q3] = fQuart(c.data), r = q3 - q1;
+    const out = c.data.filter((x) => x <= q1 - 1.5 * r + 1e-9 || x >= q3 + 1.5 * r - 1e-9).sort((a, b) => a - b);
+    assert.deepEqual(out, c.out, "外れ値");
+    assert.ok(out.length >= 1, "外れ値がある");
+  },
+  combine(c) {
+    [fMean(c.A), fVar(c.A), fMean(c.B), fVar(c.B)].forEach((v, i) => near(texEval(c.given[i]), v, `問題文の値 ${i + 1}`));
+    const all = [...c.A, ...c.B];
+    near(texEval(c.mean), fMean(all), "合わせた平均値");
+    near(texEval(c.v), fVar(all), "合わせた分散");
+  },
+  correct(c) {
+    assert.equal(c.W.filter((x, i) => x !== c.T[i]).length, 1, "1つの値だけが違う");
+    near(texEval(c.given[0]), fMean(c.W), "記録の平均値（問題文）");
+    near(texEval(c.given[1]), fVar(c.W), "記録の分散（問題文）");
+    near(texEval(c.mean), fMean(c.T), "正しい平均値");
+    near(texEval(c.v), fVar(c.T), "正しい分散");
+    near(texEval(c.s2), fMean(c.T.map((x) => x * x)), "正しい2乗の平均値");
+  },
+  statsProof(c) {
+    // 証明する式を、いろいろなデータで数値として確かめる
+    for (let t = 1; t <= 50; t++) {
+      const xs = Array.from({ length: 3 + (t % 6) }, (_, i) => ((i * 37 + t * 11) % 23) - 7 + i / 4);
+      if (c.v === "formula") near(fVar(xs), fMean(xs.map((x) => x * x)) - fMean(xs) ** 2, "分散の公式", 1e-6);
+      else { const a = (t % 7) - 3.5, b = t - 20, y = xs.map((x) => a * x + b); near(Math.sqrt(fVar(y)), Math.abs(a) * Math.sqrt(fVar(xs)), "s_y = |a| s_x", 1e-6); }
+    }
   },
   absurdProof(c) {
     // 背理法の証明：前提（素数・平方数でない）を確かめ、解説の式変形を数値で確かめる

@@ -1,5 +1,19 @@
 {
   "units": {
+    "m1-4": {
+      "updated": "2026-12-10",
+      "revision": "",
+      "checks": {
+        "math": { "state": "pending", "note": "Claude の確認のみ（未点検）：2026-12-10 に単元「データの分析」の最初の大問テーマ「代表値・分散・標準偏差」（9問）を追加。npm test で 9問×300設定を、生成器とは別の方法（生のデータから偏差の2乗の平均で分散を計算し直す、四分位数・外れ値の境目を自分で求める、変換後・合併後・訂正後のデータを作り直して計算する）で照合し合格。わざと誤らせた答え 9,200 件がすべて不合格。" },
+        "formats": { "state": "pending", "note": "Claude の確認のみ（未点検）：「代表値・分散・標準偏差」を追加（2026-12-10）。npm test の形式変換の点検に合格（全体で 43,677 通り）。" },
+        "similar": { "state": "pending", "note": "未点検。" },
+        "batch": { "state": "pending", "note": "未点検。" },
+        "browser": { "state": "pending", "note": "Claude の確認のみ（未点検）：2026-12-10「代表値・分散・標準偏差」：ブラウザ未確認（Node の KaTeX で 400 設定の数式 58,014 個を描画しエラー0件。生徒用シートを A4 の PDF（Chromium）で目視確認）。" },
+        "regression": { "state": "pending", "note": "Claude の確認のみ（未点検）：2026-12-10「代表値・分散・標準偏差」追加後も npm test 全件合格（ChatGPT の回帰テストを含む。大問の小問 50,400 問、生徒用シート 8,000 小問分）。" },
+        "release": { "state": "pending", "note": "未点検。" }
+      },
+      "issues": []
+    },
     "m1-1": {
       "updated": "2026-12-09",
       "revision": "",

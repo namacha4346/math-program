@@ -47,6 +47,17 @@ export const TIPS = {
     "contra-proof": "直接示しにくいときは対偶を証明する。仮定を文字で表して式変形する",
     "absurd-proof": "結論を否定して仮定し、式変形して矛盾を導く。無理数の証明の定番",
   },
+  "m1-4-set-stats": {
+    center: "中央値は必ず小さい順に並べてから。個数が偶数なら中央の2つの平均",
+    quartile: "中央値で下位・上位に分け、それぞれの中央値が $Q_1$、$Q_3$。個数が奇数なら中央の値は除く",
+    variance: "分散は偏差の2乗の平均値（個数 $n$ で割る）。標準偏差はその正の平方根",
+    "var-formula": "$s^2 = \\overline{x^2} - (\\overline{x})^2$。引くのは平均値の2乗",
+    transform: "$\\overline{y} = a\\overline{x} + b$、$s_y^2 = a^2 s_x^2$、$s_y = |a| s_x$。$b$ は散らばりに影響しない",
+    outlier: "$Q_1 - 1.5(Q_3 - Q_1)$ 以下、$Q_3 + 1.5(Q_3 - Q_1)$ 以上の値が外れ値",
+    combine: "合計 = 平均値 × 個数、2乗の合計 = (分散 + 平均値の2乗) × 個数 で計算し直す",
+    correct: "合計と2乗の合計から、誤った値を引き正しい値を足して計算し直す",
+    "var-proof": "定義（偏差の2乗の平均値）を展開し、$\\frac{1}{n}\\sum x_k = \\overline{x}$ を使ってまとめる",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -209,6 +220,7 @@ export const CAUTION_AT = {
   "m1-1-set-root": { "int-frac": 1, "double-root": 1 },  // c√N の整数部分、二重根号の引く順
   "m1-1-set-lineq": { solve: 1 },  // 負の数で割ると不等号の向きが逆
   "m1-1-set-logic": { quant: 0 },  // 否定では「すべて」と「ある」も入れかえる
+  "m1-4-set-stats": { transform: 1 },  // 分散は a^2 倍で、b は影響しない
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す

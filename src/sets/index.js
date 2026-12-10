@@ -3,6 +3,7 @@ import m11expand from "./m1-1-expand.js";
 import m11root from "./m1-1-root.js";
 import m11lineq from "./m1-1-lineq.js";
 import m11logic from "./m1-1-logic.js";
+import m14stats from "./m1-4-stats.js";
 import m12trig from "./m1-2-trig.js";
 import m12laws from "./m1-2-laws.js";
 import m12area from "./m1-2-area.js";
@@ -18,7 +19,7 @@ import m13move from "./m1-3-move.js";
 import m13ineq from "./m1-3-ineq.js";
 import { TIPS, CAUTION_AT } from "./tips.js";
 
-export const THEMES = [...m11expand, ...m11root, ...m11lineq, ...m11logic, ...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq, ...mA2perm, ...mA2comb, ...mA2prob, ...mA2indep, ...mA2cond];
+export const THEMES = [...m11expand, ...m11root, ...m11lineq, ...m11logic, ...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq, ...m14stats, ...mA2perm, ...mA2comb, ...mA2prob, ...mA2indep, ...mA2cond];
 // 生徒用シートの「ポイント」（類題の解き方の1行）を小問に付ける
 for (const t of THEMES) for (const it of t.items) {
   it.tip ??= TIPS[t.id]?.[it.id] || null;

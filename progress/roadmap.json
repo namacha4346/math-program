@@ -148,15 +148,15 @@
   "unit": "m1-4",
   "unit_name": "数学Ⅰ データの分析",
   "theme": "代表値・分散・標準偏差",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-10"
  },
  {
   "no": 16,
   "unit": "m1-4",
   "unit_name": "数学Ⅰ データの分析",
   "theme": "散布図と相関係数",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

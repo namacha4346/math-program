@@ -182,6 +182,20 @@
   "b_max": 70
  },
  {
+  "theme_id": "m1-4-set-stats",
+  "unit": "m1-4",
+  "unit_name": "数学Ⅰ データの分析",
+  "theme": "代表値・分散・標準偏差",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 6,
+  "whys": 1,
+  "fillable": 9,
+  "settings": "3000以上",
+  "b_min": 36,
+  "b_max": 66
+ },
+ {
   "theme_id": "mA-2-set-perm",
   "unit": "mA-2",
   "unit_name": "数学Ａ 場合の数と確率",
