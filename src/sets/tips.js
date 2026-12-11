@@ -58,6 +58,17 @@ export const TIPS = {
     correct: "合計と2乗の合計から、誤った値を引き正しい値を足して計算し直す",
     "var-proof": "定義（偏差の2乗の平均値）を展開し、$\\frac{1}{n}\\sum x_k = \\overline{x}$ を使ってまとめる",
   },
+  "m1-4-set-corr": {
+    "dev-sign": "平均値で4つに分けると、右上・左下は偏差の積が正、左上・右下は負",
+    cov: "共分散は偏差の積の平均値。和をデータの個数 $n$ で割る",
+    corr: "$r = \\frac{s_{xy}}{s_x s_y}$。偏差の積の和を、偏差の2乗の和の積の平方根で割ってもよい",
+    "corr-given": "標準偏差は分散の正の平方根。$r$ は共分散を標準偏差の積で割る",
+    "cov-formula": "$s_{xy} = \\overline{xy} - \\overline{x}\\,\\overline{y}$。引くのは平均値どうしの積",
+    "transform-corr": "共分散は $ac$ 倍、相関係数は $ac$ の符号だけが関係し、絶対値は変わらない",
+    "outlier-corr": "平均値を計算し直してから偏差を求める。外れ値1つで相関係数は大きく変わる",
+    "cov-unknown": "$\\sum (x - \\overline{x}) = 0$ なので、偏差の積の和は $\\sum (x - \\overline{x})y$ になる",
+    "corr-proof": "定義（偏差の積の平均値）から始め、偏差が何倍になるかを調べる",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -221,6 +232,7 @@ export const CAUTION_AT = {
   "m1-1-set-lineq": { solve: 1 },  // 負の数で割ると不等号の向きが逆
   "m1-1-set-logic": { quant: 0 },  // 否定では「すべて」と「ある」も入れかえる
   "m1-4-set-stats": { transform: 1 },  // 分散は a^2 倍で、b は影響しない
+  "m1-4-set-corr": { "transform-corr": 2 },  // 相関係数は符号だけが変わりうる
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す

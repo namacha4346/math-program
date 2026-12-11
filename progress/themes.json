@@ -196,6 +196,20 @@
   "b_max": 66
  },
  {
+  "theme_id": "m1-4-set-corr",
+  "unit": "m1-4",
+  "unit_name": "数学Ⅰ データの分析",
+  "theme": "散布図と相関係数",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 5,
+  "whys": 1,
+  "fillable": 8,
+  "settings": "3000以上",
+  "b_min": 37,
+  "b_max": 65
+ },
+ {
   "theme_id": "mA-2-set-perm",
   "unit": "mA-2",
   "unit_name": "数学Ａ 場合の数と確率",

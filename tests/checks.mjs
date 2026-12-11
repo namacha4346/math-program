@@ -442,6 +442,8 @@ function condGrid(vars) {
 // --- データの分析（m1-4）：平均値・分散（偏差の2乗の平均）・四分位数を小数で計算する ---
 const fMean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const fVar = (xs) => { const m = fMean(xs); return xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length; };
+const fCov = (P) => { const mx = fMean(P.map((p) => p[0])), my = fMean(P.map((p) => p[1])); return P.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / P.length; };
+const fCorr = (P) => fCov(P) / Math.sqrt(fVar(P.map((p) => p[0])) * fVar(P.map((p) => p[1])));
 function fQuart(xs) {
   const s = [...xs].sort((a, b) => a - b), n = s.length, h = Math.floor(n / 2);
   const med = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
@@ -663,6 +665,58 @@ export const checks = {
     near(texEval(c.mean), fMean(c.T), "正しい平均値");
     near(texEval(c.v), fVar(c.T), "正しい分散");
     near(texEval(c.s2), fMean(c.T.map((x) => x * x)), "正しい2乗の平均値");
+  },
+  // --- 散布図と相関係数（m1-4）：組のデータから小数で計算し直す（共分散は偏差の積の平均、相関係数はピアソンの式） ---
+  devSign(c) {
+    const xs = c.pairs.map((p) => p[0]), ys = c.pairs.map((p) => p[1]), mx = fMean(xs), my = fMean(ys);
+    near(texEval(c.mx), mx, "x の平均値"); near(texEval(c.my), my, "y の平均値");
+    const pr = c.pairs.map(([x, y]) => (x - mx) * (y - my));
+    assert.ok(pr.every((p) => Math.abs(p) > 1e-9), "偏差の積が 0 の組がない");
+    assert.equal(pr.filter((p) => p > 0).length, c.pos, "正の組の個数");
+    assert.equal(pr.filter((p) => p < 0).length, c.neg, "負の組の個数");
+    const r = fCorr(c.pairs);
+    assert.ok(Math.abs(r) >= 0.5, "相関がはっきりしている");
+    assert.equal(r > 0 ? "正" : "負", c.label, "相関の向き");
+    assert.equal(c.pos > c.neg ? "正" : "負", c.label, "多い方の符号と相関の向きが一致");
+  },
+  cov(c) { near(texEval(c.cov), fCov(c.pairs), "共分散"); },
+  corr(c) {
+    const r = fCorr(c.pairs);
+    near(texEval(c.r), r, "相関係数");
+    assert.equal(r > 0 ? "正" : "負", c.label, "相関の向き");
+  },
+  corrGiven(c) {
+    near(texEval(c.sd[0]) ** 2, c.v[0], "s_x"); near(texEval(c.sd[1]) ** 2, c.v[1], "s_y");
+    assert.ok(texEval(c.sd[0]) > 0 && texEval(c.sd[1]) > 0, "標準偏差は正");
+    near(texEval(c.r) * texEval(c.sd[0]) * texEval(c.sd[1]), c.c, "r s_x s_y = 共分散");
+    assert.ok(Math.abs(texEval(c.r)) <= 1, "|r| ≦ 1");
+  },
+  covFormula(c) {
+    near(texEval(c.mxy), fMean(c.pairs.map(([x, y]) => x * y)), "xy の平均値");
+    near(texEval(c.cov), fCov(c.pairs), "共分散");
+  },
+  transformCorr(c) {
+    near(texEval(c.given[0]), fCov(c.pairs), "x, y の共分散（問題文）");
+    near(texEval(c.given[1]), fCorr(c.pairs), "x, y の相関係数（問題文）");
+    const uv = c.pairs.map(([x, y]) => [c.a * x + c.b, c.c * y + c.d]);
+    near(texEval(c.suv), fCov(uv), "u, v の共分散");
+    near(texEval(c.ruv), fCorr(uv), "u, v の相関係数");
+  },
+  outlierCorr(c) {
+    near(texEval(c.r[0]), fCorr(c.pairs), "もとの相関係数");
+    near(texEval(c.r[1]), fCorr([...c.pairs, c.extra]), "外れ値を加えた相関係数");
+  },
+  covUnknown(c) {
+    near(texEval(c.cov), fCov(c.pairs), "a を入れた共分散");
+    const alt = (d) => fCov(c.pairs.map((p, i) => (i === c.pairs.length - 1 ? [p[0], p[1] + d] : p)));
+    assert.ok(Math.abs(alt(1) - fCov(c.pairs)) > 1e-9 && Math.abs(alt(-1) - fCov(c.pairs)) > 1e-9, "a はただ1つに決まる");
+  },
+  corrProof(c) {
+    for (let t = 1; t <= 50; t++) {
+      const P = Array.from({ length: 3 + (t % 6) }, (_, i) => [((i * 37 + t * 11) % 23) - 7 + i / 4, ((i * 19 + t * 7) % 17) - 5 + t / 9]);
+      if (c.v === "cov") near(fCov(P), fMean(P.map(([x, y]) => x * y)) - fMean(P.map((p) => p[0])) * fMean(P.map((p) => p[1])), "共分散の公式", 1e-6);
+      else { const a = 0.5 + (t % 5), cc = 0.25 + (t % 3), uv = P.map(([x, y]) => [a * x + t, cc * y - 3]); near(fCorr(uv), fCorr(P), "r_uv = r_xy", 1e-6); }
+    }
   },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
