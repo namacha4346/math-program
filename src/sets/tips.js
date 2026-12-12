@@ -69,6 +69,17 @@ export const TIPS = {
     "cov-unknown": "$\\sum (x - \\overline{x}) = 0$ なので、偏差の積の和は $\\sum (x - \\overline{x})y$ になる",
     "corr-proof": "定義（偏差の積の平均値）から始め、偏差が何倍になるかを調べる",
   },
+  "m1-4-set-test": {
+    "sim-ratio": "「k 回以上」は k 回とそれより多いセットをすべて足し、全体のセット数で割る",
+    judge: "主張に反する仮説を立て、その仮説のもとで結果以上となる割合を基準と比べる",
+    alpha: "基準以下なら仮説を否定して主張を認める。基準を小さくするほど判断は慎重になる",
+    exact: "反復試行の確率 ${}_n\\mathrm{C}_k p^k(1 - p)^{n - k}$ を、結果以上の場合について足す",
+    dice: "公正なさいころの 1 の目の確率は $\\frac{1}{6}$。その実験の結果を仮説のもとでの結果に使う",
+    "min-k": "上から順にセット数を足し、全体の 5% 以下になる一番小さい回数を探す",
+    "not-reject": "基準より大きいときは「主張が正しいとは判断できない」。仮説が正しいとは言えない",
+    lower: "「少なくなった」を調べるときは、結果以下となる割合を基準と比べる",
+    explain: "①仮説を立てる ②結果以上となる割合を求める ③基準と比べる ④主張について結論する",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -233,6 +244,7 @@ export const CAUTION_AT = {
   "m1-1-set-logic": { quant: 0 },  // 否定では「すべて」と「ある」も入れかえる
   "m1-4-set-stats": { transform: 1 },  // 分散は a^2 倍で、b は影響しない
   "m1-4-set-corr": { "transform-corr": 2 },  // 相関係数は符号だけが変わりうる
+  "m1-4-set-test": { "not-reject": 1 },  // 判断できない＝仮説が正しい、ではない
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す

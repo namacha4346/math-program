@@ -444,6 +444,22 @@ const fMean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const fVar = (xs) => { const m = fMean(xs); return xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length; };
 const fCov = (P) => { const mx = fMean(P.map((p) => p[0])), my = fMean(P.map((p) => p[1])); return P.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / P.length; };
 const fCorr = (P) => fCov(P) / Math.sqrt(fVar(P.map((p) => p[0])) * fVar(P.map((p) => p[1])));
+// 仮説検定：シミュレーションの表（[下, 上, セット数] の行）が、仮説の確率 p での期待度数から大きく外れていないか
+const SIM_N = 1000;
+function checkSimTable(c) {
+  const p = c.p[0] / c.p[1], n = c.n;
+  const binom = (i) => { let v = 1; for (let j = 1; j <= i; j++) v = (v * (n - i + j)) / j; return v * p ** i * (1 - p) ** (n - i); };
+  let prev = null;
+  for (const [lo, hi, cnt] of c.rows) {
+    assert.ok(lo <= hi && lo >= 0 && hi <= n, "行の範囲");
+    if (prev !== null) assert.equal(lo, prev + 1, "行がつながっている");
+    prev = hi;
+    let e = 0; for (let i = lo; i <= hi; i++) e += SIM_N * binom(i);
+    assert.ok(Math.abs(cnt - e) <= 1.5 * Math.sqrt(e) + 1.5, `シミュレーションの度数がもっともらしい（${lo}〜${hi}：${cnt}、期待 ${e.toFixed(1)}）`);
+  }
+  if (c.side === "up") assert.equal(c.rows.at(-1)[1], n, "上側は n まで");
+  else assert.equal(c.rows[0][0], 0, "下側は 0 から");
+}
 function fQuart(xs) {
   const s = [...xs].sort((a, b) => a - b), n = s.length, h = Math.floor(n / 2);
   const med = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
@@ -717,6 +733,37 @@ export const checks = {
       if (c.v === "cov") near(fCov(P), fMean(P.map(([x, y]) => x * y)) - fMean(P.map((p) => p[0])) * fMean(P.map((p) => p[1])), "共分散の公式", 1e-6);
       else { const a = 0.5 + (t % 5), cc = 0.25 + (t % 3), uv = P.map(([x, y]) => [a * x + t, cc * y - 3]); near(fCorr(uv), fCorr(P), "r_uv = r_xy", 1e-6); }
     }
+  },
+  // --- 仮説検定の考え方（m1-4）：表のセット数を数え直し、表が二項分布の期待度数に近いことも確かめる ---
+  simJudge(c) {
+    checkSimTable(c);
+    const k = c.k, cnt = c.rows.filter(([lo, hi]) => (c.side === "up" ? lo >= k : hi <= k)).reduce((s, x) => s + x[2], 0);
+    // k を含む行は k だけの行（まとめた行に k が入っていない）
+    const at = c.rows.find(([lo, hi]) => lo <= k && k <= hi);
+    assert.ok(at && (c.side === "up" ? at[0] === k : at[1] === k), "k の行が分かれている");
+    const total = c.rows.reduce((s, x) => s + x[2], 0), q = cnt / SIM_N;
+    assert.ok(cnt > 0 && cnt <= total, "セット数");
+    near(texEval(c.ratio), q, "割合");
+    (c.alpha || []).forEach((a, i) => {
+      assert.ok(Math.abs(q - a) > 1e-9, "基準とちょうど同じではない");
+      assert.equal(q <= a, c.reject[i], `基準 ${a} での判断`);
+    });
+  },
+  exactTail(c) {
+    // 2^n 通りの結果をすべて書き出して数える
+    let hit = 0;
+    for (let m = 0; m < 2 ** c.n; m++) { let b = 0; for (let x = m; x; x >>= 1) b += x & 1; if (b >= c.k) hit++; }
+    near(texEval(c.prob), hit / 2 ** c.n, "確率");
+    assert.ok(Math.abs(hit / 2 ** c.n - 0.05) > 1e-9);
+    assert.equal(hit / 2 ** c.n <= 0.05, c.reject, "判断");
+  },
+  minK(c) {
+    checkSimTable({ ...c, side: "up" });
+    const single = c.rows.filter(([lo, hi]) => lo === hi).map(([lo]) => lo);
+    const t = (k) => c.rows.filter(([lo]) => lo >= k).reduce((s, x) => s + x[2], 0);
+    assert.ok(single.includes(c.k) && single.includes(c.k - 1), "境目の前後が表にある");
+    assert.ok(t(c.k) <= 0.05 * SIM_N, "k 以上は基準以下");
+    assert.ok(t(c.k - 1) > 0.05 * SIM_N, "k - 1 以上は基準より大きい");
   },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる

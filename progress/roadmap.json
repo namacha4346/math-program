@@ -164,15 +164,15 @@
   "unit": "m1-4",
   "unit_name": "数学Ⅰ データの分析",
   "theme": "仮説検定の考え方",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-12"
  },
  {
   "no": 18,
   "unit": "mA-1",
   "unit_name": "数学A 図形の性質",
   "theme": "三角形の性質",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
