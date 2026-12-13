@@ -444,6 +444,32 @@ const fMean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
 const fVar = (xs) => { const m = fMean(xs); return xs.reduce((s, x) => s + (x - m) ** 2, 0) / xs.length; };
 const fCov = (P) => { const mx = fMean(P.map((p) => p[0])), my = fMean(P.map((p) => p[1])); return P.reduce((s, [x, y]) => s + (x - mx) * (y - my), 0) / P.length; };
 const fCorr = (P) => fCov(P) / Math.sqrt(fVar(P.map((p) => p[0])) * fVar(P.map((p) => p[1])));
+// 三角形の性質（mA-1）：平面の点 [x, y] の計算
+const gSub = (P, Q) => [P[0] - Q[0], P[1] - Q[1]], gAdd = (P, Q) => [P[0] + Q[0], P[1] + Q[1]];
+const gDist = (P, Q) => Math.hypot(P[0] - Q[0], P[1] - Q[1]);
+const gUnit = (v) => { const l = Math.hypot(...v); return [v[0] / l, v[1] / l]; };
+const gMid = (P, Q) => [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+const gPerp = (v) => [-v[1], v[0]];
+const gDiv = (P, Q, m, n) => [(n * P[0] + m * Q[0]) / (m + n), (n * P[1] + m * Q[1]) / (m + n)];  // PQ を m:n に内分
+// 直線 P + s·u と Q + t·v の交点
+function gIntersect(P, u, Q, v) {
+  const det = u[0] * -v[1] - u[1] * -v[0];
+  assert.ok(Math.abs(det) > 1e-12, "2直線が交わる");
+  const w = gSub(Q, P), s = (w[0] * -v[1] - w[1] * -v[0]) / det;
+  return [P[0] + s * u[0], P[1] + s * u[1]];
+}
+const gAngle = (P, V, Q) => { const a = gSub(P, V), b = gSub(Q, V); return (Math.acos((a[0] * b[0] + a[1] * b[1]) / (Math.hypot(...a) * Math.hypot(...b))) * 180) / Math.PI; };
+const gArea = (P, Q, R) => Math.abs((Q[0] - P[0]) * (R[1] - P[1]) - (R[0] - P[0]) * (Q[1] - P[1])) / 2;
+const gLineDist = (P, A, B) => (2 * gArea(P, A, B)) / gDist(A, B);
+const gcdN = (a, b) => { while (b) [a, b] = [b, a % b]; return Math.abs(a); };
+// 3辺 a = BC, b = CA, c = AB の三角形を、B を原点、C を x 軸上に置く
+function triXY(a, b, c) {
+  assert.ok(a + b > c && b + c > a && c + a > b, "三角形ができる");
+  const x = (a * a + c * c - b * b) / (2 * a);
+  return { A: [x, Math.sqrt(c * c - x * x)], B: [0, 0], C: [a, 0] };
+}
+// 比だけで決まる問題は、形の違う三角形いくつかで確かめる
+const TRIS = [{ A: [1, 5], B: [0, 0], C: [7, 0] }, { A: [-2, 3], B: [0, 0], C: [4, 0] }, { A: [5.5, 2.2], B: [0.3, -1], C: [3, 4] }];
 // 仮説検定：シミュレーションの表（[下, 上, セット数] の行）が、仮説の確率 p での期待度数から大きく外れていないか
 const SIM_N = 1000;
 function checkSimTable(c) {
@@ -764,6 +790,76 @@ export const checks = {
     assert.ok(single.includes(c.k) && single.includes(c.k - 1), "境目の前後が表にある");
     assert.ok(t(c.k) <= 0.05 * SIM_N, "k 以上は基準以下");
     assert.ok(t(c.k - 1) > 0.05 * SIM_N, "k - 1 以上は基準より大きい");
+  },
+  // --- 三角形の性質（mA-1）：座標に三角形を置き、作図（交点を求める）して長さ・角・比を測る ---
+  bisector(c) {
+    const { A, B, C } = triXY(...c.s);
+    const D = gIntersect(A, gAdd(gUnit(gSub(B, A)), gUnit(gSub(C, A))), B, gSub(C, B));  // 角を二等分する向き
+    near(texEval(c.bd), gDist(B, D), "BD"); near(texEval(c.dc), gDist(D, C), "DC");
+  },
+  centerAngle(c) {
+    // ∠A、∠B から三角形を作り、内心・外心・垂心を作図して角を測る
+    const r = (x) => (x * Math.PI) / 180, B = [0, 0], C = [1, 0];
+    const A = gIntersect(B, [Math.cos(r(c.B)), Math.sin(r(c.B))], C, [-Math.cos(r(180 - c.A - c.B)), Math.sin(r(180 - c.A - c.B))]);
+    near(gAngle(B, A, C), c.A, "∠A の確認", 1e-6);
+    assert.ok([c.A, c.B, 180 - c.A - c.B].every((x) => x > 0 && x < 90), "鋭角三角形");
+    const a = gDist(B, C), b = gDist(C, A), cc = gDist(A, B);
+    const I = [(a * A[0] + b * B[0] + cc * C[0]) / (a + b + cc), (a * A[1] + b * B[1] + cc * C[1]) / (a + b + cc)];
+    const O = gIntersect(gMid(B, C), [0, 1], gMid(A, B), gPerp(gSub(B, A)));  // 垂直二等分線の交点
+    const H = gIntersect(A, [0, 1], B, gPerp(gSub(C, A)));  // 垂線の交点
+    // 内心が角の二等分線上にあること、外心から3頂点が等距離であることも確かめる
+    near(gAngle(I, A, B), gAngle(I, A, C), "内心"); near(gDist(O, A), gDist(O, B), "外心"); near(gDist(O, A), gDist(O, C), "外心");
+    near(gAngle(B, I, C), c.ans[0], "∠BIC", 1e-6); near(gAngle(B, O, C), c.ans[1], "∠BOC", 1e-6); near(gAngle(B, H, C), c.ans[2], "∠BHC", 1e-6);
+  },
+  extBisector(c) {
+    const { A, B, C } = triXY(...c.s);
+    const E = gIntersect(A, gSub(gUnit(gSub(B, A)), gUnit(gSub(C, A))), B, gSub(C, B));  // 外角を二等分する向き
+    near(texEval(c.be), gDist(B, E), "BE");
+  },
+  median(c) {
+    const { A, B, C } = triXY(...c.s), Mp = gMid(B, C), G = [(A[0] + B[0] + C[0]) / 3, (A[1] + B[1] + C[1]) / 3];
+    near(texEval(c.am), gDist(A, Mp), "AM"); near(texEval(c.ag), gDist(A, G), "AG");
+  },
+  tangentLen(c) {
+    const { A, B, C } = triXY(...c.s), [a, b, cc] = c.s;
+    const I = [(a * A[0] + b * B[0] + cc * C[0]) / (a + b + cc), (a * A[1] + b * B[1] + cc * C[1]) / (a + b + cc)];
+    const P = [I[0], 0];  // BC は x 軸なので、接点は内心の真下
+    near(gDist(I, P), gLineDist(I, A, B), "内心から AB と BC までの距離が等しい");
+    near(texEval(c.bp), gDist(B, P), "BP"); near(texEval(c.cp), gDist(C, P), "CP");
+  },
+  ceva(c) {
+    for (const { A, B, C } of TRIS) {
+      const D = gDiv(B, C, ...c.bd), E = gDiv(C, A, ...c.ce), P = gIntersect(A, gSub(D, A), B, gSub(E, B));
+      const F = gIntersect(C, gSub(P, C), A, gSub(B, A));
+      near(gDist(A, F) / gDist(F, B), c.af[0] / c.af[1], "AF : FB");
+    }
+    assert.equal(gcdN(...c.af), 1, "最も簡単な整数の比");
+  },
+  menelaus(c) {
+    for (const { A, B, C } of TRIS) {
+      const D = gDiv(B, C, ...c.bd), E = gDiv(C, A, ...c.ce), P = gIntersect(A, gSub(D, A), B, gSub(E, B));
+      near(gDist(A, P) / gDist(P, D), c.ap[0] / c.ap[1], "AP : PD");
+    }
+    assert.equal(gcdN(...c.ap), 1, "最も簡単な整数の比");
+  },
+  areaRatio(c) {
+    for (const { A, B, C } of TRIS) {
+      const D = gDiv(B, C, ...c.bd), E = gDiv(C, A, ...c.ce), P = gIntersect(A, gSub(D, A), B, gSub(E, B));
+      near(texEval(c.s), gArea(P, B, D) / gArea(A, B, C), "面積比");
+    }
+  },
+  triProof(c) {
+    for (const { A, B, C } of TRIS) {
+      if (c.v === "bisector") {
+        const D = gIntersect(A, gAdd(gUnit(gSub(B, A)), gUnit(gSub(C, A))), B, gSub(C, B));
+        near(gDist(B, D) / gDist(D, C), gDist(A, B) / gDist(A, C), "角の二等分線と比");
+      } else {
+        for (const O of [[0.3, 0.3], [0.2, 0.5], [0.5, 0.25]].map(([s, t]) => [A[0] + s * (B[0] - A[0]) + t * (C[0] - A[0]), A[1] + s * (B[1] - A[1]) + t * (C[1] - A[1])])) {
+          const D = gIntersect(A, gSub(O, A), B, gSub(C, B)), E = gIntersect(B, gSub(O, B), C, gSub(A, C)), F = gIntersect(C, gSub(O, C), A, gSub(B, A));
+          near((gDist(B, D) / gDist(D, C)) * (gDist(C, E) / gDist(E, A)) * (gDist(A, F) / gDist(F, B)), 1, "チェバの定理");
+        }
+      }
+    }
   },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる

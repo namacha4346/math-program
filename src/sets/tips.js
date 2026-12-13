@@ -80,6 +80,17 @@ export const TIPS = {
     lower: "「少なくなった」を調べるときは、結果以下となる割合を基準と比べる",
     explain: "①仮説を立てる ②結果以上となる割合を求める ③基準と比べる ④主張について結論する",
   },
+  "mA-1-set-triangle": {
+    bisector: "角の二等分線は、向かい合う辺を、角をはさむ2辺の比に内分する",
+    centers: "$\\angle \\mathrm{BIC} = 90^\\circ + \\frac{A}{2}$、$\\angle \\mathrm{BOC} = 2A$、$\\angle \\mathrm{BHC} = 180^\\circ - A$",
+    "ext-bisector": "外角の二等分線は、2辺の比に外分する。辺の長さは比の差にあたる",
+    median: "中線定理 $\\mathrm{AB}^2 + \\mathrm{AC}^2 = 2(\\mathrm{AM}^2 + \\mathrm{BM}^2)$。重心は中線を $2 : 1$ に内分",
+    tangent: "外の点から引いた接線の長さは等しい。3つの長さを文字でおいて連立する",
+    ceva: "頂点と分点を順にたどり、3つの比の積が 1。$\\frac{\\mathrm{BD}}{\\mathrm{DC}} \\cdot \\frac{\\mathrm{CE}}{\\mathrm{EA}} \\cdot \\frac{\\mathrm{AF}}{\\mathrm{FB}} = 1$",
+    menelaus: "三角形と直線を決め、頂点→交点→頂点と一周たどって比を掛けると 1",
+    "area-ratio": "高さが同じ三角形の面積の比は底辺の比。比を2回使って全体と比べる",
+    "tri-proof": "二等分線の定理は平行な補助線、チェバの定理は面積の比で示す",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -245,6 +256,7 @@ export const CAUTION_AT = {
   "m1-4-set-stats": { transform: 1 },  // 分散は a^2 倍で、b は影響しない
   "m1-4-set-corr": { "transform-corr": 2 },  // 相関係数は符号だけが変わりうる
   "m1-4-set-test": { "not-reject": 1 },  // 判断できない＝仮説が正しい、ではない
+  "mA-1-set-triangle": { menelaus: 0 },  // 頂点→交点→頂点の順にたどる
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す
