@@ -91,6 +91,17 @@ export const TIPS = {
     "area-ratio": "高さが同じ三角形の面積の比は底辺の比。比を2回使って全体と比べる",
     "tri-proof": "二等分線の定理は平行な補助線、チェバの定理は面積の比で示す",
   },
+  "mA-1-set-circle": {
+    inscribed: "円周角は中心角の半分。点が短い方の弧にあるときは、長い方の弧の中心角を使う",
+    cyclic: "内接四角形は向かい合う角の和が 180°。外角は向かい合う内角に等しい",
+    "tangent-chord": "接線と弦のつくる角は、その角の内側の弧に対する円周角に等しい",
+    "tangent-len": "接線は接点を通る半径に垂直。直角三角形で三平方の定理を使う",
+    "power-chords": "交わる2つの弦では $\\mathrm{PA} \\cdot \\mathrm{PB} = \\mathrm{PC} \\cdot \\mathrm{PD}$",
+    "power-secant": "外の点からは $\\mathrm{PT}^2 = \\mathrm{PA} \\cdot \\mathrm{PB}$。長さはどれも P から測る",
+    "two-circles": "中心間の距離 $d$ を半径の和・差と比べる。共通接線は 4・3・2・1・0 本",
+    "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
+    "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -257,6 +268,7 @@ export const CAUTION_AT = {
   "m1-4-set-corr": { "transform-corr": 2 },  // 相関係数は符号だけが変わりうる
   "m1-4-set-test": { "not-reject": 1 },  // 判断できない＝仮説が正しい、ではない
   "mA-1-set-triangle": { menelaus: 0 },  // 頂点→交点→頂点の順にたどる
+  "mA-1-set-circle": { "power-secant": 0 },  // PB は P から測る（AB ではない）
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す

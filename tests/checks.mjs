@@ -470,6 +470,45 @@ function triXY(a, b, c) {
 }
 // 比だけで決まる問題は、形の違う三角形いくつかで確かめる
 const TRIS = [{ A: [1, 5], B: [0, 0], C: [7, 0] }, { A: [-2, 3], B: [0, 0], C: [4, 0] }, { A: [5.5, 2.2], B: [0.3, -1], C: [3, 4] }];
+// 円の性質：2つの円の交点（接するときは1点）
+function gCircles(P1, r1, P2, r2) {
+  const d = gDist(P1, P2), e = gUnit(gSub(P2, P1)), a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h2 = r1 * r1 - a * a;
+  if (h2 < -1e-9) return [];
+  const M0 = [P1[0] + a * e[0], P1[1] + a * e[1]];
+  if (Math.abs(h2) <= 1e-9) return [M0];
+  const h = Math.sqrt(h2);
+  return [[M0[0] - h * e[1], M0[1] + h * e[0]], [M0[0] + h * e[1], M0[1] - h * e[0]]];
+}
+// 3点を通る円（垂直二等分線の交点が中心）
+function gCirc3(A, B, C) {
+  const O = gIntersect(gMid(A, B), gPerp(gSub(B, A)), gMid(B, C), gPerp(gSub(C, B)));
+  return { O, R: gDist(O, A) };
+}
+// 原点から向き u（単位ベクトル）に進む直線と円の交点までの符号つき距離（2つ）
+function gRayCircle(u, O, R) {
+  const b = u[0] * O[0] + u[1] * O[1], disc = b * b - (O[0] * O[0] + O[1] * O[1] - R * R);
+  assert.ok(disc > 0, "直線が円と2点で交わる");
+  return [b - Math.sqrt(disc), b + Math.sqrt(disc)];
+}
+// 2つの円（中心 (0,0) 半径 r1、中心 (d,0) 半径 r2）に共通な接線 n·x = k を、符号の組ごとに解いてすべて求める
+function gCommonTangents(r1, r2, d) {
+  const L = [];
+  for (const s1 of [1, -1]) for (const s2 of [1, -1]) {
+    const nx = (s2 * r2 - s1 * r1) / d;
+    if (Math.abs(nx) > 1 + 1e-12) continue;
+    const ny0 = Math.sqrt(Math.max(0, 1 - nx * nx));
+    for (const ny of ny0 < 1e-9 ? [0] : [ny0, -ny0]) {
+      let n = [nx, ny], k = -s1 * r1;
+      if (n[1] < -1e-12 || (Math.abs(n[1]) <= 1e-12 && n[0] < 0)) { n = [-n[0], -n[1]]; k = -k; }  // 向きをそろえて重複を除く
+      if (!L.some((l) => Math.abs(l.n[0] - n[0]) < 1e-9 && Math.abs(l.n[1] - n[1]) < 1e-9 && Math.abs(l.k - k) < 1e-9)) L.push({ n, k });
+    }
+  }
+  for (const { n, k } of L) { near(Math.abs(-k), r1, "接線までの距離 r1", 1e-9); near(Math.abs(n[0] * d - k), r2, "接線までの距離 r2", 1e-9); }
+  return L;
+}
+const gRot = (v, t) => { const c = Math.cos((t * Math.PI) / 180), s = Math.sin((t * Math.PI) / 180); return [c * v[0] - s * v[1], s * v[0] + c * v[1]]; };
+const gSide = (X, A, B) => Math.sign((B[0] - A[0]) * (X[1] - A[1]) - (B[1] - A[1]) * (X[0] - A[0]));
+
 // 仮説検定：シミュレーションの表（[下, 上, セット数] の行）が、仮説の確率 p での期待度数から大きく外れていないか
 const SIM_N = 1000;
 function checkSimTable(c) {
@@ -858,6 +897,104 @@ export const checks = {
           const D = gIntersect(A, gSub(O, A), B, gSub(C, B)), E = gIntersect(B, gSub(O, B), C, gSub(A, C)), F = gIntersect(C, gSub(O, C), A, gSub(B, A));
           near((gDist(B, D) / gDist(D, C)) * (gDist(C, E) / gDist(E, A)) * (gDist(A, F) / gDist(F, B)), 1, "チェバの定理");
         }
+      }
+    }
+  },
+  inscribedAngle(c) {
+    // 単位円で B = (1, 0) から ∠OBC = t となる弦 BC を作り、A を指定の弧の上にいくつか置いて角を測る
+    const O = [0, 0], B = [1, 0], v = gRot([-1, 0], c.t), C = gAdd(B, [2 * Math.cos((c.t * Math.PI) / 180) * v[0], 2 * Math.cos((c.t * Math.PI) / 180) * v[1]]);
+    near(gDist(O, C), 1, "C は円周上"); near(gAngle(O, B, C), c.t, "∠OBC", 1e-9);
+    const boc = gAngle(B, O, C); near(boc, c.boc, "∠BOC", 1e-9);
+    const m = gUnit(gMid(B, C)), half = c.major ? 180 - boc / 2 : boc / 2, dir = c.major ? [-m[0], -m[1]] : m;
+    for (const k of [-0.6, 0, 0.4]) {
+      const A = gRot(dir, k * half);
+      assert.equal(gSide(A, B, C) === gSide(O, B, C), c.major, "A は指定の弧の上");
+      near(gAngle(B, A, C), c.bac, "∠BAC", 1e-9);
+    }
+  },
+  cyclicAngle(c) {
+    // 弧の長さ（中心角）を ∠A、∠B に合うように決めて単位円上に4点を置き、角を測る
+    const lo = Math.max(0, 2 * c.A + 2 * c.B - 360), hi = Math.min(2 * c.A, 2 * c.B);
+    for (const w of [0.25, 0.5, 0.75]) {
+      const s3 = lo + (hi - lo) * w, a2 = 2 * c.A - s3, a4 = 2 * c.B - s3, a1 = 360 - a2 - s3 - a4;
+      assert.ok([a1, a2, s3, a4].every((x) => x > 0), "四角形ができる");
+      const P = (t) => gRot([1, 0], t), A = P(0), B = P(a1), C = P(a1 + a2), D = P(a1 + a2 + s3), E = gAdd(C, gSub(C, B));
+      near(gAngle(B, A, D), c.A, "∠BAD", 1e-9); near(gAngle(A, B, C), c.B, "∠ABC", 1e-9);
+      near(gAngle(B, C, D), c.ans[0], "∠BCD", 1e-9); near(gAngle(A, D, C), c.ans[1], "∠ADC", 1e-9); near(gAngle(D, C, E), c.ans[2], "∠DCE", 1e-9);
+    }
+  },
+  tangentChord(c) {
+    // 単位円の A = (0, -1) の接線は y = -1。∠BAT = θ となる弦 AB、∠ABC = φ となる C を作図して測る
+    const O = [0, 0], A = [0, -1], T = [-1, -1], th = (c.T * Math.PI) / 180;
+    const w = [-Math.cos(th), Math.sin(th)], B = gAdd(A, [2 * Math.sin(th) * w[0], 2 * Math.sin(th) * w[1]]);
+    near(gDist(O, B), 1, "B は円周上"); near(gAngle(B, A, T), c.T, "∠BAT", 1e-9);
+    const Cs = [c.B, -c.B].map((t) => { const v = gRot(gUnit(gSub(A, B)), t), sB = -2 * (B[0] * v[0] + B[1] * v[1]); return sB > 1e-9 ? gAdd(B, [sB * v[0], sB * v[1]]) : null; })
+      .filter((C) => C && gSide(C, A, B) === -gSide(T, A, B));
+    assert.equal(Cs.length, 1, "C が T と反対側にただ1つ");
+    const C = Cs[0];
+    near(gDist(O, C), 1, "C は円周上"); near(gAngle(A, B, C), c.B, "∠ABC", 1e-9);
+    near(gAngle(A, C, B), c.ans[0], "∠ACB", 1e-9); near(gAngle(B, A, C), c.ans[1], "∠BAC", 1e-9);
+  },
+  tangentLength(c) {
+    // 接点は、円と「OP を直径とする円」の交点（直径に対する円周角が直角）
+    const O = [0, 0], P = [c.d, 0], X = gCircles(O, c.r, gMid(O, P), c.d / 2);
+    assert.equal(X.length, 2, "接線は2本");
+    const [A, B] = X;
+    near((A[0] - O[0]) * (A[0] - P[0]) + (A[1] - O[1]) * (A[1] - P[1]), 0, "OA ⊥ PA", 1e-9);
+    near(texEval(c.pa), gDist(P, A), "PA"); near(gDist(P, B), gDist(P, A), "PA = PB");
+    near(texEval(c.s), shoelace([P, A, O, B]), "四角形 PAOB の面積", 1e-6);
+  },
+  powerChords(c) {
+    // P を原点、A、B を x 軸上、C を別の向きに置き、3点を通る円と直線 PC の交点 D を求める
+    for (const t of [50, 75, 110]) {
+      const A = [c.a, 0], B = [-c.b, 0], u = gRot([1, 0], t), C = [c.c * u[0], c.c * u[1]], { O, R } = gCirc3(A, B, C);
+      const ts = gRayCircle(u, O, R), k = ts.findIndex((x) => Math.abs(x - c.c) < 1e-9);
+      assert.ok(k >= 0, "C は直線上の交点"); const tD = ts[1 - k];
+      assert.ok(tD < 0, "D は P について C と反対側（P は円の内部）");
+      near(texEval(c.pd), -tD, "PD", 1e-9); near(texEval(c.cd), c.c - tD, "CD", 1e-9);
+    }
+  },
+  powerSecant(c) {
+    // P を原点、A、B を x 軸上（同じ側）、C を別の向きに置き、3点を通る円から D と接点を作図する
+    for (const t of [35, 55, 70]) {
+      const P = [0, 0], A = [c.a, 0], B = [c.a + c.m, 0], u = gRot([1, 0], t), C = [c.c * u[0], c.c * u[1]], { O, R } = gCirc3(A, B, C);
+      const ts = gRayCircle(u, O, R), k = ts.findIndex((x) => Math.abs(x - c.c) < 1e-9);
+      assert.ok(k >= 0, "C は直線上の交点"); const tD = ts[1 - k];
+      assert.ok(tD > c.c, "PC < PD");
+      near(texEval(c.cd), tD - c.c, "CD", 1e-9);
+      const X = gCircles(O, R, gMid(P, O), gDist(P, O) / 2);
+      assert.equal(X.length, 2, "P は円の外");
+      near(texEval(c.pt), gDist(P, X[0]), "PT", 1e-9);
+    }
+  },
+  twoCircles(c) {
+    const O1 = [0, 0], O2 = [c.d, 0], X = gCircles(O1, c.r1, O2, c.r2), L = gCommonTangents(c.r1, c.r2, c.d);
+    let rel;
+    if (X.length === 2) rel = "2点で交わる";
+    else if (X.length === 1) rel = X[0][0] > 0 && X[0][0] < c.d ? "外接する" : "内接する";  // 接点が中心の間にあるか
+    else rel = gDist(O1, gAdd(O2, [c.r2, 0])) < c.r1 && gDist(O1, gAdd(O2, [-c.r2, 0])) < c.r1 ? "一方が他方の内部にある" : "互いに外部にある";
+    assert.equal(c.rel, rel, "位置関係"); assert.equal(c.n, L.length, "共通接線の本数");
+  },
+  commonTangent(c) {
+    const L = gCommonTangents(c.r1, c.r2, c.d), O1 = [0, 0], O2 = [c.d, 0];
+    assert.equal(L.length, 4, "離れた2円の共通接線は4本");
+    for (const { n, k } of L) {
+      const s1 = n[0] * O1[0] + n[1] * O1[1] - k, s2 = n[0] * O2[0] + n[1] * O2[1] - k;
+      const X1 = [O1[0] - s1 * n[0], O1[1] - s1 * n[1]], X2 = [O2[0] - s2 * n[0], O2[1] - s2 * n[1]];  // 中心から接線に下ろした垂線の足
+      near(texEval(Math.sign(s1) === Math.sign(s2) ? c.ex : c.inn), gDist(X1, X2), Math.sign(s1) === Math.sign(s2) ? "共通外接線" : "共通内接線", 1e-9);
+    }
+  },
+  circleProof(c) {
+    // 証明する性質を、いろいろな円・点の位置で数値として確かめる
+    for (let i = 1; i <= 30; i++) {
+      const R = 1 + (i % 5), O = [i % 3, -(i % 4)], P = (t) => gAdd(O, gRot([R, 0], t));
+      if (c.v === "chords") {
+        const A = P(10 + i), B = P(200 + 3 * i), C = P(100 + 2 * i), D = P(290 - i), X = gIntersect(A, gSub(B, A), C, gSub(D, C));
+        near(gDist(X, A) * gDist(X, B), gDist(X, C) * gDist(X, D), "PA·PB = PC·PD", 1e-9);
+      } else {
+        const A = P(-90), B = P(-90 + 20 + 4 * i), C = P(-90 + 150 + 3 * i), T = gAdd(A, gRot(gSub(O, A), gSide(C, A, B) > 0 ? -90 : 90));
+        assert.equal(gSide(T, A, B), -gSide(C, A, B), "T は C と反対側");
+        near(gAngle(B, A, T), gAngle(A, C, B), "∠BAT = ∠ACB", 1e-9);
       }
     }
   },

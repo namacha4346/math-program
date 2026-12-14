@@ -238,6 +238,20 @@
   "b_max": 65
  },
  {
+  "theme_id": "mA-1-set-circle",
+  "unit": "mA-1",
+  "unit_name": "数学Ａ 図形の性質",
+  "theme": "円の性質",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 7,
+  "whys": 0,
+  "fillable": 8,
+  "settings": "3000以上",
+  "b_min": 37,
+  "b_max": 65
+ },
+ {
   "theme_id": "mA-2-set-perm",
   "unit": "mA-2",
   "unit_name": "数学Ａ 場合の数と確率",
