@@ -71,7 +71,7 @@ const triTheme = {
           question: `$${T("ABC")}$ において、$${M("AB")} = ${c}$、$${M("BC")} = ${a}$、$${M("CA")} = ${b}$ とする。$\\angle ${M("A")}$ の二等分線と辺 $${M("BC")}$ の交点を $${M("D")}$ とするとき、線分 $${M("BD")}$、$${M("DC")}$ の長さを求めよ。`,
           answer: `$${M("BD")} = ${dec(bd)}$、$${M("DC")} = ${dec(dc)}$`,
           steps: [
-            { text: "角の二等分線は、向かい合う辺を、角をはさむ2辺の比に分ける。", math: `${M("BD")} : ${M("DC")} = ${M("AB")} : ${M("AC")} = ⟦${c}⟧ : ⟦${b}⟧` },
+            { text: "角の二等分線は、向かい合う辺を、角をはさむ2辺の比に分ける。", math: `${M("BD")} : ${M("DC")} = ${M("AB")} : ${M("AC")}  = ${c} : ${b}` },
             { text: `$${M("BC")} = ${a}$ を $${c} : ${b}$ に分けるので`, math: `${M("BD")} = ${a} \\times \\frac{${c}}{${b + c}} = ⟦${dec(bd)}⟧,\\quad ${M("DC")} = ${a} \\times \\frac{${b}}{${b + c}} = ⟦${dec(dc)}⟧` },
           ],
           mistake: {
@@ -178,7 +178,7 @@ const triTheme = {
           steps: [
             { text: "チェバの定理より", math: `\\frac{${M("BD")}}{${M("DC")}} \\cdot \\frac{${M("CE")}}{${M("EA")}} \\cdot \\frac{${M("AF")}}{${M("FB")}} = 1` },
             { text: "値を代入すると", math: `\\frac{${p}}{${q}} \\cdot \\frac{${u}}{${v}} \\cdot \\frac{${M("AF")}}{${M("FB")}} = 1` },
-            { text: "よって", math: `\\frac{${M("AF")}}{${M("FB")}} = \\frac{${q * v}}{${p * u}},\\quad ${M("AF")} : ${M("FB")} = ${bl}` },
+            { text: "よって", math: `${M("AF")} : ${M("FB")} = ${bl}` },
           ],
           mistake: {
             claim: "2つの比をそのまま掛けたものを答えたもの",
@@ -199,7 +199,7 @@ const triTheme = {
           steps: [
             { text: `$${T("ADC")}$ と直線 $${M("BE")}$ にメネラウスの定理を使う（直線は辺 $${M("AD")}$ と $${M("P")}$、辺 $${M("DC")}$ の延長と $${M("B")}$、辺 $${M("CA")}$ と $${M("E")}$ で交わる）。`, math: `\\frac{${M("AP")}}{${M("PD")}} \\cdot \\frac{${M("DB")}}{${M("BC")}} \\cdot \\frac{${M("CE")}}{${M("EA")}} = 1` },
             { text: `$${M("DB")} : ${M("BC")} = ${p} : ${p + q}$、$${M("CE")} : ${M("EA")} = ${u} : ${v}$ なので`, math: `\\frac{${M("AP")}}{${M("PD")}} \\cdot \\frac{${p}}{${p + q}} \\cdot \\frac{${u}}{${v}} = 1` },
-            { text: "よって", math: `\\frac{${M("AP")}}{${M("PD")}} = \\frac{${(p + q) * v}}{${p * u}},\\quad ${M("AP")} : ${M("PD")} = ${bl}` },
+            { text: "よって", math: `${M("AP")} : ${M("PD")} = ${bl}` },
           ],
           mistake: {
             claim: `$\\frac{${M("DB")}}{${M("BC")}}$ のところに $\\frac{${M("BD")}}{${M("DC")}}$ を使ったもの`,
@@ -254,7 +254,7 @@ const triTheme = {
           steps: [
             { text: `$${T("OAB")}$ と $${T("OCA")}$ は辺 $${M("OA")}$ が共通なので、面積の比は $${M("B")}$、$${M("C")}$ から直線 $${M("AD")}$ までの距離の比、つまり $${M("BD")} : ${M("DC")}$ に等しい。`, math: `\\frac{${M("BD")}}{${M("DC")}} = \\frac{${T("OAB")}}{${T("OCA")}}` },
             { text: "同じように", math: `\\frac{${M("CE")}}{${M("EA")}} = \\frac{${T("OBC")}}{${T("OAB")}},\\quad \\frac{${M("AF")}}{${M("FB")}} = \\frac{${T("OCA")}}{${T("OBC")}}` },
-            { text: "3つの式を掛けると、分母と分子がすべて約分されて", math: `\\frac{${M("BD")}}{${M("DC")}} \\cdot \\frac{${M("CE")}}{${M("EA")}} \\cdot \\frac{${M("AF")}}{${M("FB")}} = \\frac{${T("OAB")}}{${T("OCA")}} \\cdot \\frac{${T("OBC")}}{${T("OAB")}} \\cdot \\frac{${T("OCA")}}{${T("OBC")}} = ⟦1⟧` },
+            { text: "3つの式を掛けると、分母と分子がすべて約分されて", math: `\\frac{${M("BD")}}{${M("DC")}} \\cdot \\frac{${M("CE")}}{${M("EA")}} \\cdot \\frac{${M("AF")}}{${M("FB")}} = \\frac{${T("OAB")}}{${T("OCA")}} \\cdot \\frac{${T("OBC")}}{${T("OAB")}} \\cdot \\frac{${T("OCA")}}{${T("OBC")}} = 1` },
             { text: "よって成り立つ。（証明終）" },
           ],
           rubric: [

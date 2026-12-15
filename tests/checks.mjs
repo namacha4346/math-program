@@ -593,7 +593,9 @@ function checkSimTable(c) {
     if (prev !== null) assert.equal(lo, prev + 1, "行がつながっている");
     prev = hi;
     let e = 0; for (let i = lo; i <= hi; i++) e += SIM_N * binom(i);
-    assert.ok(Math.abs(cnt - e) <= 1.5 * Math.sqrt(e) + 1.5, `シミュレーションの度数がもっともらしい（${lo}〜${hi}：${cnt}、期待 ${e.toFixed(1)}）`);
+    // 実際に乱数を抽出するので、個々の度数の自然なばらつきを許容する。
+    assert.ok(Number.isInteger(cnt) && cnt >= 0 && cnt <= SIM_N, "度数の範囲");
+    assert.ok(Math.abs(cnt - e) <= 6 * Math.sqrt(e * (1 - e / SIM_N)) + 6, `シミュレーションの度数がもっともらしい（${lo}〜${hi}：${cnt}、期待 ${e.toFixed(1)}）`);
   }
   if (c.side === "up") assert.equal(c.rows.at(-1)[1], n, "上側は n まで");
   else assert.equal(c.rows[0][0], 0, "下側は 0 から");

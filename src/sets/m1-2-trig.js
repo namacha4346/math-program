@@ -74,7 +74,7 @@ const IDS = [
     steps: [
       { text: `$\\tan ${T} = ⟦\\frac{\\sin ${T}}{\\cos ${T}}⟧$ として通分する。`, math: `\\frac{\\cos ${T}}{1 + \\sin ${T}} + \\frac{\\sin ${T}}{\\cos ${T}} = \\frac{\\cos^2 ${T} + \\sin ${T} + \\sin^2 ${T}}{(1 + \\sin ${T}) \\cos ${T}}` },
       { text: `$\\sin^2 ${T} + \\cos^2 ${T} = ⟦1⟧$ より、分子は $1 + \\sin ${T}$ になり、分母の $1 + \\sin ${T}$ と約分できる。` },
-      { text: `よって 左辺 $= ⟦\\frac{1}{\\cos ${T}}⟧ =$ 右辺 となり、等式が成り立つ。（証明終）` },
+      { text: `よって 左辺 $= \\frac{1}{\\cos ${T}} =$ 右辺 となり、等式が成り立つ。（証明終）` },
     ],
     rubric: [
       { pts: 3, text: "$\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$ に直して通分している" },
@@ -88,7 +88,7 @@ const IDS = [
     steps: [
       { text: "それぞれ展開する。", math: `(\\sin ${T} + \\cos ${T})^2 = \\sin^2 ${T} + ⟦2 \\sin ${T} \\cos ${T}⟧ + \\cos^2 ${T}` },
       { text: `同様に $(\\sin ${T} - \\cos ${T})^2 = \\sin^2 ${T} - 2 \\sin ${T} \\cos ${T} + \\cos^2 ${T}$。足すと $\\sin ${T} \\cos ${T}$ の項が消える。`, math: `\\text{左辺} = ⟦2(\\sin^2 ${T} + \\cos^2 ${T})⟧` },
-      { text: `$\\sin^2 ${T} + \\cos^2 ${T} = 1$ より 左辺 $= ⟦2⟧ =$ 右辺。（証明終）` },
+      { text: `$\\sin^2 ${T} + \\cos^2 ${T} = 1$ より 左辺 $= 2 =$ 右辺。（証明終）` },
     ],
     rubric: [
       { pts: 4, text: "2つの式を正しく展開している" },
@@ -116,7 +116,7 @@ const IDS = [
 const EXPRS = {
   one: [
     { tex: (b) => `\\sin^2 ${deg(b)} + \\sin^2 ${deg(90 - b)}`, terms: (b) => [[1, [["sin", b, 2]]], [1, [["sin", 90 - b, 2]]]],
-      why: (b) => `$\\sin ${deg(90 - b)} = \\cos ${deg(b)}$ より $\\sin^2 ${deg(b)} + \\cos^2 ${deg(b)} = ⟦1⟧$` },
+      why: (b) => `$\\sin ${deg(90 - b)} = \\cos ${deg(b)}$ より $⟦\\sin^2 ${deg(b)} + \\cos^2 ${deg(b)}⟧ = 1$` },
     { tex: (b) => `\\tan ${deg(b)} \\tan ${deg(90 - b)}`, terms: (b) => [[1, [["tan", b, 1], ["tan", 90 - b, 1]]]],
       why: (b) => `$\\tan ${deg(90 - b)} = ⟦\\frac{1}{\\tan ${deg(b)}}⟧$ より、積は $1$` },
   ],
@@ -154,6 +154,7 @@ const trigTheme = {
       sum, dsum, id: r.int(0, IDS.length - 1),
     };
   },
+  proofContexts: (ctx) => IDS.map((_, id) => ({ ...ctx, id })),
   intro: () => `三角比について、次の問いに答えよ。ただし、角 $${T}$ は特に断りがなければ ${RANGE} の範囲とする。`,
   items: [
     {
@@ -195,7 +196,8 @@ const trigTheme = {
       make({ beta: b, one, zero, c1, c2 }) {
         const E1 = EXPRS.one[one], E2 = EXPRS.zero[zero];
         const sign = c2 < 0 ? "-" : "+";
-        const tex = `${scaled(c1, E1.tex(b))} ${sign} ${scaled(Math.abs(c2), E2.tex(b))}`;
+        const second = c2 === -1 ? `\\left(${E2.tex(b)}\\right)` : scaled(Math.abs(c2), E2.tex(b));
+        const tex = `${scaled(c1, E1.tex(b))} ${sign} ${second}`;
         const terms = [...E1.terms(b).map(([k, f]) => [k * c1, f]), ...E2.terms(b).map(([k, f]) => [k * c2, f])];
         return {
           question: `次の式の値を求めよ。$\\displaystyle ${tex}$`,
@@ -203,7 +205,7 @@ const trigTheme = {
           steps: [
             { text: `前の部分：${E1.why(b)}。` },
             { text: `後の部分：${E2.why(b)}。` },
-            { text: `よって、式の値は $${c1} \\times 1 ${sign} ${Math.abs(c2)} \\times 0 = ⟦${c1}⟧$。` },
+            { text: `よって、式の値は $${c1} \\times 1 ${sign} ${Math.abs(c2)} \\times 0 = ${c1}$。` },
           ],
           check: { type: "trigExpr", terms, value: c1 },
         };
@@ -219,7 +221,7 @@ const trigTheme = {
         const steps = fn === "tan"
           ? [
             { text: `単位円で考える。$\\tan ${T}$ は、角 $${T}$ の動径（またはその延長）と直線 $x = 1$ の交点の $y$ 座標に等しい。` },
-            { text: `点 $(1,\\ ${v})$ と原点を結ぶ直線が $x$ 軸の正の向きとなす角を、$${deg(0)} \\leqq ${T} \\leqq ${deg(180)}$ の範囲で探すと $${T} = ⟦${deg(eqA)}⟧$。` },
+            { text: `点 $(1,\\ ${v})$ と原点を結ぶ直線のうち、原点から上半平面に向かう半直線が $x$ 軸の正の向きとなす角を、$${deg(0)} \\leqq ${T} \\leqq ${deg(180)}$ の範囲で探すと $${T} = ⟦${deg(eqA)}⟧$。` },
             { text: `$${T} = ${deg(90)}$ では $\\tan ${T}$ は定義されず、ほかに条件を満たす角はない。よって ${ans}。` },
           ]
           : [
@@ -268,6 +270,7 @@ const trigTheme = {
             point: `$${deg(90)} < ${T} < ${deg(180)}$ では $\\cos ${T} < 0$、$\\tan ${T} < 0$ である。$\\cos^2 ${T} = ${c2.tex()}$ から負の方を選ぶ必要がある。`,
           },
           why: {
+            useAnswerAsSteps: true,
             question: `$${deg(90)} < ${T} < ${deg(180)}$ のとき $\\cos ${T} < 0$ となる理由を、単位円を用いて説明せよ。`,
             answer: `$\\cos ${T}$ は、原点を中心とする半径 $1$ の円周上で、$x$ 軸の正の向きから角 $${T}$ だけ回った点の $x$ 座標である。$${deg(90)} < ${T} < ${deg(180)}$ のときこの点は第2象限（$y$ 軸より左側）にあるので、$x$ 座標は負、つまり $\\cos ${T} < 0$ となる。`,
             rubric: [
@@ -328,6 +331,8 @@ const trigTheme = {
         const I = IDS[id];
         return {
           kind: "proof",
+          similarKey: id,
+          numericVariation: false,
           question: `$${deg(0)} < ${T} < ${deg(90)}$ のとき、次の等式が成り立つことを証明せよ。$\\displaystyle ${I.lhs} = ${I.rhs}$`,
           answer: "（証明は解説を参照）",
           steps: I.steps,
@@ -351,7 +356,7 @@ const trigTheme = {
             { text: `条件の式を2乗して $\\sin^2 ${T} + \\cos^2 ${T} = 1$ を使うと`, math: `1 + 2 \\sin ${T} \\cos ${T} = ${t.mul(t).tex()}, \\qquad \\sin ${T} \\cos ${T} = ⟦${sc.tex()}⟧` },
             { text: `$\\sin ${T} \\cos ${T} < 0$ で、${RANGE} では $\\sin ${T} \\geqq 0$ なので、$\\sin ${T} > 0$、$\\cos ${T} < 0$。よって $\\sin ${T} - \\cos ${T} ⟦>⟧ 0$。` },
             { text: "差の2乗を求める。", math: `(\\sin ${T} - \\cos ${T})^2 = 1 - 2 \\sin ${T} \\cos ${T} = ⟦${d2.tex()}⟧` },
-            { text: `$\\sin ${T} - \\cos ${T} > 0$ より $\\sin ${T} - \\cos ${T} = ⟦${d.tex()}⟧$。` },
+            { text: `$\\sin ${T} - \\cos ${T} ⟦>⟧ 0$ より $\\sin ${T} - \\cos ${T} = ⟦${d.tex()}⟧$。` },
           ],
           mistake: {
             claim: `$(\\sin ${T} - \\cos ${T})^2 = ${d2.tex()}$ なので、$\\sin ${T} - \\cos ${T} = \\pm ${d.tex()}$ の両方`,
@@ -359,6 +364,7 @@ const trigTheme = {
             point: `$\\sin ${T} \\cos ${T} = ${sc.tex()} < 0$ と $\\sin ${T} \\geqq 0$ から $\\cos ${T} < 0$ がわかり、$\\sin ${T} - \\cos ${T} > 0$ と符号が決まる。`,
           },
           why: {
+            useAnswerAsSteps: true,
             question: `${RANGE} で $\\sin ${T} + \\cos ${T} = ${t.tex()}$ のとき、$\\sin ${T} - \\cos ${T} > 0$ と言える理由を説明せよ。`,
             answer: `条件の式を2乗すると $1 + 2\\sin ${T} \\cos ${T} = ${t.mul(t).tex()}$ より $\\sin ${T} \\cos ${T} = ${sc.tex()} < 0$。${RANGE} では $\\sin ${T} \\geqq 0$ で、積が負なので $\\sin ${T} > 0$、$\\cos ${T} < 0$。したがって $\\sin ${T} - \\cos ${T}$ は正の数から負の数を引いたものなので正である。`,
             rubric: [

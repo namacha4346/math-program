@@ -177,7 +177,7 @@ const statsTheme = {
             { text: "各値から平均値を引いた偏差は", math: list(dev) },
             { text: "偏差の2乗の和は", math: `${sq.join(" + ")} = ⟦${sum(sq)}⟧` },
             { text: `分散は偏差の2乗の ⟦平均値⟧ なので、${n} で割って`, math: `\\frac{${sum(sq)}}{${n}} = ⟦${v}⟧` },
-            { text: "標準偏差は分散の正の平方根なので", math: sd === `\\sqrt{${v}}` ? `s = ⟦${sd}⟧` : `\\sqrt{${v}} = ⟦${sd}⟧` },
+            { text: "標準偏差は分散の平方根なので", math: sd === `\\sqrt{${v}}` ? `s = ⟦${sd}⟧` : `\\sqrt{${v}} = ⟦${sd}⟧` },
           ],
           mistake: {
             claim: `偏差の2乗の和を、データの個数より1少ない ${n - 1} で割ったもの`,
@@ -223,7 +223,7 @@ const statsTheme = {
             { text: `分散は $s_y^2 = a^2 s_x^2$（$b$ は分散に影響しない）なので`, math: `s_y^2 = ${a < 0 ? `(${a})` : a}^2 \\times ${v} = ⟦${vy}⟧` },
             { text: `標準偏差は $s_y = |a| s_x$ で、$s_x = \\sqrt{${v}}${sdx === `\\sqrt{${v}}` ? "" : ` = ${sdx}`}$ なので`, math: `s_y = ${Math.abs(a)} \\times ${sdx} = ⟦${sdy}⟧` },
           ],
-          mistake: {
+          mistake: a * v + b === vy ? undefined : {
             claim: `分散も平均値と同じように $${a}s_x^2 ${b < 0 ? "-" : "+"} ${Math.abs(b)}$ としたもの`,
             wrong: `分散 $${a * v + b}$`,
             point: `分散は偏差の2乗の平均値。偏差は $a$ 倍になり、$b$ は打ち消されるので、分散は $a^2$ 倍になって $${vy}$。`,
@@ -246,14 +246,15 @@ const statsTheme = {
       make({ d6 }) {
         const { s, q1, q3 } = quart(d6), iqr = q3.sub(q1), lo = q1.sub(iqr.mul(new Q(3, 2))), hi = q3.add(iqr.mul(new Q(3, 2)));
         const out = sorted(d6.filter((x) => !lo.lt(x) || !hi.gt(x)));
+        const outText = [...new Set(out)].map(x => `${x} 人の日が ${out.filter(y => y === x).length} 日`).join("、");
         return {
-          question: `次のデータは、ある店の ${d6.length} 日間の来客数（単位：人）である。$(Q_1 - 1.5 \\times \\text{四分位範囲})$ 以下、または $(Q_3 + 1.5 \\times \\text{四分位範囲})$ 以上の値を外れ値とするとき、外れ値をすべて求めよ。$${list(d6)}$`,
-          answer: `$${list(out)}$`,
+          question: `次のデータは、ある店の ${d6.length} 日間の来客数（単位：人）である。$(Q_1 - 1.5 \\times \\text{四分位範囲})$ 以下、または $(Q_3 + 1.5 \\times \\text{四分位範囲})$ 以上の値を外れ値とするとき、外れ値に当たる来客数と、それぞれの日数を求めよ。$${list(d6)}$`,
+          answer: outText,
           steps: [
             { text: "小さい順に並べると", math: list(s) },
             { text: "四分位数と四分位範囲は", math: `Q_1 = ⟦${dec(q1)}⟧,\\quad Q_3 = ⟦${dec(q3)}⟧,\\quad Q_3 - Q_1 = ${dec(iqr)}` },
             { text: "外れ値の境目は", math: `Q_1 - 1.5 \\times ${dec(iqr)} = ⟦${dec(lo)}⟧,\\quad Q_3 + 1.5 \\times ${dec(iqr)} = ⟦${dec(hi)}⟧` },
-            { text: `$${dec(lo)}$ 以下、または $${dec(hi)}$ 以上の値を探すと、外れ値は $${list(out)}$。` },
+            { text: `$${dec(lo)}$ 以下、または $${dec(hi)}$ 以上の値を探すと、外れ値は ${outText}。` },
           ],
           check: { type: "outlier", data: d6, out },
         };
@@ -336,7 +337,7 @@ const statsTheme = {
             { text: "$y$ の平均値は", math: "\\overline{y} = \\frac{1}{n}\\{(ax_1 + b) + \\cdots + (ax_n + b)\\} = a\\overline{x} + b" },
             { text: "よって $y$ の偏差は、$b$ が打ち消されて", math: "y_k - \\overline{y} = (ax_k + b) - (a\\overline{x} + b) = ⟦a(x_k - \\overline{x})⟧" },
             { text: "$y$ の分散は偏差の2乗の平均値なので", math: "s_y^2 = \\frac{1}{n}\\{a^2(x_1 - \\overline{x})^2 + \\cdots + a^2(x_n - \\overline{x})^2\\} = ⟦a^2 s_x^2⟧" },
-            { text: "$s_y \\geqq 0$、$s_x \\geqq 0$ なので、両辺の正の平方根をとって $s_y = \\sqrt{a^2} s_x = |a| s_x$。（証明終）" },
+            { text: "$s_y \\geqq 0$、$s_x \\geqq 0$ なので、両辺の平方根をとって $s_y = \\sqrt{a^2} s_x = |a| s_x$。（証明終）" },
           ],
           rubric: [
             { pts: 3, text: "$\\overline{y} = a\\overline{x} + b$ を示している" },

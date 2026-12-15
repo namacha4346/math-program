@@ -197,7 +197,7 @@ const linIneqTheme = {
           answer: `${ints.length} 個、和は $${sum}$`,
           steps: [
             { text: `上の不等式を解くと $x ${T[op1]} ${lo.tex()}$、下の不等式を解くと $x ${T[op2]} ${hi.tex()}$ なので、共通部分は`, math: `⟦${range}⟧` },
-            { text: `${[lo, hi].filter((v) => !v.isInt()).map((v) => `$${v.tex()} = ${v.valueOf().toFixed(2)}$…`).join("、")}のように分数は小数で見当をつけ、端の値が範囲に入るかに注意して整数を書き出すと`, math: `x = ${ints.join(",\\ ")}` },
+            { text: `${[lo, hi].filter((v) => !v.isInt()).map((v) => `$${v.tex()} \\approx ${v.valueOf().toFixed(2)}$`).join("、")}のように分数は小数で見当をつけ、端の値が範囲に入るかに注意して整数を書き出すと`, math: `x = ${ints.join(",\\ ")}` },
             { text: `よって個数は ⟦${ints.length}⟧ 個、和は ⟦${sum}⟧。` },
           ],
           check: { type: "intSolutions", ineqs: [e1, e2], count: ints.length, sum },
@@ -215,7 +215,7 @@ const linIneqTheme = {
             steps: [
               { text: `${A1}を $x$ 個買うとすると、${B1}は $${n} - x$ 個。代金の合計が ${M} 円以下なので`, math: `⟦${p}x + ${q}(${n} - x) \\leqq ${M}⟧` },
               { text: "かっこをはずして整理すると", math: `${p - q}x \\leqq ${M - q * n}` },
-              { text: `両辺を ${p - q} で割ると $x \\leqq ${new Q(M - q * n, p - q).tex()}${new Q(M - q * n, p - q).isInt() ? "" : ` = ${((M - q * n) / (p - q)).toFixed(2)}\\cdots`}$ なので、これを満たす最大の整数は`, math: `x = ⟦${mx}⟧` },
+              { text: `両辺を ${p - q} で割ると $x \\leqq ${new Q(M - q * n, p - q).tex()}${new Q(M - q * n, p - q).isInt() ? "" : ` \\approx ${((M - q * n) / (p - q)).toFixed(2)}`}$ なので、これを満たす最大の整数は`, math: `x = ⟦${mx}⟧` },
             ],
             check: { type: "wordMax", scene: "shop", p, q, n, M, want: mx },
           };
@@ -228,7 +228,7 @@ const linIneqTheme = {
             steps: [
               { text: "通話時間を $x$ 分とすると、B のほうが安くなる条件は", math: `⟦${f2} + ${u2}x < ${f1} + ${u1}x⟧` },
               { text: "移項して整理すると", math: `${f2 - f1} < ${u1 - u2}x` },
-              { text: `よって $x > ${new Q(f2 - f1, u1 - u2).tex()} = ${((f2 - f1) / (u1 - u2)).toFixed(2)}\\cdots$。これを満たす最小の整数は ⟦${t}⟧ なので、⟦${t}⟧ 分以上。` },
+              { text: `よって $x > ${new Q(f2 - f1, u1 - u2).tex()} \\approx ${((f2 - f1) / (u1 - u2)).toFixed(2)}$。これを満たす最小の整数は ⟦${t}⟧ なので、⟦${t}⟧ 分以上。` },
             ],
             mistake: {
               claim: `$x > ${((f2 - f1) / (u1 - u2)).toFixed(2)}$… の小数を切り捨てて ${t - 1} 分以上としたもの`,
@@ -244,7 +244,7 @@ const linIneqTheme = {
           answer: `${t} 人以上（${N - 1} 人以下）`,
           steps: [
             { text: `グループの人数を $x$ 人（$x < ${N}$）とすると、団体料金は $${q} \\times ${N} = ⟦${q * N}⟧$ 円。団体料金のほうが安くなる条件は`, math: `⟦${p}x > ${q * N}⟧` },
-            { text: `両辺を ${p} で割ると $x > ${new Q(q * N, p).tex()} = ${((q * N) / p).toFixed(2)}\\cdots$。これを満たす最小の整数は ⟦${t}⟧。` },
+            { text: `両辺を ${p} で割ると $x > ${new Q(q * N, p).tex()} \\approx ${((q * N) / p).toFixed(2)}$。これを満たす最小の整数は ⟦${t}⟧。` },
             { text: `$x < ${N}$ とあわせて、${t} 人以上 ${N - 1} 人以下のとき。` },
           ],
           check: { type: "wordMax", scene: "group", N, p, q, want: t },

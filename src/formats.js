@@ -156,6 +156,7 @@ export function applyFormat(sub, fmt, r, variant) {
         question: strip(sub.why.question),
         answer: strip(sub.why.answer),
         rubric: sub.why.rubric,
+        steps: sub.why.useAnswerAsSteps ? [{ text: strip(sub.why.answer) }] : base.steps,
       };
     }
     return {

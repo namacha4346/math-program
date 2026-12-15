@@ -132,8 +132,8 @@ const corrTheme = {
             { text: "平均値は", math: `\\overline{x} = \\frac{${sum(d1.map((p) => p[0]))}}{6} = ⟦${s.mx.n}⟧,\\quad \\overline{y} = \\frac{${sum(d1.map((p) => p[1]))}}{6} = ⟦${s.my.n}⟧` },
             { text: "各組の偏差 $(x - \\overline{x},\\ y - \\overline{y})$ は", math: s.dx.map((d, i) => `(${d.n}, ${s.dy[i].n})`).join(",\\ ") },
             { text: "偏差の積は", math: pr.join(",\\ ") },
-            { text: `正の組が ⟦${pos}⟧ 組、負の組が ⟦${neg}⟧ 組。`, math: `\\text{正：}${pos}\\text{ 組},\\quad \\text{負：}${neg}\\text{ 組}` },
-            { text: `偏差の積が${s.sxy.n > 0 ? "正" : "負"}の組が多い（点が${s.sxy.n > 0 ? "右上と左下" : "左上と右下"}に多く集まる）ので、⟦${lb}⟧ があると考えられる。` },
+            { text: `正の組が ⟦${pos}⟧ 組、負の組が ⟦${neg}⟧ 組。` },
+            { text: `偏差の積の和は ${sum(pr)}。共分散はこの和をデータの組数で割った値なので、⟦${lb}⟧ がある。` },
           ],
           check: { type: "devSign", pairs: d1, mx: `${s.mx.n}`, my: `${s.my.n}`, pos, neg, label: s.sxy.n > 0 ? "正" : "負" },
         };
@@ -257,11 +257,11 @@ const corrTheme = {
     },
     {
       id: "outlier-corr", name: "外れ値と相関係数", b: 57,
-      make({ s7, o7 }) {
+      make({ o7 }) {
         const { P, ex } = o7, P6 = [...P, ex], s = stats(P), t = stats(P6);
         const f0 = rForm(s.sxy.n, s.sxx.n, s.syy.n), f1 = rForm(t.sxy.n, t.sxx.n, t.syy.n);
         return {
-          question: `${intro(5, s7)}次の 5 組のデータがある。$${pairList(P)}$ このデータの相関係数 $r_1$ を求めよ。また、このデータに外れ値 $(${ex[0]}, ${ex[1]})$ を加えた 6 組のデータの相関係数 $r_2$ を求めよ。`,
+          question: `変量 $x$、$y$ について次の 5 組のデータがある。$${pairList(P)}$ このデータの相関係数 $r_1$ を求めよ。また、このデータに外れ値 $(${ex[0]}, ${ex[1]})$ を加えた 6 組のデータの相関係数 $r_2$ を求めよ。`,
           answer: `$r_1 = ${f0.tex}$、$r_2 = ${f1.tex}$`,
           steps: [
             { text: "5 組の平均値は", math: `\\overline{x} = ⟦${s.mx.n}⟧,\\quad \\overline{y} = ⟦${s.my.n}⟧` },
@@ -323,7 +323,7 @@ const corrTheme = {
         };
         return {
           kind: "proof",
-          question: "2つの変量 $x$、$y$ のデータ $(x_1, y_1), \\cdots, (x_n, y_n)$ の相関係数を $r_{xy}$ とする。正の定数 $a$、$c$ と定数 $b$、$d$ を用いて $u_k = ax_k + b$、$v_k = cy_k + d$（$k = 1, 2, \\cdots, n$）とするとき、$u$ と $v$ の相関係数 $r_{uv}$ は $r_{xy}$ に等しいことを証明せよ。",
+          question: "2つの変量 $x$、$y$ のデータ $(x_1, y_1), \\cdots, (x_n, y_n)$ の標準偏差はともに正であり、相関係数を $r_{xy}$ とする。正の定数 $a$、$c$ と定数 $b$、$d$ を用いて $u_k = ax_k + b$、$v_k = cy_k + d$（$k = 1, 2, \\cdots, n$）とするとき、$u$ と $v$ の相関係数 $r_{uv}$ は $r_{xy}$ に等しいことを証明せよ。",
           answer: "（証明は解説を参照）",
           steps: [
             { text: "平均値は $\\overline{u} = a\\overline{x} + b$、$\\overline{v} = c\\overline{y} + d$ なので、偏差は", math: "u_k - \\overline{u} = a(x_k - \\overline{x}),\\quad v_k - \\overline{v} = c(y_k - \\overline{y})" },

@@ -170,12 +170,12 @@ const circleTheme = {
       make({ ch }) {
         const [a, b, c] = ch, pd = new Q(a * b, c), cd = pd.add(c);
         return {
-          question: `円の2つの弦 $${M("AB")}$、$${M("CD")}$ が点 $${M("P")}$ で交わっている。$${M("PA")} = ${a}$、$${M("PB")} = ${b}$、$${M("PC")} = ${c}$ のとき、$${M("PD")}$ と弦 $${M("CD")}$ の長さを求めよ。`,
+          question: `円の2つの弦 $${M("AB")}$、$${M("CD")}$ が円の内部の点 $${M("P")}$ で交わっている。$${M("PA")} = ${a}$、$${M("PB")} = ${b}$、$${M("PC")} = ${c}$ のとき、$${M("PD")}$ と弦 $${M("CD")}$ の長さを求めよ。`,
           answer: `$${M("PD")} = ${dec(pd)}$、$${M("CD")} = ${dec(cd)}$`,
           steps: [
             { text: "方べきの定理より", math: `${M("PA")} \\cdot ${M("PB")} = ${M("PC")} \\cdot ${M("PD")}` },
             { text: "値を代入すると", math: `${a} \\times ${b} = ${c} \\times ${M("PD")},\\quad ${M("PD")} = ⟦${dec(pd)}⟧` },
-            { text: `$${M("P")}$ は弦 $${M("CD")}$ 上にあるので`, math: `${M("CD")} = ${c} + ${dec(pd)} = ⟦${dec(cd)}⟧` },
+            { text: `$${M("P")}$ は弦 $${M("CD")}$ 上にあるので`, math: `${M("CD")} = ${c} + ${M("PD")} = ⟦${dec(cd)}⟧` },
           ],
           mistake: {
             claim: `$${M("PA")} : ${M("PB")} = ${M("PC")} : ${M("PD")}$ としたもの`,
@@ -218,7 +218,7 @@ const circleTheme = {
           steps: [
             { text: "半径の和と差を求める。", math: `r + r' = ${r1} + ${r2} = ${sum},\\quad r - r' = ${r1} - ${r2} = ${dif}` },
             { text: `中心間の距離 $d = ${d}$ と比べると $${cmp}$ なので、2つの円は${R.name}。` },
-            { text: "共通接線の本数は、外部にある 4 本、外接 3 本、2点で交わる 2 本、内接 1 本、内部にある 0 本なので", math: `⟦${R.n}⟧ \\text{ 本}` },
+            { text: "円が離れている場合の4本を基準に、接する場合は重なる接線、交わる場合は引けなくなる内側の接線を考えると、共通接線は", math: `⟦${R.n}⟧ \\text{ 本}` },
           ],
           check: { type: "twoCircles", r1, r2, d, rel: R.name, n: R.n },
         };
@@ -249,7 +249,7 @@ const circleTheme = {
       make({ pf }) {
         if (pf.v === "chords") return {
           kind: "proof",
-          question: `円の2つの弦 $${M("AB")}$、$${M("CD")}$ が点 $${M("P")}$ で交わるとき、$${M("PA")} \\cdot ${M("PB")} = ${M("PC")} \\cdot ${M("PD")}$ が成り立つことを証明せよ（方べきの定理）。`,
+          question: `円の2つの弦 $${M("AB")}$、$${M("CD")}$ が円の内部の点 $${M("P")}$ で交わるとき、$${M("PA")} \\cdot ${M("PB")} = ${M("PC")} \\cdot ${M("PD")}$ が成り立つことを証明せよ（方べきの定理）。`,
           answer: "（証明は解説を参照）",
           steps: [
             { text: `$${T("PAC")}$ と $${T("PDB")}$ において、弧 $${M("BC")}$ に対する円周角は等しいので`, math: `\\angle ${M("PAC")} = ⟦\\angle ${M("PDB")}⟧` },

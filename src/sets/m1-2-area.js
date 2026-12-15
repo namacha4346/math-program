@@ -27,7 +27,7 @@ const FORMULAS = [
     steps: [
       { text: "内接円の中心（内心）を I とする。I から3辺 BC、CA、AB までの距離は、どれも内接円の半径 $r$ に等しい。" },
       { text: "△ABC は、I を頂点とする3つの三角形 △IBC、△ICA、△IAB に分けられる。それぞれ底辺を $a$、$b$、$c$ とすると高さは $r$ なので", math: "S = \\triangle \\mathrm{IBC} + \\triangle \\mathrm{ICA} + \\triangle \\mathrm{IAB} = \\frac{1}{2} a r + ⟦\\frac{1}{2} b r⟧ + \\frac{1}{2} c r" },
-      { text: "よって $S = ⟦\\frac{1}{2} r (a + b + c)⟧$。（証明終）" },
+      { text: "よって $S = \\frac{1}{2} r (a + b + c)$。（証明終）" },
     ],
     rubric: [
       { pts: 3, text: "内心から各辺までの距離が $r$ であることを述べている" },
@@ -54,7 +54,7 @@ const FORMULAS = [
     q: "四角形 ABCD の対角線 AC、BD の長さを $p$、$q$、そのなす角を $\\theta$ とする。四角形 ABCD の面積 $S$ について、$S = \\frac{1}{2} pq \\sin\\theta$ が成り立つことを証明せよ。ただし、四角形 ABCD はへこみのない四角形とする。",
     steps: [
       { text: "対角線の交点を O とし、$\\mathrm{OA} = p_1$、$\\mathrm{OC} = p_2$、$\\mathrm{OB} = q_1$、$\\mathrm{OD} = q_2$ とする（$p_1 + p_2 = p$、$q_1 + q_2 = q$）。" },
-      { text: "O のまわりの4つの角は $\\theta$ か $180^\\circ - \\theta$ で、$\\sin(180^\\circ - \\theta) = ⟦\\sin\\theta⟧$ なので、4つの三角形の面積はどれも $\\frac{1}{2} \\times$（2辺）$\\times \\sin\\theta$ で表せる。", math: "S = \\frac{1}{2} \\sin\\theta \\,(p_1 q_1 + q_1 p_2 + p_2 q_2 + q_2 p_1)" },
+      { text: "O のまわりの4つの角は $\\theta$ か $180^\\circ - \\theta$ で、$\\sin(180^\\circ - \\theta) = \\sin\\theta$ なので、4つの三角形の面積はどれも $\\frac{1}{2} \\times$（2辺）$\\times \\sin\\theta$ で表せる。", math: "S = \\frac{1}{2} \\sin\\theta \\,(p_1 q_1 + q_1 p_2 + p_2 q_2 + q_2 p_1)" },
       { text: "かっこの中を因数分解すると", math: "p_1 q_1 + q_1 p_2 + p_2 q_2 + q_2 p_1 = ⟦(p_1 + p_2)(q_1 + q_2)⟧ = pq" },
       { text: "よって $S = \\frac{1}{2} pq \\sin\\theta$。（証明終）" },
     ],
@@ -91,6 +91,7 @@ const areaTheme = {
       quad: q4,
     };
   },
+  proofContexts: (ctx) => FORMULAS.map((_, formula) => ({ ...ctx, formula })),
   intro: () => "△ABC において、$\\mathrm{BC} = a$、$\\mathrm{CA} = b$、$\\mathrm{AB} = c$ とし、$\\angle \\mathrm{A}$、$\\angle \\mathrm{B}$、$\\angle \\mathrm{C}$ の大きさをそれぞれ $A$、$B$、$C$ で表す。また、△ABC の面積を $S$ とする。次の問いに答えよ。",
   items: [
     {
@@ -137,7 +138,7 @@ const areaTheme = {
           question: `$a = ${a}$、$b = ${b}$、$c = ${c}$ とする。$\\angle \\mathrm{A}$ の二等分線と辺 BC の交点を D とするとき、線分 BD の長さを求めよ。`,
           answer: `$\\mathrm{BD} = ${BD.tex()}$`,
           steps: [
-            { text: "角の二等分線は、向かいの辺を、角をはさむ2辺の比に分ける。", math: `\\mathrm{BD} : \\mathrm{DC} = \\mathrm{AB} : \\mathrm{AC} = ⟦${c}⟧ : ⟦${b}⟧` },
+            { text: "角の二等分線は、向かいの辺を、角をはさむ2辺の比に分ける。", math: `\\mathrm{BD} : \\mathrm{DC} = \\mathrm{AB} : \\mathrm{AC} = ${c} : ${b}` },
             { text: "よって", math: `\\mathrm{BD} = ${a} \\times \\frac{${c}}{${c} + ${b}} = ⟦${BD.tex()}⟧` },
           ],
           mistake: {
@@ -179,7 +180,7 @@ const areaTheme = {
           answer: `$c = ${c}$、$a = ${av.tex()}$`,
           steps: [
             { text: `$S = \\frac{1}{2} bc \\sin A$ に代入する。`, math: `\\frac{1}{2} \\cdot ${b} \\cdot c \\cdot \\frac{\\sqrt{3}}{2} = ${S.tex()}, \\qquad c = ⟦${c}⟧` },
-            { text: `余弦定理より（$\\cos ${deg(A)} = ${ct}$）`, math: `a^2 = ${b}^2 + ${c}^2 - 2 \\cdot ${b} \\cdot ${c} \\cdot \\left(${ct}\\right) = ⟦${N}⟧` },
+            { text: `余弦定理より（$\\cos ${deg(A)} = ${ct}$）`, math: `a^2 = ${b}^2 + ⟦${c}⟧^2 - 2 \\cdot ${b} \\cdot ⟦${c}⟧ \\cdot \\left(${ct}\\right) = ⟦${N}⟧` },
             // 面積と同じ式になるときは空欄にしない（問題文に答えが見えてしまう）
             { text: `$a > 0$ より $a = ${S.tex().includes(av.tex()) ? av.tex() : `⟦${av.tex()}⟧`}$。` },
           ],
@@ -201,6 +202,7 @@ const areaTheme = {
             { text: "よって", math: `x = ⟦${AD.tex()}⟧` },
           ],
           why: {
+            useAnswerAsSteps: true,
             question: `$b = ${b}$、$c = ${c}$、$A = ${deg(A)}$ のとき、角の二等分線 AD の長さが面積を使って求められる理由を説明せよ。`,
             answer: `AD は △ABC を △ABD と △ADC に分けるので、2つの面積の和は △ABC の面積に等しい。△ABD の面積は $\\frac{1}{2} \\cdot ${c} \\cdot \\mathrm{AD} \\sin ${deg(h)}$、△ADC の面積は $\\frac{1}{2} \\cdot ${b} \\cdot \\mathrm{AD} \\sin ${deg(h)}$ と AD を使って表せる。△ABC の面積は $\\frac{1}{2} \\cdot ${b} \\cdot ${c} \\sin ${deg(A)}$ と数で求まるので、面積の等式は AD についての1次方程式になり、AD が求まる。`,
             rubric: [
@@ -217,7 +219,7 @@ const areaTheme = {
       id: "formula-proof", name: "面積の公式の証明", b: 61,
       make({ formula }) {
         const F = FORMULAS[formula];
-        return { kind: "proof", question: F.q, answer: "（証明は解説を参照）", steps: F.steps, rubric: F.rubric, check: F.check };
+        return { kind: "proof", similarKey: formula, numericVariation: false, question: F.q, answer: "（証明は解説を参照）", steps: F.steps, rubric: F.rubric, check: F.check };
       },
     },
     {

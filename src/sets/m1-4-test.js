@@ -18,12 +18,17 @@ function dec(q) {
   if (d !== 1) return q.tex();
   return String(+(q.n / q.d).toFixed(6));
 }
-// シミュレーションの度数：期待度数を丸め、ばらつきを少し加える
-function simulate(r, n, p) {
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const e = N * pmf(n, p, i), d = Math.floor(Math.sqrt(e) / 2);
-    return Math.max(0, Math.round(e) + (d > 0 ? r.int(-d, d) : 0));
-  });
+// 二項分布から独立に N 個の結果を抽出し、度数の合計を N に保つ。
+export function simulate(r, n, p) {
+  const counts = Array(n + 1).fill(0);
+  let total = 0;
+  const cdf = counts.map((_, i) => total += pmf(n, p, i));
+  for (let set = 0; set < N; set++) {
+    const u = r.next();
+    const k = cdf.findIndex((bound) => u < bound);
+    counts[k < 0 ? n : k]++;
+  }
+  return counts;
 }
 // 表に載せる部分：上側なら lo 回以上、下側なら hi 回以下。0 が続く端はまとめる
 function table(cnt, side, from) {
@@ -46,12 +51,12 @@ const rowAt = (rows, k) => rows.find(([lo, hi]) => lo <= k && k <= hi);
 
 const SCENES = [
   { setup: (n, k) => `あるコインを ${n} 回投げたところ、表が ${k} 回出た。`, claim: "このコインは表が出やすい", hyp: "このコインの表と裏の出る確率はどちらも $\\frac{1}{2}$ である", what: "表が出た回数", unit: "回" },
-  { setup: (n, k) => `新しい飲み物 A と従来の飲み物 B を ${n} 人に飲み比べてもらったところ、${k} 人が A の方がおいしいと答えた。`, claim: "A の方がおいしいと感じる人が多い", hyp: "A と答える確率と B と答える確率はどちらも $\\frac{1}{2}$ である", what: "A と答えた人数", unit: "人" },
-  { setup: (n, k) => `○か×で答えるクイズ ${n} 問に、ある人が ${k} 問正解した。`, claim: "この人は当てずっぽうではなく、実力で答えている", hyp: "この人は当てずっぽうで答えていて、各問に正解する確率は $\\frac{1}{2}$ である", what: "正解した問題の数", unit: "問" },
+  { setup: (n, k) => `新しい飲み物 A と従来の飲み物 B を ${n} 人に飲み比べてもらったところ、${k} 人が A の方がおいしいと答えた。`, claim: "A の方がおいしいと感じる人が多い", hyp: "各人の回答は独立で、A と答える確率と B と答える確率はどちらも $\\frac{1}{2}$ である", what: "A と答えた人数", unit: "人" },
+  { setup: (n, k) => `○か×で答えるクイズ ${n} 問に、ある人が ${k} 問正解した。`, claim: "この結果は当てずっぽうだけでは説明しにくい", hyp: "この人は各問を独立に当てずっぽうで答えていて、正解する確率は $\\frac{1}{2}$ である", what: "正解した問題の数", unit: "問" },
 ];
 const COIN = (n) => `公正なコインを ${n} 回投げて表の出た回数を記録する実験を ${N} セット行ったところ、表の出た回数とセット数は次のようになった（一部）。`;
 const DIE = (n) => `公正なさいころを ${n} 回投げて 1 の目の出た回数を記録する実験を ${N} セット行ったところ、1 の目の出た回数とセット数は次のようになった（一部）。`;
-const judgeText = (rej, claim) => (rej ? `仮説は正しくなかったと考えられる。よって「${claim}」と判断してよい。` : `仮説が正しくないとはいえない。よって「${claim}」とは判断できない。`);
+const judgeText = (rej, claim) => (rej ? `この結果は仮説のもとでは起こりにくいと判断する。よって「${claim}」と判断してよい。` : `仮説が正しくないとはいえない。よって「${claim}」とは判断できない。`);
 const ratioQ = (c) => new Q(c, N);
 
 // 上側の判断の問題：観測値 k と表を作る。want: "rej" | "keep" | "mid"（1% と 5% の間）| "any"
@@ -216,7 +221,7 @@ const testTheme = {
           steps: [
             { text: `仮説「${sc.hyp}」のもとで、$a$ 回以上となる割合が $0.05$ 以下、つまりセット数が ${N} × 0.05 = 50 以下になればよい。` },
             { text: "上から順にセット数を足していくと", math: ks.map((t) => `${t}\\text{ 回以上：}${tail(rows, t, "up")}`).join(",\\quad ") },
-            { text: `${k - 1} 回以上では 50 を超え、${k} 回以上では 50 以下になる。よって判断できるのは`, math: `a \\geqq ⟦${k}⟧` },
+            { text: `50 以下になる最初の回数を表から読み取る。よって判断できるのは`, math: `a \\geqq ⟦${k}⟧` },
           ],
           check: { type: "minK", n, p: [1, 2], rows, k },
         };
@@ -256,13 +261,13 @@ const testTheme = {
       id: "lower", name: "少ない方への判断", b: 62,
       make({ p8 }) {
         const { n, k, rows, c } = p8, rej = c / N <= 0.05, at = rowAt(rows, k);
-        const claim = "賛成する人の割合は半分より少なくなった";
+        const claim = "現在、賛成する人の割合は半分より少ない";
         return {
-          question: `ある提案について、以前の調査では賛成する人と反対する人がちょうど半分ずつだった。今回 ${n} 人に聞いたところ、賛成する人は ${k} 人だった。このことから「${claim}」と判断してよいか。基準となる確率を $0.05$ とし、次の実験の結果を用いて考えよ。${COIN(n)}${showRows(rows, n, "回")}。`,
+          question: `ある提案について、それぞれ独立な回答をするものとして、 ${n} 人に聞いたところ、賛成する人は ${k} 人だった。このことから「${claim}」と判断してよいか。基準となる確率を $0.05$ とし、次の実験の結果を用いて考えよ。${COIN(n)}${showRows(rows, n, "回")}。`,
           answer: `${k} 回以下となる割合は $${dec(ratioQ(c))}$ で、$0.05$ ${rej ? "以下" : "より大きい"}。${judgeText(rej, claim)}`,
           steps: [
             { text: "主張に反する仮説「賛成する確率は $\\frac{1}{2}$ である」を立てる。賛成する人数は、コインを投げて表が出た回数と同じように考えられる。" },
-            { text: `主張は「少なくなった」なので、${k} 回以下（観測した結果か、それより少ない結果）となる割合を調べる。`, math: `\\frac{${rows.filter(([, hi]) => hi <= k).map((x) => x[2]).join(" + ")}}{${N}} = \\frac{${c}}{${N}} = ⟦${dec(ratioQ(c))}⟧` },
+            { text: `主張は「半分より少ない」なので、${k} 回以下（観測した結果か、それより少ない結果）となる割合を調べる。`, math: `\\frac{${rows.filter(([, hi]) => hi <= k).map((x) => x[2]).join(" + ")}}{${N}} = \\frac{${c}}{${N}} = ⟦${dec(ratioQ(c))}⟧` },
             { text: `この割合は基準の $0.05$ ${rej ? "以下" : "より大きい"}。${judgeText(rej, claim)}` },
           ],
           mistake: {

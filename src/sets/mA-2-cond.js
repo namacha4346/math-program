@@ -69,7 +69,7 @@ const condTheme = {
             { text: "A が当たるかはずれるかで場合分けする。" },
             { text: "A が当たり、B も当たる：", math: `\\frac{${w}}{${n}} \\times \\frac{${w - 1}}{${n - 1}} = ⟦${hh.tex()}⟧` },
             { text: "A がはずれ、B が当たる：", math: `\\frac{${n - w}}{${n}} \\times \\frac{${w}}{${n - 1}} = ⟦${mh.tex()}⟧` },
-            { text: "2つは排反なので、足して", math: `(\\text{A が当たり}) + (\\text{A がはずれ}) = ⟦${v}⟧` },
+            { text: "2つは排反なので、足して", math: `(\\text{A が当たり B も当たる}) + (\\text{A がはずれ B が当たる}) = ⟦${v}⟧` },
             { text: "B が当たる確率は、A が当たる確率と同じになり、引く順番によらない。" },
           ],
           mistake: {

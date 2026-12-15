@@ -257,7 +257,7 @@ const simMenu = (items) => `<details class="menu"><summary class="btn">類題</s
 function setCard(set, label) {
   const el = document.createElement("article");
   el.className = "card set";
-  el.studentData = { title: `${label}　${set.name}`, intro: set.intro, subs: set.subs }; // 生徒用シートの印刷に使う
+  el.studentData = { title: `${label}　${set.name}`, intro: set.intro, subs: set.subs, numbered: true }; // 生徒用シートの印刷に使う
   const show = $("#show-rate").checked;
   const T = set.opts.T;
   const each = Array.isArray(set.opts.target) ? [...set.opts.target].sort((a, b) => b - a) : null;

@@ -67,7 +67,7 @@ const SHAPES = [
     ],
     rubric: [
       { pts: 4, text: "余弦定理で2つの cos を辺の長さで表している" },
-      { pts: 4, text: "代入して整理し、$u^2 = v^2$ の形の関係を導いている" },
+      { pts: 4, text: "代入して整理し、等しい2辺の長さの2乗が一致することを導いている" },
       { pts: 2, text: "辺の長さが正であることから二等辺三角形と結論づけている" },
     ],
     resid: (a, i, j) => Math.sin(a[i]) * Math.cos(a[j]) - Math.sin(a[j]) * Math.cos(a[i]),
@@ -85,7 +85,7 @@ const SHAPES = [
     ],
     rubric: [
       { pts: 4, text: "正弦定理で sin を辺の長さと外接円の半径で表している" },
-      { pts: 3, text: "代入して $u^2 = v^2 + w^2$ の形を導いている" },
+      { pts: 3, text: "代入して、直角の向かいの辺の2乗が他の2辺の2乗の和に等しいことを導いている" },
       { pts: 3, text: "三平方の定理の逆から直角三角形と結論づけている" },
     ],
     resid: (a, i, j, k) => Math.sin(a[i]) ** 2 - Math.sin(a[j]) ** 2 - Math.sin(a[k]) ** 2,
@@ -119,6 +119,7 @@ const lawsTheme = {
       shape: { id: r.int(0, SHAPES.length - 1), rot: r.int(0, 2) },
     };
   },
+  proofContexts: (ctx) => SHAPES.flatMap((_, id) => L.map((_, rot) => ({ ...ctx, shape: { id, rot } }))),
   intro: () => "△ABC において、$\\mathrm{BC} = a$、$\\mathrm{CA} = b$、$\\mathrm{AB} = c$ とし、$\\angle \\mathrm{A}$、$\\angle \\mathrm{B}$、$\\angle \\mathrm{C}$ の大きさをそれぞれ $A$、$B$、$C$ で表す。また、外接円の半径を $R$ とする。次の問いに答えよ。",
   items: [
     {
@@ -218,6 +219,7 @@ const lawsTheme = {
             { text: `よって $${L[X]} = ⟦${deg(120)}⟧$。` },
           ],
           why: {
+            useAnswerAsSteps: true,
             question: `$${ratio}$ のとき、△ABC が鈍角三角形であることを説明せよ。`,
             answer: `正弦定理より $a : b : c = ${s.join(" : ")}$ なので、正の数 $k$ を用いて辺を $${s[0]}k$、$${s[1]}k$、$${s[2]}k$ と表せる。最も長い辺 $${S[X]} = ${x}k$ の向かいの角 $${L[X]}$ について、余弦定理より $\\cos ${L[X]} = \\frac{${y}^2 + ${z}^2 - ${x}^2}{2 \\cdot ${y} \\cdot ${z}}$ で、分子は $${y * y + z * z} - ${x * x} = ${num} < 0$ なので $\\cos ${L[X]} < 0$。よって $${L[X]}$ は鈍角で、△ABC は鈍角三角形である。`,
             rubric: [
@@ -256,8 +258,9 @@ const lawsTheme = {
             point: `$\\sin B$ の値が同じになる $B$ は、鋭角と鈍角の2つある。$c$ の2次方程式の解はどちらも正なので、三角形は2つでき、$c = ${lo}$ も答えになる。`,
           },
           why: {
-            question: `$a = ${a}$、$b = ${btex}$、$A = ${deg(A)}$ を満たす三角形が2つあることを、図をもとに説明せよ。`,
-            answer: `頂点 C から、角 A のもう一方の辺（AB を含む直線）までの距離は $b \\sin A = ${k}$ である。$a = ${a}$ はこの距離より長く、$b = ${btex}$ より短い。そのため、C を中心とする半径 $${a}$ の円は、角 A のもう一方の辺と A の側で2点で交わる。B の位置が2通りあるので、三角形は2つできる。`,
+            useAnswerAsSteps: true,
+            question: `$a = ${a}$、$b = ${btex}$、$A = ${deg(A)}$ を満たす三角形が2つあることを、図をかき、それをもとに説明せよ。`,
+            answer: `頂点 C から、角 A のもう一方の辺（AB を含む直線）までの距離は $b \\sin A = ${k}$ である。$a = ${a}$ はこの距離より長く、$b = ${btex}$ より短い。そのため、C を中心とする半径 $${a}$ の円は、A から B に向かう半直線と2点で交わる。B の位置が2通りあるので、三角形は2つできる。`,
             rubric: [
               { pts: 4, text: "C から AB を含む直線までの距離 $b\\sin A$ を求めている" },
               { pts: 3, text: "$b\\sin A < a < b$ であることを示している" },
@@ -281,7 +284,7 @@ const lawsTheme = {
             { text: `最も長い辺は $x + ${q}$。三角形ができる条件は $x + ${q} < x + (x + ${p})$、つまり $x > ⟦${d}⟧$。` },
             { text: `最も大きい角は辺 $x + ${q}$ の向かいの角で、これが鈍角になる条件は、余弦定理より（cos が負）`, math: `(x + ${q})^2 > x^2 + (x + ${p})^2, \\qquad x^2 - ⟦${2 * d}⟧x - ⟦${q * q - p * p}⟧ < 0` },
             { text: "この2次不等式を解くと", math: `${pm(new R(d), Y, -1)} < x < ⟦${hi}⟧` },
-            { text: `三角形ができる条件とあわせて $${d} < x < ${hi}$。` },
+            { text: `三角形ができる条件とあわせて $⟦${d}⟧ < x < ⟦${hi}⟧$。` },
           ],
           mistake: {
             claim: `必要な条件は、鈍角になる条件の不等式と $x > 0$ の2つ`,
@@ -300,6 +303,8 @@ const lawsTheme = {
         const args = [L[i], L[j], L[k], S[i], S[j], S[k]];
         return {
           kind: "proof",
+          similarKey: `${id}:${rot}`,
+          numericVariation: false,
           question: `△ABC において $${sh.cond(...args)}$ が成り立つとき、△ABC は ${sh.concl(...args)}であることを証明せよ。`,
           answer: "（証明は解説を参照）",
           steps: sh.steps(...args),

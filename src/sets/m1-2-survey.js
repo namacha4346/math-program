@@ -26,6 +26,9 @@ function safeBlanks(steps) {
   return steps.map((s) => ({ ...s, text: fix(s.text), ...(s.math ? { math: fix(s.math) } : {}) }));
 }
 
+// 設問に与えた長さと一致する値は、計算の空欄にしない。
+const blankLength = (value, given) => value === String(given) ? value : `⟦${value}⟧`;
+
 // 場面
 const TALL = [["木", "木"], ["電柱", "電柱"], ["時計台", "時計台"], ["旗ざお", "旗ざお"], ["鉄塔", "鉄塔"], ["給水塔", "給水塔"]];
 const HIGH = [["灯台", "灯台の頂上"], ["がけ", "がけの上"], ["展望台", "展望台"], ["ビル", "ビルの屋上"]];
@@ -91,7 +94,7 @@ const surveyTheme = {
           answer: `$${H}$ m`,
           steps: [
             { text: `目の位置を通る水平線と${obj}の交わる点を考えると、目の位置・その点・${obj}の先端で、直角三角形ができる。` },
-            { text: `水平な辺が ${d} m、角が $${deg(t)}$ なので、目の高さより上の部分は $${d} \\tan ${deg(t)}$ で、$\\tan ${deg(t)} = ${special(t, "tan")}$ より`, math: `${d} \\times ${special(t, "tan")} = ⟦${X.tex()}⟧` },
+            { text: `水平な辺が ${d} m、角が $${deg(t)}$ なので、目の高さより上の部分は $${d} \\tan ${deg(t)}$ で、$\\tan ${deg(t)} = ${special(t, "tan")}$ より`, math: `${d} \\times ${special(t, "tan")} = ${blankLength(X.tex(), d)}` },
             { text: `目の高さ $${eTex}$ m を足して、高さは $⟦${H}⟧$ m。` },
           ],
           mistake: {
@@ -129,7 +132,7 @@ const surveyTheme = {
         const { H, BH } = SAME[`${al},${be}`](a);
         const W = tanMul(a, be).tex();
         return {
-          question: `${obj}に向かってまっすぐ進む道がある。地点 A から${obj}の先端を見上げる角は $${deg(al)}$、A から${obj}の方へ ${a} m 進んだ地点 B から見上げる角は $${deg(be)}$ であった。${obj}の高さを求めよ。`,
+          question: `${obj}に向かってまっすぐ進む道がある。地点 A から${obj}の先端を見上げる角は $${deg(al)}$、A から${obj}の方へ ${a} m 進んだ地点 B から見上げる角は $${deg(be)}$ であった。${obj}の根もとを H とし、B は A と根もと H の間にあるものとする。${obj}の高さを求めよ。`,
           answer: `$${H}$ m`,
           steps: [
             { text: `${obj}の根もとを H、高さを $h$ m とする。直角三角形 BHT（T は先端）で $\\mathrm{BH} = \\frac{h}{\\tan ${deg(be)}}$、直角三角形 AHT で $\\mathrm{AH} = \\frac{h}{\\tan ${deg(al)}}$。` },
@@ -156,8 +159,8 @@ const surveyTheme = {
           answer: `$\\mathrm{AC} = ${AC.tex()}$ m、C から直線 AB までの距離は $${Wd.tex()}$ m`,
           steps: [
             { text: `△ABC で $\\angle \\mathrm{ACB} = 180^\\circ - ${deg(al)} - ${deg(be)} = ⟦${deg(ga)}⟧$。` },
-            { text: "正弦定理より $\\frac{\\mathrm{AC}}{\\sin B} = \\frac{\\mathrm{AB}}{\\sin C}$ なので", math: `\\mathrm{AC} = \\frac{${a} \\sin ${deg(be)}}{\\sin ${deg(ga)}} = \\frac{${a} \\times ${sb}}{${sg}} = ⟦${AC.tex()}⟧` },
-            { text: `C から直線 AB に下ろした垂線の長さは、直角三角形で $\\mathrm{AC} \\sin ${deg(al)}$ なので`, math: `\\mathrm{AC} \\times ${sa} = ⟦${Wd.tex()}⟧` },
+            { text: "正弦定理より $\\frac{\\mathrm{AC}}{\\sin B} = \\frac{\\mathrm{AB}}{\\sin C}$ なので", math: `\\mathrm{AC} = \\frac{${a} \\sin ${deg(be)}}{\\sin ${deg(ga)}} = \\frac{${a} \\times ${sb}}{${sg}} = ${blankLength(AC.tex(), a)}` },
+            { text: `C から直線 AB に下ろした垂線の長さは、直角三角形で $\\mathrm{AC} \\sin ${deg(al)}$ なので`, math: `\\mathrm{AC} \\times ${sa} = ${blankLength(Wd.tex(), a)}` },
           ],
           check: { type: "survey", mode: "river", a, al, be, want: { AC: AC.tex(), w: Wd.tex() } },
         };
@@ -189,11 +192,12 @@ const surveyTheme = {
           answer: `$${PQ}$ m`,
           steps: [
             { text: `${pl}の真下の地点を H とする。見下ろす角と、${boat}から見上げる角は錯角で等しいので、P から見上げる角は $${deg(al)}$、Q から見上げる角は $${deg(be)}$。` },
-            { text: "直角三角形で", math: `\\mathrm{HP} = \\frac{${H}}{\\tan ${deg(al)}} = ⟦${P.tex()}⟧, \\quad \\mathrm{HQ} = \\frac{${H}}{\\tan ${deg(be)}} = ⟦${Qd.tex()}⟧` },
+            { text: "直角三角形で", math: `\\mathrm{HP} = \\frac{${H}}{\\tan ${deg(al)}} = ${blankLength(P.tex(), H)}, \\quad \\mathrm{HQ} = \\frac{${H}}{\\tan ${deg(be)}} = ${blankLength(Qd.tex(), H)}` },
             { text: "見下ろす角が小さい P のほうが遠いので", math: `\\mathrm{PQ} = \\mathrm{HP} - \\mathrm{HQ} = ⟦${PQ}⟧` },
           ],
           why: {
-            question: `見下ろす角が $${deg(al)}$ のとき、P から${top}を見上げる角も $${deg(al)}$ になるのはなぜか。説明せよ。`,
+            useAnswerAsSteps: true,
+            question: `${top}から海面上の地点 P を見下ろす角が $${deg(al)}$ のとき、P から${top}を見上げる角も $${deg(al)}$ になるのはなぜか。説明せよ。`,
             answer: `見下ろす角は${top}を通る水平線から測った角で、見上げる角は海面（水平）から測った角である。2本の水平線は平行なので、${top}と P を結ぶ直線と2本の水平線がつくる角は錯角になり、等しい。`,
             rubric: [
               { pts: 4, text: "見下ろす角・見上げる角がそれぞれ水平線から測った角であることを述べている" },
@@ -230,12 +234,13 @@ const surveyTheme = {
       make() {
         return {
           kind: "proof",
-          question: "塔に向かってまっすぐ進む道の地点 A から塔の先端を見上げる角が $\\alpha$、A から塔の方へ $a$ 進んだ地点 B から見上げる角が $\\beta$ であった（$0^\\circ < \\alpha < \\beta < 90^\\circ$）。塔の高さ $h$ が $h = \\frac{a \\tan\\alpha \\tan\\beta}{\\tan\\beta - \\tan\\alpha}$ で表されることを証明せよ。",
+          numericVariation: false,
+          question: "塔に向かってまっすぐ進む道の地点 A から塔の先端を見上げる角が $\\alpha$、A から塔の方へ $a$ 進んだ地点 B から見上げる角が $\\beta$ であった（$0^\\circ < \\alpha < \\beta < 90^\\circ$）。塔の根もとを H とし、B は A と根もと H の間にあるものとする。塔の高さ $h$ が $h = \\frac{a \\tan\\alpha \\tan\\beta}{\\tan\\beta - \\tan\\alpha}$ で表されることを証明せよ。",
           answer: "（証明は解説を参照）",
           steps: [
             { text: "塔の根もとを H、先端を T とする。直角三角形 AHT、BHT で", math: "\\mathrm{AH} = \\frac{h}{\\tan\\alpha}, \\quad \\mathrm{BH} = ⟦\\frac{h}{\\tan\\beta}⟧" },
             { text: "B は A と H の間にあるので $\\mathrm{AH} - \\mathrm{BH} = a$。よって", math: "h \\left(\\frac{1}{\\tan\\alpha} - \\frac{1}{\\tan\\beta}\\right) = a" },
-            { text: "両辺に $\\tan\\alpha \\tan\\beta$ をかけると", math: "h(⟦\\tan\\beta - \\tan\\alpha⟧) = a \\tan\\alpha \\tan\\beta" },
+            { text: "両辺に $\\tan\\alpha \\tan\\beta$ をかけると", math: "h(\\tan\\beta - \\tan\\alpha) = a \\tan\\alpha \\tan\\beta" },
             { text: "$0^\\circ < \\alpha < \\beta < 90^\\circ$ では、角が大きいほど tan の値は大きいので、かっこの中の式は正である。両辺をかっこの中の式で割ると、示す式が得られる。（証明終）" },
           ],
           rubric: [
