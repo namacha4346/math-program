@@ -26,10 +26,14 @@ try {
     await page.locator("#grade").selectOption(theme.unitId.split("-")[0]);
     await page.locator("#unit").selectOption(theme.unitId);
     await page.locator("#theme").selectOption(theme.id);
-    await page.locator("#sub-count").selectOption(theme.id === "mA-1-set-triangle" ? "1" : "3");
+    const proofOnly = theme.id === "mA-1-set-triangle";
+    await page.locator("#sub-count").selectOption(proofOnly ? "2" : "3");
+    for (const input of await page.locator('input[name="fmt"]').all()) {
+      await input.setChecked(!proofOnly || await input.getAttribute("value") === "proof");
+    }
     await page.locator("#setup button[type=submit]").click();
     const answerNos = (await page.locator("#problems article .subs .sub-no").allTextContents()).map(n => n.replace(/\D/g, ""));
-    assert.ok(answerNos.length > 0, theme.id);
+    assert.equal(answerNos.length, proofOnly ? 1 : 3, theme.id);
     assert.equal(await page.locator("#problems .katex-error").count(), 0, theme.id);
     await page.evaluate(() => document.fonts.ready.then(() => null));
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
