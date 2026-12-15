@@ -188,15 +188,15 @@
   "unit": "mA-1",
   "unit_name": "数学A 図形の性質",
   "theme": "空間図形",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-15"
  },
  {
   "no": 21,
   "unit": "mA-3",
   "unit_name": "数学A 数学と人間の活動",
   "theme": "約数と倍数",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "mA-1-set-solid": {
+    regular: "辺の数は（面の辺の合計）÷ 2、頂点の数は（面の頂点の合計）÷ 1頂点に集まる面の数",
+    skew: "同じ平面上の平行でない2直線は交わる。平行でも交わりもしないものがねじれの位置",
+    "line-angle": "一方の直線を平行移動して交わらせ、できる三角形（正三角形・直角二等辺三角形）を見る",
+    euler: "辺の数は面の辺の合計の半分。頂点の数はオイラーの多面体定理 $v - e + f = 2$ から",
+    truncate: "1つの頂点を切ると面が1つ増え、辺は1頂点に集まる面の数だけ増える",
+    dual: "面の数が新しい頂点の数。中心どうしの距離は、共通の辺の中点を使って求める",
+    section: "同じ面の上の2点は結ぶ。平行な面には平行な切り口ができることを使って延ばす",
+    fullerene: "辺と頂点の数を面の数で表し、オイラーの多面体定理に代入する",
+    "solid-proof": "1頂点に集まる角の和は 360° 未満。辺・頂点の数を面の数で表して定理に代入",
+  },
   "m1-2-set-trig": {
     "special-obtuse": "半径 $r$ の半円上に角 $\\theta$ の点 $(x, y)$ をとり、$\\cos\\theta = \\frac{x}{r}$、$\\sin\\theta = \\frac{y}{r}$",
     "acute-others": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で残りを出し、符号は $\\theta$ の範囲で決める",
@@ -268,7 +279,8 @@ export const CAUTION_AT = {
   "m1-4-set-corr": { "transform-corr": 2 },  // 相関係数は符号だけが変わりうる
   "m1-4-set-test": { "not-reject": 1 },  // 判断できない＝仮説が正しい、ではない
   "mA-1-set-triangle": { menelaus: 0 },  // 頂点→交点→頂点の順にたどる
-  "mA-1-set-circle": { "power-secant": 0 },  // PB は P から測る（AB ではない）
+  "mA-1-set-circle": { "power-secant": 0 },
+  "mA-1-set-solid": { skew: 2 },  // 延長すると交わる辺はねじれの位置ではない  // PB は P から測る（AB ではない）
   "m1-2-set-trig": { equation: -1, "obtuse-others": 1 },  // 鈍角の解、鈍角の cos は負
   "m1-2-set-laws": { ambiguous: 3, "obtuse-range": 2 },  // 三角形が2つ、三角形ができる条件
   "m1-2-set-survey": { "elev-height": 1 },  // 目の高さを足す

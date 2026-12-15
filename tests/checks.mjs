@@ -509,6 +509,79 @@ function gCommonTangents(r1, r2, d) {
 const gRot = (v, t) => { const c = Math.cos((t * Math.PI) / 180), s = Math.sin((t * Math.PI) / 180); return [c * v[0] - s * v[1], s * v[0] + c * v[1]]; };
 const gSide = (X, A, B) => Math.sign((B[0] - A[0]) * (X[1] - A[1]) - (B[1] - A[1]) * (X[0] - A[0]));
 
+// 空間図形：3次元のベクトルと凸包（点の集合から面・辺を数える）
+const v3 = { sub: (P, Q) => [P[0] - Q[0], P[1] - Q[1], P[2] - Q[2]], add: (P, Q) => [P[0] + Q[0], P[1] + Q[1], P[2] + Q[2]], mul: (P, k) => [P[0] * k, P[1] * k, P[2] * k],
+  dot: (P, Q) => P[0] * Q[0] + P[1] * Q[1] + P[2] * Q[2], cross: (P, Q) => [P[1] * Q[2] - P[2] * Q[1], P[2] * Q[0] - P[0] * Q[2], P[0] * Q[1] - P[1] * Q[0]] };
+v3.len = (P) => Math.sqrt(v3.dot(P, P));
+v3.dist = (P, Q) => v3.len(v3.sub(P, Q));
+// すべての3点の組について「その平面の片側に全部の点がある」かを調べ、面（平面上の点の集まり）を集める
+const hullCache = new Map();
+function hull3(P) {
+  const key = JSON.stringify(P.map((p) => p.map((x) => x.toFixed(9))));
+  if (hullCache.has(key)) return hullCache.get(key);
+  const eps = 1e-7, faces = [];
+  for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) for (let k = j + 1; k < P.length; k++) {
+    let n = v3.cross(v3.sub(P[j], P[i]), v3.sub(P[k], P[i]));
+    const l = v3.len(n); if (l < eps) continue;
+    n = v3.mul(n, 1 / l); let d = v3.dot(n, P[i]);
+    const sd = P.map((p) => v3.dot(n, p) - d);
+    if (sd.some((x) => x > eps) && sd.some((x) => x < -eps)) continue;
+    if (sd.some((x) => x > eps)) { n = v3.mul(n, -1); d = -d; }
+    if (faces.some((fc) => v3.dist(fc.n, n) < 1e-6 && Math.abs(fc.d - d) < 1e-6)) continue;
+    faces.push({ n, d, idx: P.map((p, t) => t).filter((t) => Math.abs(v3.dot(n, P[t]) - d) < eps) });
+  }
+  const edges = [];
+  for (let a = 0; a < faces.length; a++) for (let b = a + 1; b < faces.length; b++) {
+    const common = faces[a].idx.filter((t) => faces[b].idx.includes(t));
+    if (common.length === 2) edges.push(common);
+    else assert.ok(common.length < 2, "2つの面が3点以上を共有しない");
+  }
+  const used = new Set(faces.flatMap((fc) => fc.idx));
+  const res = { V: used.size, E: edges.length, F: faces.length, faces, edges, deg: P.map((p, t) => edges.filter((e) => e.includes(t)).length) };
+  hullCache.set(key, res);
+  return res;
+}
+const PHI = (1 + Math.sqrt(5)) / 2;
+const cyc3 = (pts) => pts.flatMap(([x, y, z]) => [[x, y, z], [y, z, x], [z, x, y]]);
+const signs = (p) => p.reduce((acc, x) => acc.flatMap((q) => (x === 0 ? [[...q, 0]] : [[...q, x], [...q, -x]])), [[]]);
+const BASE = {
+  tetra: () => [[1, 1, 1], [1, -1, -1], [-1, 1, -1], [-1, -1, 1]],
+  cube: () => signs([1, 1, 1]),
+  octa: () => cyc3([[1, 0, 0], [-1, 0, 0]]),
+  icosa: () => cyc3(signs([0, 1, PHI])),
+  dodeca: () => [...signs([1, 1, 1]), ...cyc3(signs([0, 1 / PHI, PHI]))],
+};
+// 各辺の上に、両端から t の位置の点をとる（t = 1/2 なら辺の中点）
+function truncPts(P, t) {
+  const h = hull3(P), out = [];
+  for (const [i, j] of h.edges) {
+    const A = P[i], B = P[j];
+    out.push(v3.add(A, v3.mul(v3.sub(B, A), t)));
+    if (t !== 0.5) out.push(v3.add(B, v3.mul(v3.sub(A, B), t)));
+  }
+  return out;
+}
+function solidPts(name, n) {
+  if (BASE[name]) return BASE[name]();
+  if (name === "trunc-icosa-soccer") return truncPts(BASE.icosa(), 1 / 3);
+  if (name.startsWith("trunc-")) return truncPts(BASE[name.slice(6)](), 1 / 3);
+  if (name === "cubocta") return truncPts(BASE.cube(), 0.5);
+  if (name === "icosidodeca") return truncPts(BASE.dodeca(), 0.5);
+  const ring = (z, off) => Array.from({ length: n }, (_, k) => [Math.cos((2 * Math.PI * k) / n + off), Math.sin((2 * Math.PI * k) / n + off), z]);
+  if (name === "antiprism") return [...ring(0.4, 0), ...ring(-0.4, Math.PI / n)];
+  if (name === "bipyramid") return [...ring(0, 0), [0, 0, 1.3], [0, 0, -1.3]];
+  throw new Error(name);
+}
+const faceHist = (h) => { const m = {}; for (const fc of h.faces) m[fc.idx.length] = (m[fc.idx.length] || 0) + 1; return m; };
+// 角柱・立方体の頂点（ラベルつき）
+function labeled(kind) {
+  const base = kind === "cube" ? [[0, 0], [1, 0], [1, 1], [0, 1]] : kind === "prism3" ? [[0, 0], [1, 0], [0.5, Math.sqrt(3) / 2]]
+    : Array.from({ length: 6 }, (_, k) => [Math.cos((Math.PI * k) / 3), Math.sin((Math.PI * k) / 3)]);
+  const names = "ABCDEFGHIJKL", m = base.length, pts = {};
+  base.forEach(([x, y], k) => { pts[names[k]] = [x, y, 0]; pts[names[k + m]] = [x, y, 1]; });
+  return pts;
+}
+
 // 仮説検定：シミュレーションの表（[下, 上, セット数] の行）が、仮説の確率 p での期待度数から大きく外れていないか
 const SIM_N = 1000;
 function checkSimTable(c) {
@@ -996,6 +1069,98 @@ export const checks = {
         assert.equal(gSide(T, A, B), -gSide(C, A, B), "T は C と反対側");
         near(gAngle(B, A, T), gAngle(A, C, B), "∠BAT = ∠ACB", 1e-9);
       }
+    }
+  },
+  polyCount(c) {
+    // 立体の頂点の座標を作り、凸包を求めて面・辺・頂点を数える
+    const h = hull3(solidPts(c.solid, c.n));
+    assert.equal(h.V, c.V, "頂点の数"); assert.equal(h.E, c.E, "辺の数"); assert.equal(h.F, c.F, "面の数");
+    if (c.faces) { const m = faceHist(h), want = {}; for (const [p, k] of c.faces) want[p] = (want[p] || 0) + k; assert.deepEqual(m, want, "面の種類と数"); }
+  },
+  skewCount(c) {
+    // 座標で、各辺と直線の関係（平行・同じ平面上で交わる・ねじれ）を判定して数える
+    const [kind, line] = c.key.split("-"), pts = labeled(kind), h = hull3(Object.values(pts)), names = Object.keys(pts);
+    const P = pts[line[0]], Q = pts[line[1]], u = v3.sub(Q, P);
+    let par = 0, skew = 0, total = 0;
+    for (const [i, j] of h.edges) {
+      const A = pts[names[i]], B = pts[names[j]], w = v3.sub(B, A);
+      if (new Set([names[i], names[j]]).size === 2 && [names[i], names[j]].sort().join("") === [...line].sort().join("")) continue;
+      total++;
+      if (v3.len(v3.cross(u, w)) < 1e-9) par++;
+      else if (Math.abs(v3.dot(v3.sub(A, P), v3.cross(u, w))) > 1e-9) skew++;
+    }
+    assert.equal(par, c.par, "平行な辺"); assert.equal(skew, c.skew, "ねじれの位置にある辺");
+  },
+  cubeAngle(c) {
+    const pts = labeled("cube");
+    c.pairs.forEach(([l1, l2], k) => {
+      const u = v3.sub(pts[l1[1]], pts[l1[0]]), w = v3.sub(pts[l2[1]], pts[l2[0]]);
+      const t = (Math.acos(Math.abs(v3.dot(u, w)) / (v3.len(u) * v3.len(w))) * 180) / Math.PI;
+      near(t, c.ans[k], "なす角", 1e-9);
+    });
+  },
+  dualSolid(c) {
+    // 1辺 a に拡大した立体の各面の重心を求め、その凸包の頂点・面の数と辺の長さを調べる
+    const P0 = BASE[c.solid](), h0 = hull3(P0), e0 = v3.dist(P0[h0.edges[0][0]], P0[h0.edges[0][1]]);
+    const P = P0.map((p) => v3.mul(p, c.a / e0)), h = hull3(P);
+    const G = h.faces.map((fc) => v3.mul(fc.idx.reduce((s2, t) => v3.add(s2, P[t]), [0, 0, 0]), 1 / fc.idx.length)), hd = hull3(G);
+    const name = { "4,4": "正四面体", "6,8": "正八面体", "8,6": "立方体" }[hd.V + "," + hd.F];
+    assert.equal(name, c.name, "できる立体");
+    const L = hd.edges.map(([i, j]) => v3.dist(G[i], G[j]));
+    for (const x of L) near(x, L[0], "辺の長さがすべて等しい", 1e-9);
+    near(texEval(c.edge), L[0], "1辺の長さ", 1e-9);
+  },
+  cubeSection(c) {
+    // 平面と立方体の12本の辺の交点を求め、切り口の多角形を作って形と面積を調べる
+    const a = c.a, pts = Object.fromEntries(Object.entries(labeled("cube")).map(([k, p]) => [k, v3.mul(p, a)]));
+    const at = (s2) => (s2.startsWith("m") ? v3.mul(v3.add(pts[s2[1]], pts[s2[2]]), 0.5) : pts[s2]);
+    const [X, Y, Z] = c.pts.map(at), n = v3.cross(v3.sub(Y, X), v3.sub(Z, X)), d = v3.dot(n, X), names = Object.keys(pts), h = hull3(Object.values(pts));
+    const V = [];
+    for (const [i, j] of h.edges) {
+      const A = pts[names[i]], B = pts[names[j]], fa = v3.dot(n, A) - d, fb = v3.dot(n, B) - d;
+      if (fa * fb > 1e-9) continue;
+      const cand = Math.abs(fa - fb) < 1e-12 ? [A, B] : [v3.add(A, v3.mul(v3.sub(B, A), fa / (fa - fb)))];
+      for (const q of cand) if (Math.abs(v3.dot(n, q) - d) < 1e-9 && !V.some((v) => v3.dist(v, q) < 1e-9)) V.push(q);
+    }
+    const O = v3.mul(V.reduce((s2, v) => v3.add(s2, v), [0, 0, 0]), 1 / V.length), e1 = v3.sub(V[0], O), e2 = v3.cross(n, e1);
+    V.sort((p, q) => Math.atan2(v3.dot(v3.sub(p, O), e2), v3.dot(v3.sub(p, O), e1)) - Math.atan2(v3.dot(v3.sub(q, O), e2), v3.dot(v3.sub(q, O), e1)));
+    const m = V.length, side = V.map((p, k) => v3.dist(p, V[(k + 1) % m])), vec = V.map((p, k) => v3.sub(V[(k + 1) % m], p));
+    const eq = (x, y) => Math.abs(x - y) < 1e-9, par = (k, l) => v3.len(v3.cross(vec[k], vec[l])) < 1e-9;
+    const ang = V.map((p, k) => { const u = v3.sub(V[(k + m - 1) % m], p), w = v3.sub(V[(k + 1) % m], p); return Math.acos(v3.dot(u, w) / (v3.len(u) * v3.len(w))); });
+    let name = "その他";
+    if (m === 3) name = eq(side[0], side[1]) && eq(side[1], side[2]) ? "正三角形" : eq(side[0], side[1]) || eq(side[1], side[2]) || eq(side[0], side[2]) ? "二等辺三角形" : "三角形";
+    else if (m === 4) {
+      const allEq = side.every((x) => eq(x, side[0])), right = ang.every((x) => eq(x, Math.PI / 2)), p02 = par(0, 2), p13 = par(1, 3);
+      name = allEq && right ? "正方形" : allEq ? "ひし形" : right ? "長方形" : p02 !== p13 && (p02 ? eq(side[1], side[3]) : eq(side[0], side[2])) ? "等脚台形" : "四角形";
+    } else if (m === 6) name = side.every((x) => eq(x, side[0])) && ang.every((x) => eq(x, ang[0])) ? "正六角形" : "六角形";
+    assert.equal(name, c.name, "切り口の形");
+    let S = [0, 0, 0];
+    for (let k = 0; k < m; k++) S = v3.add(S, v3.cross(v3.sub(V[k], O), v3.sub(V[(k + 1) % m], O)));
+    near(texEval(c.area), v3.len(S) / 2, "切り口の面積", 1e-7);
+  },
+  fullerene(c) {
+    // 五角形の数 x を 0〜200 で全部調べ、辺・頂点の数が整数でオイラーの多面体定理を満たすものを探す
+    const sol = [];
+    for (let x = 0; x <= 200; x++) {
+      const t = 5 * x + 6 * c.h;
+      if (t % 2 || t % 3) continue;
+      if (t / 3 - t / 2 + x + c.h === 2) sol.push([x, t / 3, t / 2]);
+    }
+    assert.deepEqual(sol, [[c.x, c.V, c.E]], "五角形の数・頂点・辺");
+    if (c.h === 20) { const h = hull3(solidPts("trunc-icosa-soccer")); assert.deepEqual(faceHist(h), { 5: 12, 6: 20 }); assert.equal(h.V, c.V); assert.equal(h.E, c.E); assert.ok(h.deg.every((x) => x === 3)); }
+  },
+  solidProof(c) {
+    if (c.v === "five") {
+      // 頂点に集まる角の和が 360° 未満になる (p, q) を数値で探し、それぞれ実際の正多面体があることを確かめる
+      const pq = [];
+      for (let p = 3; p <= 40; p++) for (let q = 3; q <= 40; q++) if (q * (Math.PI - (2 * Math.PI) / p) < 2 * Math.PI - 1e-12) pq.push(p + "," + q);
+      const real = Object.keys(BASE).map((k) => { const h = hull3(BASE[k]()); return Object.keys(faceHist(h))[0] + "," + h.deg[0]; });
+      assert.deepEqual(pq.sort(), real.sort(), "正多面体の (p, q)");
+    } else {
+      const h = hull3(BASE.icosa());
+      assert.deepEqual(faceHist(h), { 3: 20 }); assert.ok(h.deg.every((x) => x === 5));
+      const fs2 = []; for (let f2 = 1; f2 <= 1000; f2++) if ((3 * f2) % 10 === 0 && (3 * f2) / 5 - (3 * f2) / 2 + f2 === 2) fs2.push(f2);
+      assert.deepEqual(fs2, [20], "面の数");
     }
   },
   statsProof(c) {
