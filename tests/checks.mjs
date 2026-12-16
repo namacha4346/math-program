@@ -617,6 +617,10 @@ function checkIds(ids, from) {
   }
 }
 
+// 約数を1つずつ割って書き出す・最小公倍数を倍数を順に調べて求める（mA-3）
+const bDivs = (n) => { const d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(i); return d; };
+const bLcm = (a, b) => { let m = a; while (m % b) m += a; return m; };
+
 export const checks = {
   linIneq(c) {
     // 1次不等式・連立・絶対値を含む不等式：粗い格子の点と、答えの端の前後の細かい点で、もとの不等式と答えの真偽が一致するか
@@ -1163,6 +1167,58 @@ export const checks = {
       assert.deepEqual(faceHist(h), { 3: 20 }); assert.ok(h.deg.every((x) => x === 5));
       const fs2 = []; for (let f2 = 1; f2 <= 1000; f2++) if ((3 * f2) % 10 === 0 && (3 * f2) / 5 - (3 * f2) / 2 + f2 === 2) fs2.push(f2);
       assert.deepEqual(fs2, [20], "面の数");
+    }
+  },
+  // --- 約数と倍数（mA-3）：約数を1つずつ割って書き出し、素因数分解の公式を使わずに確かめる ---
+  divCount(c) { assert.equal(bDivs(c.n).length, c.count, "約数の個数"); },
+  divSum(c) { assert.equal(bDivs(c.n).reduce((s, d) => s + d, 0), c.sum, "約数の総和"); },
+  gcdLcm(c) {
+    assert.equal(c.G, Math.max(...bDivs(c.a).filter((d) => c.b % d === 0)), "最大公約数");
+    assert.equal(c.L, bLcm(c.a, c.b), "最小公倍数");
+  },
+  tileGcd(c) {
+    if (c.v === "gcd") {
+      // しきつめられる正方形の1辺を大きい方から探す
+      let s = Math.min(c.h, c.w); while (c.h % s || c.w % s) s--;
+      assert.equal(c.side, s, "タイルの1辺"); assert.equal(c.count, (c.h * c.w) / (s * s), "タイルの枚数");
+    } else {
+      assert.equal(c.side, bLcm(c.h, c.w), "正方形の1辺"); assert.equal(c.count, (c.side * c.side) / (c.h * c.w), "カードの枚数");
+    }
+  },
+  divMult(c) {
+    const ok = bDivs(c.n).filter((d) => (c.m ? d % c.m === 0 : d % 2 === 1));
+    assert.equal(ok.length, c.count, "条件を満たす約数の個数");
+  },
+  glPairs(c) {
+    // a < b ≦ L の組をすべて調べる
+    const found = [];
+    for (let a = 1; a <= c.L; a++) for (let b = a + 1; b <= c.L; b++) {
+      if (c.L % a || c.L % b) continue;
+      if (Math.max(...bDivs(a).filter((d) => b % d === 0)) === c.G && bLcm(a, b) === c.L) found.push([a, b]);
+    }
+    assert.deepEqual(c.pairs, found, "2数の組");
+  },
+  factPow(c) {
+    // 1 から n までの数を1つずつ p で割れるだけ割って数える
+    let k = 0;
+    for (let i = 2; i <= c.n; i++) for (let x = i; x % c.p === 0; x /= c.p) k++;
+    assert.equal(c.k, k, "素因数の個数");
+    if (c.p === 5) {
+      // 末尾の 0 の個数は、n! を BigInt で計算して数える
+      let f = 1n; for (let i = 2n; i <= BigInt(c.n); i++) f *= i;
+      const t = f.toString();
+      assert.equal(c.k, t.length - t.replace(/0+$/, "").length, "末尾の 0 の個数");
+    }
+  },
+  minDivK(c) {
+    for (let m = 1; m < c.n; m++) assert.notEqual(bDivs(m).length, c.k, `${m} の方が小さい`);
+    assert.equal(bDivs(c.n).length, c.k, "約数の個数");
+  },
+  divProof(c) {
+    if (c.v === "odd") for (let n = 1; n <= 3000; n++) assert.equal(bDivs(n).length % 2 === 1, Number.isInteger(Math.sqrt(n)), `${n}`);
+    else for (let a = 1; a <= 60; a++) for (let b = 1; b <= 60; b++) {
+      const G = Math.max(...bDivs(a).filter((d) => b % d === 0));
+      assert.equal(a * b, G * bLcm(a, b), `${a}, ${b}`);
     }
   },
   statsProof(c) {

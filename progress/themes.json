@@ -216,7 +216,7 @@
   "theme": "仮説検定の考え方",
   "subs": 9,
   "proofs": 1,
-  "mistakes": 4,
+  "mistakes": 3,
   "whys": 1,
   "fillable": 7,
   "settings": "3000以上",
@@ -232,7 +232,7 @@
   "proofs": 1,
   "mistakes": 7,
   "whys": 0,
-  "fillable": 9,
+  "fillable": 8,
   "settings": "3000以上",
   "b_min": 38,
   "b_max": 65
@@ -333,6 +333,20 @@
   "fillable": 9,
   "settings": "3000以上",
   "b_min": 40,
+  "b_max": 66
+ },
+ {
+  "theme_id": "mA-3-set-divisor",
+  "unit": "mA-3",
+  "unit_name": "数学Ａ 数学と人間の活動",
+  "theme": "約数と倍数",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 9,
+  "settings": "3000以上",
+  "b_min": 37,
   "b_max": 66
  }
 ]

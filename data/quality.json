@@ -1,5 +1,40 @@
 {
   "units": {
+    "mA-3": {
+      "updated": "2026-12-16",
+      "revision": "",
+      "checks": {
+        "math": {
+          "state": "pending",
+          "note": "Claude の確認のみ（未点検）：2026-12-16 に単元 mA-3 の最初の大問テーマ「約数と倍数」（9問）を追加。npm test で 9問×300設定を、生成器とは別の方法（1 から n までの数で割って約数を書き出し、個数・総和・条件を満たすものを数える。最小公倍数は倍数を順に調べる。n! の素因数は1つずつ割って数え、末尾の 0 は BigInt で n! を計算して数える）で照合し合格。わざと誤らせた答え 6,400 件がすべて不合格。"
+        },
+        "formats": {
+          "state": "pending",
+          "note": "Claude の確認のみ（未点検）：「約数と倍数」を追加（2026-12-16）。npm test の形式変換の点検に合格（全体で 57,492 通り）。"
+        },
+        "similar": {
+          "state": "pending",
+          "note": "Claude の確認のみ（未点検）：「約数と倍数」の類題は npm test（全テーマの類題の主要条件の回帰テスト）に合格。"
+        },
+        "batch": {
+          "state": "pending",
+          "note": "Claude の確認のみ（未点検）：「約数と倍数」の一括生成は npm test（全テーマの一括生成の回帰テスト）に合格。証明は2種類で proofContexts を用意。"
+        },
+        "browser": {
+          "state": "pending",
+          "note": "Claude の確認のみ（未点検）：2026-12-16「約数と倍数」：ブラウザ未確認（Node の KaTeX で 400 設定の数式 57,718 個を描画しエラー0件。生徒用シートを A4 の PDF（Chromium）で目視確認）。"
+        },
+        "regression": {
+          "state": "pending",
+          "note": "Claude の確認のみ（未点検）：2026-12-16「約数と倍数」追加後も npm test 全件合格（ChatGPT の回帰テストを含む。大問の小問 66,600 問、生徒用シート 10,520 小問分）。"
+        },
+        "release": {
+          "state": "pending",
+          "note": "未点検：公開ファイルの確認は点検担当（ChatGPT）。"
+        }
+      },
+      "issues": []
+    },
     "mA-1": {
       "updated": "2026-12-15",
       "revision": "6dd2393e3bc8b2f0399e18352e5feee61c3f5b3d",

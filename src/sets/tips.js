@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "mA-3-set-divisor": {
+    count: "素因数分解して、それぞれの指数に 1 を足して掛ける",
+    sum: "素因数ごとに $1 + p + p^2 + \\cdots$ を作り、それらを掛ける",
+    "gcd-lcm": "最大公約数は指数の小さいほう、最小公倍数は指数の大きいほう",
+    tile: "しきつめる正方形は公約数、並べてできる正方形は公倍数",
+    "mult-count": "$m$ の倍数の約数は $m \\times d$。$d$ は $n \\div m$ の約数",
+    "gl-pairs": "$a = Ga'$、$b = Gb'$ とおき、互いに素な $a'b' = L \\div G$ を探す",
+    factorial: "$p$、$p^2$、$p^3$、… の倍数の個数を足す",
+    "min-k": "$k$ を積に分け、大きい指数から小さい素数に割り当てる",
+    "div-proof": "素因数分解の指数で考える。$a = Ga'$、$b = Gb'$ とおく",
+  },
   "mA-1-set-solid": {
     regular: "辺の数は（面の辺の合計）÷ 2、頂点の数は（面の頂点の合計）÷ 1頂点に集まる面の数",
     skew: "同じ平面上の平行でない2直線は交わる。平行でも交わりもしないものがねじれの位置",
@@ -293,4 +304,5 @@ export const CAUTION_AT = {
   "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
+  "mA-3-set-divisor": { count: 1, factorial: 1 },  // 指数に 1 を足す、p^2 以上の倍数も数える
 };

@@ -196,15 +196,15 @@
   "unit": "mA-3",
   "unit_name": "数学A 数学と人間の活動",
   "theme": "約数と倍数",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-16"
  },
  {
   "no": 22,
   "unit": "mA-3",
   "unit_name": "数学A 数学と人間の活動",
   "theme": "ユークリッドの互除法と不定方程式",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
