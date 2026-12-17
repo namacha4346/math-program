@@ -348,5 +348,19 @@
   "settings": "3000以上",
   "b_min": 37,
   "b_max": 66
+ },
+ {
+  "theme_id": "mA-3-set-euclid",
+  "unit": "mA-3",
+  "unit_name": "数学Ａ 数学と人間の活動",
+  "theme": "ユークリッドの互除法と不定方程式",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 2,
+  "whys": 1,
+  "fillable": 9,
+  "settings": "3000以上",
+  "b_min": 37,
+  "b_max": 66
  }
 ]

@@ -1221,6 +1221,58 @@ export const checks = {
       assert.equal(a * b, G * bLcm(a, b), `${a}, ${b}`);
     }
   },
+  // --- 互除法と不定方程式（mA-3）：割り算の式を確かめ、解は範囲内の整数を全部調べて数える ---
+  euclidGcd(c) {
+    assert.equal(c.G, Math.max(...bDivs(c.b).filter((d) => c.a % d === 0)), "最大公約数");
+    let [u, v] = [c.a, c.b];
+    for (const [x, y, q, r] of c.rows) {
+      assert.deepEqual([x, y], [u, v], "割り算がつながっている");
+      assert.ok(x === y * q + r && r >= 0 && r < y, `${x} = ${y} × ${q} + ${r}`);
+      [u, v] = [y, r];
+    }
+    assert.equal(v, 0, "余り 0 で終わる"); assert.equal(u, c.G, "最後に割った数");
+  },
+  reduceFrac(c) {
+    assert.equal(c.num * c.b, c.den * c.a, "値が等しい");
+    assert.equal(bDivs(c.a).filter((d) => c.b % d === 0).length, 1, "既約分数");
+  },
+  linDio(c) {
+    // |x| ≦ 200 の整数解をすべて書き出し、一般の解の式で表せるものと一致するか
+    const found = [], formula = [];
+    for (let x = -200; x <= 200; x++) for (let y = -2000; y <= 2000; y++) if (c.A * x + c.B * y === c.C) found.push(x + "," + y);
+    for (let k = -500; k <= 500; k++) { const x = c.x0 + c.dx * k, y = c.y0 + c.dy * k; if (Math.abs(x) <= 200 && Math.abs(y) <= 2000) formula.push(x + "," + y); }
+    assert.ok(found.length >= 3, "解がある");
+    assert.deepEqual(formula.sort(), found.sort(), "整数解の全体");
+  },
+  natSol(c) {
+    const found = [];
+    for (let x = 1; x <= c.C; x++) for (let y = 1; y <= c.C; y++) if (c.A * x + c.B * y === c.C) found.push([x, y]);
+    assert.deepEqual(c.sols, found, "自然数解");
+  },
+  crtMin(c) {
+    let n = 100; while (n % c.a !== c.r1 || n % c.b !== c.r2) n++;
+    assert.equal(c.n, n, "3桁で最も小さい数");
+    for (let m = 1; m <= 600; m++) assert.equal(m % c.a === c.r1 && m % c.b === c.r2, m % c.L === c.n0 % c.L, `${m} の条件`);
+  },
+  buyMax(c) {
+    const found = [];
+    for (let x = 1; 10 * c.p * x <= 10 * c.t; x++) for (let y = 1; 10 * c.q * y <= 10 * c.t; y++) if (10 * c.p * x + 10 * c.q * y === 10 * c.t) found.push([x, y]);
+    assert.deepEqual(c.sols, found, "買い方");
+    const mx = Math.max(...found.map(([x, y]) => x + y));
+    assert.equal(c.x + c.y, mx, "個数の合計が最大");
+    assert.equal(found.filter(([x, y]) => x + y === mx).length, 1, "最大はただ1つ");
+  },
+  euclidProof(c) {
+    if (c.v === "euclid") for (let a = 1; a <= 150; a++) for (let b = 1; b <= a; b++) {
+      const r = a % b; if (!r) continue;
+      const ab = bDivs(b).filter((d) => a % d === 0), br = bDivs(b).filter((d) => r % d === 0);
+      assert.deepEqual(ab, br, `${a}, ${b} の公約数`);
+    }
+    else for (let a = 1; a <= 30; a++) for (let b = 1; b <= 30; b++) {
+      if (bDivs(a).filter((d) => b % d === 0).length !== 1) continue;
+      for (let k = -60; k <= 60; k++) if ((a * k) % b === 0) assert.equal(Math.abs(k % b), 0, `${a}, ${b}, ${k}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "mA-3-set-euclid": {
+    euclid: "割る数を余りで割ることをくり返し、余りが 0 になったときの割る数",
+    reduce: "互除法で分母と分子の最大公約数を求めて、それで割る",
+    "lin-zero": "係数が互いに素なら、$x$ は右辺の係数の倍数",
+    "lin-c": "1組の解を引いて $a(x - x_0) = -b(y - y_0)$ の形にする",
+    natural: "一般の解を $k$ で表し、$x \\geqq 1$、$y \\geqq 1$ から $k$ の範囲を決める",
+    "lin-euclid": "余りを「割られる数 − 割る数 × 商」で表し、下から代入する",
+    crt: "$n = ax + r = by + s$ とおいて、不定方程式を解く",
+    word: "代金の式を 10 で割り、自然数解をすべて挙げて比べる",
+    "euclid-proof": "公約数どうしが一致することを、両方向から示す",
+  },
   "mA-3-set-divisor": {
     count: "素因数分解して、それぞれの指数に 1 を足して掛ける",
     sum: "素因数ごとに $1 + p + p^2 + \\cdots$ を作り、それらを掛ける",
@@ -304,5 +315,6 @@ export const CAUTION_AT = {
   "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
+  "mA-3-set-euclid": { euclid: 0, "lin-c": 3, natural: 2 },  // 余りが 0 になるまで続ける、k の係数の符号、0 は自然数でない
   "mA-3-set-divisor": { count: 1, factorial: 1 },  // 指数に 1 を足す、p^2 以上の倍数も数える
 };
