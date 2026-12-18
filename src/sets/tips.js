@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "mA-3-set-base": {
+    "to-dec": "各位の数に、位の大きさ（$n$ の累乗）を掛けて足す",
+    "from-dec": "$n$ で割ることをくり返し、余りを下から順に並べる",
+    "base-to-base": "いったん 10 進法に直してから、もう一方の進法に直す",
+    arith: "10 進法に直して計算し、結果を $n$ 進法に直す",
+    "frac-to-dec": "小数点以下は $\\frac{1}{n}$、$\\frac{1}{n^2}$、… の位",
+    "dec-to-frac": "小数部分に $n$ を掛け、整数部分を上から順に並べる",
+    digits: "最小は $n^{k-1}$、最大は $n^k - 1$。個数は 差 ＋ 1",
+    weights: "3 進法で 2 の位は「3 − 1」と考えて繰り上げる",
+    "base-proof": "$n$ 進法の数を $n$ の累乗の和で表して考える",
+  },
   "mA-3-set-euclid": {
     euclid: "割る数を余りで割ることをくり返し、余りが 0 になったときの割る数",
     reduce: "互除法で分母と分子の最大公約数を求めて、それで割る",
@@ -315,6 +326,7 @@ export const CAUTION_AT = {
   "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
+  "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
   "mA-3-set-euclid": { euclid: 0, "lin-c": 3, natural: 2 },  // 余りが 0 になるまで続ける、k の係数の符号、0 は自然数でない
   "mA-3-set-divisor": { count: 1, factorial: 1 },  // 指数に 1 を足す、p^2 以上の倍数も数える
 };

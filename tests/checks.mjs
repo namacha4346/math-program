@@ -621,6 +621,9 @@ function checkIds(ids, from) {
 const bDivs = (n) => { const d = []; for (let i = 1; i <= n; i++) if (n % i === 0) d.push(i); return d; };
 const bLcm = (a, b) => { let m = a; while (m % b) m += a; return m; };
 
+// n 進法の各位の数を左から読んで値を求める（数字は 0 〜 b−1 だけ）・割り算で各位の数を求める（mA-3）
+const hornerB = (s, b) => { let v = 0; for (const ch of s) { const d = Number(ch); assert.ok(Number.isInteger(d) && d >= 0 && d < b, `${b} 進法の数字 ${ch}`); v = v * b + d; } return v; };
+const digitsB = (n, b) => { const d = []; while (n > 0) { d.unshift(n % b); n = Math.floor(n / b); } return d; };
 export const checks = {
   linIneq(c) {
     // 1次不等式・連立・絶対値を含む不等式：粗い格子の点と、答えの端の前後の細かい点で、もとの不等式と答えの真偽が一致するか
@@ -1271,6 +1274,51 @@ export const checks = {
     else for (let a = 1; a <= 30; a++) for (let b = 1; b <= 30; b++) {
       if (bDivs(a).filter((d) => b % d === 0).length !== 1) continue;
       for (let k = -60; k <= 60; k++) if ((a * k) % b === 0) assert.equal(Math.abs(k % b), 0, `${a}, ${b}, ${k}`);
+    }
+  },
+  // --- n 進法（mA-3）：各位の数を左から順に読む（ホーナー法）・全部数える・全通り試す方法で確かめる ---
+  baseToDec(c) { assert.equal(hornerB(c.s, c.b), c.N, "10 進法の値"); },
+  decToBase(c) { assert.equal(hornerB(c.s, c.b), c.N, "n 進法の値"); assert.notEqual(c.s[0], "0", "先頭は 0 でない"); },
+  baseConv(c) { assert.equal(hornerB(c.s, c.p), hornerB(c.t, c.q), "値が等しい"); assert.notEqual(c.t[0], "0", "先頭は 0 でない"); },
+  baseArith(c) {
+    const a = hornerB(c.a, c.b), b = hornerB(c.c, c.b);
+    assert.equal(hornerB(c.R, c.b), c.op === "+" ? a + b : a * b, "計算結果");
+  },
+  baseFracToDec(c) {
+    // n 進法の小数を、分母 b^m の分数にして、10 進法の小数と掛け合わせて比べる
+    const [i, f] = c.s.split("."), num = BigInt(hornerB(i + f, c.b)), den = BigInt(c.b) ** BigInt(f.length);
+    const [di, df = ""] = c.dec.split("."), dn = BigInt(di + df), dd = 10n ** BigInt(df.length);
+    assert.equal(num * dd, dn * den, "値が等しい");
+  },
+  decToBaseFrac(c) {
+    const f = c.s.split(".")[1], num = BigInt(hornerB(f, c.b)), den = BigInt(c.b) ** BigInt(f.length);
+    const [di, df = ""] = c.x.split("."), dn = BigInt(di + df), dd = 10n ** BigInt(df.length);
+    assert.equal(num * dd, dn * den, "値が等しい");
+  },
+  baseDigits(c) {
+    let n = 0;
+    for (let x = 1; x < c.b ** (c.k + 1); x++) if (digitsB(x, c.b).length === c.k) n++;
+    assert.equal(c.count, n, "k 桁の数の個数");
+  },
+  ternaryWeights(c) {
+    // 5 個のおもりを「量る物の皿・反対の皿・使わない」の 3^5 通りすべて試す
+    const W = [1, 3, 9, 27, 81], found = [];
+    for (let m = 0; m < 243; m++) {
+      let t = m, bal = 0; const pos = [], neg = [];
+      for (const w of W) { const d = t % 3; t = Math.floor(t / 3); if (d === 1) { bal += w; pos.push(w); } if (d === 2) { bal -= w; neg.push(w); } }
+      if (bal === c.N) found.push([pos, neg]);
+    }
+    assert.equal(found.length, 1, "量り方はただ1つ");
+    assert.deepEqual([[...c.pos].sort((a, b) => a - b), [...c.neg].sort((a, b) => a - b)], found[0], "おもりの置き方");
+  },
+  baseProof(c) {
+    if (c.v === "digitsum") for (let n = 2; n <= 10; n++) for (let N = 1; N <= 3000; N++) {
+      const S = digitsB(N, n).reduce((s, d) => s + d, 0);
+      assert.equal(N % (n - 1) === 0, S % (n - 1) === 0, `${n} 進法の ${N}`);
+    }
+    else for (let n = 2; n <= 10; n++) for (let k = 1; n ** k <= 100000; k++) {
+      let mx = 0; for (let x = 1; x < n ** (k + 1); x++) if (digitsB(x, n).length === k) mx = x;
+      assert.equal(mx, n ** k - 1, `${n} 進法 ${k} 桁`);
     }
   },
   statsProof(c) {
