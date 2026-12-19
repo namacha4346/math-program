@@ -220,15 +220,15 @@
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "3次式の展開・因数分解と二項定理",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-19"
  },
  {
   "no": 25,
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "整式の割り算と分数式",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

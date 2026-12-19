@@ -376,5 +376,19 @@
   "settings": "3000以上",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-1-set-binom",
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "3次式の展開・因数分解と二項定理",
+  "subs": 9,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 9,
+  "settings": "3000以上",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

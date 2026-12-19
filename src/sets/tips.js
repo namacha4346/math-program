@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "m2-1-set-binom": {
+    "cube-expand": "$(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ に当てはめる",
+    "cube-factor": "最初と最後の項を3乗の形にし、真ん中の2項が公式に合うか確かめる",
+    pascal: "パスカルの三角形の $n$ 段目の数が $(a + b)^n$ の係数",
+    coef: "一般項 ${}_n\\mathrm{C}_r a^{n-r} b^r$ で、係数の数も累乗して掛ける",
+    const: "一般項の $x$ の指数を $r$ で表し、0 になる $r$ を求める",
+    multinom: "係数は $\\frac{n!}{p!\\,q!\\,r!}$ に、各項の係数の累乗を掛けたもの",
+    "binom-sum": "$(1 + x)^n$ の二項定理の式に、うまい $x$ の値を代入する",
+    mod: "$(10k \\pm 1)^n$ と展開すると、第3項以降は 100 の倍数",
+    "binom-proof": "二項定理の式に値を代入したり、係数を比べたりする",
+  },
   "mA-3-set-base": {
     "to-dec": "各位の数に、位の大きさ（$n$ の累乗）を掛けて足す",
     "from-dec": "$n$ で割ることをくり返し、余りを下から順に並べる",
@@ -326,6 +337,7 @@ export const CAUTION_AT = {
   "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
+  "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
   "mA-3-set-euclid": { euclid: 0, "lin-c": 3, natural: 2 },  // 余りが 0 になるまで続ける、k の係数の符号、0 は自然数でない
   "mA-3-set-divisor": { count: 1, factorial: 1 },  // 指数に 1 を足す、p^2 以上の倍数も数える

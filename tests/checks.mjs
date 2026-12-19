@@ -1321,6 +1321,51 @@ export const checks = {
       assert.equal(mx, n ** k - 1, `${n} 進法 ${k} 桁`);
     }
   },
+  cubeForm(c) {
+    // 3乗の形への因数分解：式として一致し、答えが「整数係数で係数に共通の約数のない1次式」の3乗であること
+    checks.poly({ kind: "identity", expr: c.expr, want: c.want });
+    const a = parsePoly(c.want);
+    assert.ok(a.factors && a.factors.sign === 1 && a.factors.list.length === 1, `1つの式の累乗になっていない: ${c.want}`);
+    const f = a.factors.list[0];
+    assert.ok(f.paren && f.e === 3 && pDeg(f.base) === 1, `1次式の3乗になっていない: ${c.want}`);
+    assert.equal(gcd(0, [...f.base.values()].reduce(gcd, 0)), 1, `係数に共通の約数が残っている: ${c.want}`);
+  },
+  binomCoef(c) {
+    // 展開式の係数：問題の式（画面の TeX）を読み、多項式としてかけ算をくり返して展開した係数と比べる
+    assert.equal(parsePoly(c.expr).p.get(mono(c.mono)) || 0, c.want, `${c.expr} の ${mono(c.mono)} の係数`);
+  },
+  multiCoef(c) { checks.binomCoef(c); },
+  binomConst(c) {
+    // (x^α + c/x^β)^n の定数項：n 個の因数からどちらを選ぶかの 2^n 通りをすべて足し上げる
+    let sum = 0;
+    for (let m = 0; m < 2 ** c.n; m++) {
+      let e = 0, v = 1;
+      for (let j = 0; j < c.n; j++) if ((m >> j) & 1) { e -= c.be; v *= c.c; } else e += c.al;
+      if (e === 0) sum += v;
+    }
+    assert.ok(sum !== 0, "定数項がある");
+    assert.equal(c.want, sum, "定数項");
+  },
+  binomSum(c) {
+    // パスカルの三角形を足し算で作り、Σ nCk m^k を直接計算する
+    let row = [1];
+    for (let i = 0; i < c.n; i++) row = [...row, 0].map((v, j) => v + (j ? row[j - 1] : 0));
+    assert.equal(row.reduce((s, v, k) => s + v * c.m ** k, 0), c.want, "二項係数を含む和");
+  },
+  powMod(c) {
+    let v = 1n;
+    for (let i = 0; i < c.n; i++) v = (v * BigInt(c.a)) % BigInt(c.m);
+    assert.equal(Number(v), c.want, `${c.a}^${c.n} を ${c.m} で割った余り`);
+  },
+  binomProof(c) {
+    // 証明する等式を、パスカルの三角形（BigInt）で n = 1〜40 について確かめる
+    const rows = [[1n]];
+    for (let i = 1; i <= 80; i++) rows.push([...rows[i - 1], 0n].map((v, j) => v + (j ? rows[i - 1][j - 1] : 0n)));
+    for (let n = 1; n <= 40; n++) {
+      if (c.v === "ksum") assert.equal(rows[n].reduce((s, v, k) => s + BigInt(k) * v, 0n), BigInt(n) * 2n ** BigInt(n - 1), `n = ${n}`);
+      else assert.equal(rows[n].reduce((s, v) => s + v * v, 0n), rows[2 * n][n], `n = ${n}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {
