@@ -214,5 +214,133 @@
   "theme": "n 進法",
   "status": "完了",
   "done_on": "2026-12-18"
+ },
+ {
+  "no": 24,
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "3次式の展開・因数分解と二項定理",
+  "status": "次",
+  "done_on": null
+ },
+ {
+  "no": 25,
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "整式の割り算と分数式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 26,
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "等式・不等式の証明",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 27,
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "複素数と2次方程式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 28,
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "剰余の定理・因数定理と高次方程式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 29,
+  "unit": "m2-2",
+  "unit_name": "数学Ⅱ 図形と方程式",
+  "theme": "点と直線",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 30,
+  "unit": "m2-2",
+  "unit_name": "数学Ⅱ 図形と方程式",
+  "theme": "円の方程式と円と直線",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 31,
+  "unit": "m2-2",
+  "unit_name": "数学Ⅱ 図形と方程式",
+  "theme": "軌跡と領域",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 32,
+  "unit": "m2-3",
+  "unit_name": "数学Ⅱ 指数関数・対数関数",
+  "theme": "指数の拡張と指数関数",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 33,
+  "unit": "m2-3",
+  "unit_name": "数学Ⅱ 指数関数・対数関数",
+  "theme": "対数とその計算、対数関数",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 34,
+  "unit": "m2-4",
+  "unit_name": "数学Ⅱ 三角関数",
+  "theme": "一般角・弧度法と三角関数のグラフ",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 35,
+  "unit": "m2-4",
+  "unit_name": "数学Ⅱ 三角関数",
+  "theme": "三角関数の相互関係と方程式・不等式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 36,
+  "unit": "m2-4",
+  "unit_name": "数学Ⅱ 三角関数",
+  "theme": "加法定理・2倍角の公式・三角関数の合成",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 37,
+  "unit": "m2-5",
+  "unit_name": "数学Ⅱ 微分・積分の考え",
+  "theme": "微分係数と導関数、接線の方程式",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 38,
+  "unit": "m2-5",
+  "unit_name": "数学Ⅱ 微分・積分の考え",
+  "theme": "関数の増減と極値、最大・最小",
+  "status": "未着手",
+  "done_on": null
+ },
+ {
+  "no": 39,
+  "unit": "m2-5",
+  "unit_name": "数学Ⅱ 微分・積分の考え",
+  "theme": "不定積分・定積分と面積",
+  "status": "未着手",
+  "done_on": null
  }
 ]
