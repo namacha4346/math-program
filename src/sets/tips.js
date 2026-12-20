@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "m2-1-set-divfrac": {
+    div1: "最高次の項を消すように商を立て、引くことをくり返す",
+    div2: "余りの次数が割る式の次数より小さくなるまで続ける",
+    "find-div": "割られる式 ＝ 割る式 × 商 ＋ 余り の形にして割る式を求める",
+    reduce: "分子・分母を因数分解し、共通な因数で割る",
+    muldiv: "割り算は逆数を掛ける。因数分解してから約分",
+    addfrac: "分母をそろえて（通分して）から分子を足す",
+    complex: "分子と分母に同じ式を掛けて、中の分数をなくす",
+    telescope: "$\\frac{1}{x(x + d)} = \\frac{1}{d}\\left(\\frac{1}{x} - \\frac{1}{x + d}\\right)$ と分けて打ち消し合わせる",
+    "div-proof": "商になる整式を具体的に書いて、掛けて確かめる",
+  },
   "m2-1-set-binom": {
     "cube-expand": "$(a + b)^3 = a^3 + 3a^2b + 3ab^2 + b^3$ に当てはめる",
     "cube-factor": "最初と最後の項を3乗の形にし、真ん中の2項が公式に合うか確かめる",
@@ -337,6 +348,7 @@ export const CAUTION_AT = {
   "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
+  "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
   "mA-3-set-euclid": { euclid: 0, "lin-c": 3, natural: 2 },  // 余りが 0 になるまで続ける、k の係数の符号、0 は自然数でない

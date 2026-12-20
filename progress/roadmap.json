@@ -228,15 +228,15 @@
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "整式の割り算と分数式",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-20"
  },
  {
   "no": 26,
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "等式・不等式の証明",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

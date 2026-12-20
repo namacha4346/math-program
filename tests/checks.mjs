@@ -1366,6 +1366,42 @@ export const checks = {
       else assert.equal(rows[n].reduce((s, v) => s + v * v, 0n), rows[2 * n][n], `n = ${n}`);
     }
   },
+  polyDiv(c) {
+    // 整式の割り算：問題の式・答えの式を読み、A = BQ + R と（R の次数）<（B の次数）を多項式として確かめる
+    const A = parsePoly(c.A).p, B = parsePoly(c.B).p, Q = parsePoly(c.Q).p, R = parsePoly(c.R).p;
+    assert.ok(pEq(A, pAdd(pMul(B, Q), R)), `${c.A} ≠ (${c.B})(${c.Q}) + ${c.R}`);
+    assert.ok(R.size === 0 || pDeg(R) < pDeg(B), `余り ${c.R} の次数が割る式以上`);
+  },
+  polyDivisor(c) { checks.polyDiv({ A: c.A, B: c.B, Q: c.Q, R: c.R }); },
+  fracEq(c) {
+    // 分数式の計算：問題の式と答えの式を、いろいろな x の値で数として計算して比べる。答えが約分しきってあること（分母の有理数の根で分子が 0 にならない）も確かめる
+    assert.equal(c.want, c.den === "1" ? c.num : `\\frac{${c.num}}{${c.den}}`, "答えの形");
+    let used = 0;
+    for (const x of [-7.3, -4.6, -2.15, -0.7, 0.35, 1.45, 2.7, 3.9, 5.25, 8.1]) {
+      const e = c.expr.split(" \\div ").map((t) => texEval(t, { x })).reduce((u, v) => u / v), w = texEval(c.want, { x });
+      if (!Number.isFinite(e) || !Number.isFinite(w) || Math.abs(e) > 1e8) continue;
+      near(w, e, `x = ${x} での値`, 1e-7 * Math.max(1, Math.abs(e)));
+      used++;
+    }
+    assert.ok(used >= 6, "比べた点が少ない");
+    const coefs = (s) => { const p = parsePoly(s).p, a = []; for (const [k, v] of p) { const m = unmono(k); assert.ok(Object.keys(m).every((t) => t === "x"), `x 以外の文字: ${s}`); a[m.x || 0] = v; } for (let j = 0; j < a.length; j++) a[j] = a[j] || 0; return a; };
+    const N = coefs(c.num), D = coefs(c.den);
+    const val = (a, P, Qd) => a.reduce((s, v, j) => s + v * P ** j * Qd ** (a.length - 1 - j), 0);
+    const divs = (n) => { n = Math.abs(n); const d = []; for (let j = 1; j <= n; j++) if (n % j === 0) d.push(j); return d; };
+    const cands = D[0] === 0 ? [[0, 1]] : [];
+    if (D[0] !== 0) for (const P0 of divs(D[0])) for (const Qd of divs(D.at(-1))) for (const sg of [1, -1]) cands.push([sg * P0, Qd]);
+    for (const [P0, Qd] of cands) if (val(D, P0, Qd) === 0) assert.notEqual(val(N, P0, Qd) * Qd ** Math.max(0, D.length - N.length), 0, `x = ${P0}/${Qd} で分子と分母がともに 0（約分できる）`);
+  },
+  powDivProof(c) {
+    // x^n − a^n は x − a で、n が奇数なら x^n + a^n は x + a で割り切れることを、整数の値（BigInt）で確かめる
+    for (let n = 2; n <= 15; n++) for (let a = -5n; a <= 5n; a++) for (let x = -6n; x <= 6n; x++) {
+      const N = BigInt(n);
+      if (c.v === "diff") {
+        let q = 0n; for (let k = 0n; k < N; k++) q += x ** (N - 1n - k) * a ** k;
+        assert.equal((x - a) * q, x ** N - a ** N, `n = ${n}`);
+      } else if (n % 2 === 1 && x !== -a) assert.equal((x ** N + a ** N) % (x + a), 0n, `n = ${n}, a = ${a}, x = ${x}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {
