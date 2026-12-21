@@ -1402,6 +1402,76 @@ export const checks = {
       } else if (n % 2 === 1 && x !== -a) assert.equal((x ** N + a ** N) % (x + a), 0n, `n = ${n}, a = ${a}, x = ${x}`);
     }
   },
+  identCoef(c) {
+    // 恒等式：答えの a, b, c を右辺に入れて展開し、左辺と多項式として一致するかを調べる
+    const X = `(x ${c.h > 0 ? "-" : "+"} ${Math.abs(c.h)})`;
+    assert.ok(pEq(parsePoly(c.lhs).p, parsePoly(`${c.a}*${X}^2 + ${c.b}*${X} + ${c.c}`.replace(/\+ -/g, "- ")).p), "恒等式にならない");
+  },
+  partialFrac(c) {
+    // 部分分数：答えの a, b を入れた右辺と左辺を、いろいろな x の値で比べる
+    for (const x of [-7.3, -2.45, 0.35, 1.7, 4.15, 9.2]) {
+      if (Math.abs(x + c.p) < 1e-6 || Math.abs(x + c.q) < 1e-6) continue;
+      near(texEval(c.expr, { x }), c.a / (x + c.p) + c.b / (x + c.q), `x = ${x}`, 1e-9);
+    }
+  },
+  ratioVal(c) {
+    // 比例式：いろいろな k で x, y, z を作り、式の値を直接計算する
+    for (const k of [-3.5, -1, 0.25, 2, 7.75]) {
+      const x = c.a * k, y = c.b * k, z = c.c * k;
+      near(texEval(c.want), (x * y + y * z + z * x) / (x * x + y * y + z * z), `k = ${k}`, 1e-12);
+    }
+  },
+  amgmMin(c) {
+    // 最小値：x > lo の範囲を細かく調べて（最後は黄金分割で詰めて）最小値とそのときの x を求める
+    const f = (x) => texEval(c.expr, { x });
+    let bx = c.lo + 1e-3, bv = f(bx);
+    for (let x = c.lo + 1e-3; x <= c.lo + 60; x += 2e-2) { const v = f(x); if (v < bv) { bv = v; bx = x; } }
+    let lo = Math.max(c.lo + 1e-9, bx - 4e-2), hi = bx + 4e-2;
+    for (let i = 0; i < 80; i++) { const m1 = lo + (hi - lo) * 0.382, m2 = lo + (hi - lo) * 0.618; if (f(m1) < f(m2)) hi = m2; else lo = m1; }
+    near(f((lo + hi) / 2), c.min, "最小値", 1e-7);
+    if (c.at !== undefined) near((lo + hi) / 2, c.at, "最小になる x", 1e-4);
+    for (let x = c.lo + 1e-4; x <= c.lo + 300; x = c.lo + (x - c.lo) * 1.05) assert.ok(f(x) >= c.min - 1e-9, `x = ${x} で最小値より小さい`);
+  },
+  amgmLinear(c) {
+    // ax + by = s 上を x で細かく動かして xy の最大値を探す
+    let bx = 0, bv = -Infinity;
+    const N = 200000;
+    for (let i = 1; i < N; i++) { const x = (c.s / c.a) * i / N, v = x * (c.s - c.a * x) / c.b; if (v > bv) { bv = v; bx = x; } }
+    near(texEval(c.max), bv, "最大値", 1e-6);
+    near(texEval(c.x), bx, "x", 2e-4);
+    near(texEval(c.y), (c.s - c.a * texEval(c.x)) / c.b, "y は条件を満たす", 1e-12);
+  },
+  sqrtCompare(c) {
+    const S = ([a, b]) => Math.sqrt(a) + Math.sqrt(b);
+    assert.ok(S(c.big) > S(c.small) + 1e-9, "大小が逆");
+  },
+  csMin(c) {
+    // 直線 ax + by = c 上の点を細かく動かして x^2 + y^2 の最小を探す
+    const nx = c.a, ny = c.b, L = Math.hypot(nx, ny), x0 = (c.a * c.c) / (L * L) + 3, y0 = (c.c - c.a * x0) / c.b;
+    const dx = -ny / L, dy = nx / L;
+    let bv = Infinity, bt = 0;
+    for (let t = -40; t <= 40; t += 1e-4) { const v = (x0 + t * dx) ** 2 + (y0 + t * dy) ** 2; if (v < bv) { bv = v; bt = t; } }
+    near(texEval(c.min), bv, "最小値", 1e-7);
+    const X = texEval(c.x), Y = texEval(c.y);
+    near(c.a * X + c.b * Y, c.c, "条件を満たす", 1e-12);
+    near(X, x0 + bt * dx, "x", 1e-3); near(Y, y0 + bt * dy, "y", 1e-3);
+  },
+  ineqProof(c) {
+    // 証明する式を、いろいろな値で確かめる
+    for (let i = 1; i <= 2000; i++) {
+      const v = (k) => ((i * 7919 + k * 104729) % 2001) / 100 - 10;
+      if (c.v === "sq") {
+        const [a, b, d] = [v(1), v(2), v(3)];
+        assert.ok(a * a + b * b + d * d >= a * b + b * d + d * a - 1e-9, "不等式");
+        near(a * a + b * b + d * d - (a * b + b * d + d * a), ((a - b) ** 2 + (b - d) ** 2 + (d - a) ** 2) / 2, "平方の和", 1e-9);
+      } else {
+        const b = v(1), d = v(2), k = v(3);
+        if (Math.abs(b) < 1e-3 || Math.abs(d) < 1e-3 || Math.abs(k - 1) < 1e-3) continue;
+        const a = b * k, cc = d * k;
+        near((a + b) / (a - b), (cc + d) / (cc - d), "等式", 1e-6 * Math.max(1, Math.abs((a + b) / (a - b))));
+      }
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

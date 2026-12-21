@@ -102,6 +102,17 @@ export const TIPS = {
     "common-tangent": "中心から垂線を引いて直角三角形を作る。外接線は半径の差、内接線は和",
     "circle-proof": "方べきの定理は円周角で相似を示し、接弦定理は直径を引いて示す",
   },
+  "m2-1-set-ineq": {
+    identity: "右辺を展開して、両辺の同じ次数の項の係数を比べる",
+    partial: "分母を払って、両辺の係数を比べる",
+    ratio: "比例式は「＝ k」とおいて、文字を k で表す",
+    "amgm-min": "和の形にして、積が一定になる2数に相加平均と相乗平均を使う",
+    "amgm-prod": "展開してから使う。等号が成り立つかを必ず確かめる",
+    "amgm-max": "条件の式の2つの項（係数ごと）に相加平均と相乗平均を使う",
+    compare: "正の数どうしは2乗して比べてよい",
+    "cs-min": "$(a^2 + b^2)(x^2 + y^2) \\geqq (ax + by)^2$ を使う",
+    "ineq-proof": "差をとって平方の和の形に、比例式は「＝ k」とおく",
+  },
   "m2-1-set-divfrac": {
     div1: "最高次の項を消すように商を立て、引くことをくり返す",
     div2: "余りの次数が割る式の次数より小さくなるまで続ける",
@@ -348,6 +359,7 @@ export const CAUTION_AT = {
   "mA-2-set-prob": { "atleast-dice": 1 },  // 排反でない確率は足せない
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
+  "m2-1-set-ineq": { "amgm-prod": 2, "amgm-max": 0 },  // 等号が成り立つか確かめる、係数ごと2数に使う
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

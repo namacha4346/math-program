@@ -236,15 +236,15 @@
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "等式・不等式の証明",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-21"
  },
  {
   "no": 27,
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "複素数と2次方程式",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
