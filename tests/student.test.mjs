@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { THEMES } from "../src/sets/index.js";
 import { makeSet } from "../src/set.js";
-import { studentGuide, studentSheetHtml, problemSheetHtml } from "../src/lib/student.js";
+import { studentGuide, studentSheetHtml, problemSheetHtml, answerSheetHtml } from "../src/lib/student.js";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const h = { math: (t) => `<m>${esc(t)}</m>`, rich: (t) => esc(t), esc, blocks: (b) => (b?.length ? `<blocks>${b.length}</blocks>` : "") };
@@ -67,6 +67,17 @@ for (const th of THEMES) {
         assert.ok(!LEFT.test(q), `${where}: 問題用紙の変換し残し`);
         assert.ok(!/st-lbl|st-point|st-rows|st-ans/.test(q), `${where}: 問題用紙に解答・解説が入っている`);
         assert.equal((q.match(/<section/g) || []).length, (q.match(/<\/section>/g) || []).length, `${where}: 問題用紙のタグの対応`);
+        // 解答・解説（同じ組み方）：答えの一覧と解説だけ。考え方・POINT・注意・なぜ？を出さず、解説の手順を落とさない
+        const a = answerSheetHtml([{ title: "大問1", intro: set.intro, subs: [sub], numbered: true }], h);
+        assert.ok(!LEFT.test(a), `${where}: 解答・解説の変換し残し`);
+        assert.ok(!/st-point|st-lead|st-why|st-cau|>考え方<|>注意<|>なぜ？</.test(a), `${where}: 解答・解説に考え方・POINT などが入っている`);
+        assert.equal((a.match(/<span class="sub-no">\(1\)<\/span>/g) || []).length, 1, `${where}: 答えの一覧の番号`);
+        assert.equal((a.match(/class="st-no"/g) || []).length, 1, `${where}: 解説の番号`);
+        const mathSteps = sub.steps.filter((s) => s.math).length, textSteps = sub.steps.filter((s) => !s.math).length;
+        assert.ok((a.match(/class="st-ml/g) || []).length >= mathSteps, `${where}: 解説の式が足りない`);
+        assert.equal((a.match(/class="(st-m )?st-text/g) || []).length, textSteps, `${where}: 解説の文の行の数`);
+        assert.equal(/class="st-rubric"/.test(a), !!sub.rubric?.length, `${where}: 採点の目安`);
+        assert.equal((a.match(/<section/g) || []).length, (a.match(/<\/section>/g) || []).length, `${where}: 解答・解説のタグの対応`);
         n++;
       }
     }

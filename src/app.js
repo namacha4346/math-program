@@ -8,7 +8,7 @@ import { makeSetBatch, makeSimilarSet } from "./set.js";
 import { FORMATS, FORMAT } from "./formats.js";
 import { createGraph, fmt } from "./lib/graph.js";
 import { rich, math } from "./lib/render.js";
-import { studentSheetHtml, problemSheetHtml } from "./lib/student.js";
+import { studentSheetHtml, problemSheetHtml, answerSheetHtml } from "./lib/student.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -419,45 +419,26 @@ $("#free-dom").addEventListener("change", (ev) => { free.dom = ev.target.checked
 $("#free-btn").addEventListener("click", freeMode);
 $("#graph-open").addEventListener("click", () => { freeMode(); openGraph(null); });
 $("#graph-close").addEventListener("click", closeGraph);
-// ---------- 印刷：問題用紙と解答・解説を分ける ----------
-// 画面の結果を複製して、印刷用の紙面（#print-area）を作る。
-//   問題用紙：答え・解説・想定正答率・操作ボタンを外す（生徒に配れる形）
-//   解答・解説：答えと解説を開いた形。想定正答率は「表示する」にしているときだけ載せる
-function printSheet(kind) {
-  const clone = $("#problems").cloneNode(true);
-  clone.removeAttribute("id");
-  clone.querySelectorAll(".actions, .warn").forEach((e) => e.remove());
-  // 正答率の見込みは画面で確かめるためのもの。問題用紙にも解答・解説にも印刷しない
-  clone.querySelectorAll(".sub-rate, .rate").forEach((e) => e.remove());
-  if (kind === "q") clone.querySelectorAll(".ans").forEach((e) => e.remove());
-  else clone.querySelectorAll(".ans").forEach((e) => { e.hidden = false; });
-  const sheet = document.createElement("section");
-  sheet.className = `sheet sheet-${kind}`;
-  const head = document.createElement("header");
-  head.className = "sheet-head";
-  const h = document.createElement("h1");
-  h.textContent = `${$("#summary b")?.textContent || "数学"}　${kind === "q" ? "問題" : "解答・解説"}`;
-  head.append(h);
-  // 氏名欄は解答にも同じ大きさで置いて（見えなくして）、見出しの高さを問題用紙とそろえる
-  const name = document.createElement("p");
-  name.className = "sheet-name";
-  name.textContent = "　　年　　組　　番　氏名";
-  if (kind !== "q") name.style.visibility = "hidden";
-  head.append(name);
-  sheet.append(head, clone);
-  return sheet;
-}
-// 生徒用シート：問題 → 考え方・注意 → ポイント → 解答（左に式、右に説明）→ 答 → なぜ？
-// 画面に出ている大問（類題も含む）を、上から順に1枚の紙面にまとめる
-//   kind が "q" のときは、同じ組み方の問題用紙（問題文と形式に合わせた本文だけ）にする
+// ---------- 印刷：問題用紙・解答・解説・生徒用シート ----------
+// 画面に出ている大問（類題も含む）を、上から順に印刷用の紙面（#print-area）にまとめる。
+// どの紙も同じ組み方（見出しのくり返し・縦線でくくる・番号の四角）。想定正答率は印刷しない
+//   kind "s"：生徒用シート（問題 → 考え方・注意 → ポイント → 解答（左に式、右に説明）→ 答 → なぜ？）
+//   kind "q"：問題用紙（問題文と形式に合わせた本文だけ）
+//   kind "a"：解答・解説（答えの一覧と、小問ごとの解説・採点の目安。考え方・POINT は出さない）
+const SHEET = {
+  s: { cls: "sheet-s", title: "考え方と解説", html: studentSheetHtml },
+  q: { cls: "sheet-s sheet-sq", title: "問題", html: problemSheetHtml },
+  a: { cls: "sheet-s sheet-a", title: "解答・解説", html: answerSheetHtml },
+};
 function studentSheet(kind = "s") {
+  const k = SHEET[kind];
   const sets = [...$("#problems").querySelectorAll("article.card")].map((el) => el.studentData).filter(Boolean);
   const sheet = document.createElement("section");
-  sheet.className = `sheet sheet-s${kind === "q" ? " sheet-sq" : ""}`;
+  sheet.className = `sheet ${k.cls}`;
   const head = document.createElement("header");
   head.className = "sheet-head";
   const h = document.createElement("h1");
-  h.textContent = `${$("#summary b")?.textContent || "数学"}　${kind === "q" ? "問題" : "考え方と解説"}`;
+  h.textContent = `${$("#summary b")?.textContent || "数学"}　${k.title}`;
   const name = document.createElement("p");
   name.className = "sheet-name";
   name.textContent = "　　年　　組　　番　氏名";
@@ -469,7 +450,7 @@ function studentSheet(kind = "s") {
   const thead = page.createTHead().insertRow().insertCell();
   thead.append(head);
   const body = page.createTBody().insertRow().insertCell();
-  body.innerHTML = (kind === "q" ? problemSheetHtml : studentSheetHtml)(sets, { math, rich, esc, blocks: blocksHtml });
+  body.innerHTML = k.html(sets, { math, rich, esc, blocks: blocksHtml });
   sheet.append(page);
   return sheet;
 }
@@ -479,7 +460,7 @@ $("#print-btn").addEventListener("click", async () => {
   const area = document.createElement("div");
   area.id = "print-area";
   if (mode === "q" || mode === "qa") area.append(studentSheet("q"));
-  if (mode === "a" || mode === "qa") area.append(printSheet("a"));
+  if (mode === "a" || mode === "qa") area.append(studentSheet("a"));
   if (mode === "s") area.append(studentSheet());
   document.body.append(area);
   document.body.classList.add("printing");

@@ -339,6 +339,19 @@ svg.graph { width: 100%; max-width: 100%; height: auto; aspect-ratio: 1; backgro
   .sheet-s .qbox { padding: 1.4mm 3mm; border-left: 0; border-radius: 1.6mm; background: #f1f4f9; }
   .sheet-s .say .who { font-family: "Zen Maru Gothic", var(--sans); font-size: 9pt; color: var(--st-c); }
   .sheet-s .fill-step { padding-left: 3mm; border-left: .9px solid #b9c4d4; }
+  /* 解答・解説：大問のはじめに答えの一覧（薄い紺の面）、小問ごとに問題文 → 解説 → 採点の目安 */
+  .sheet-a .st-key { margin: 0 0 7mm; padding: 2.2mm 4mm 2.6mm; border-radius: 2mm; background: #e9eff7; break-inside: avoid; }
+  .sheet-a .st-key > .st-lbl { margin-bottom: 1.2mm; background: #fff; }
+  .sheet-a .st-key .ans-list { gap: 1.2mm; }
+  .sheet-a .st-key .ans-list li { grid-template-columns: 2.4em 1fr; font-family: inherit; font-weight: 700; break-inside: avoid; }
+  .sheet-a .st-key .ans-list li:has(> div:only-child) { grid-template-columns: 1fr; }
+  .sheet-a .st-key .sub-no { font-family: "Zen Maru Gothic", var(--sans); color: var(--st-c); }
+  .sheet-a .st-key .ans-list li > div { overflow: visible; }
+  .sheet-a .st-fmt { display: inline-block; margin-right: 2mm; padding: 0 1.4mm; border-radius: 1.2mm; background: var(--st-c); color: #fff; font-family: "Zen Maru Gothic", var(--sans); font-size: 7.4pt; line-height: 1.6; vertical-align: .1em; }
+  .sheet-a .st-sol { order: 3; }
+  .sheet-a .st-rubric { order: 4; font-size: 9pt; }
+  .sheet-a .st-rubric ul { margin: .8mm 0 0 1em; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .6mm; }
+  .sheet-a .st-rubric li b { display: inline-block; min-width: 3em; color: var(--st-c); font-family: "Zen Maru Gothic", var(--sans); }
 }
 
 /* パスワード画面 */

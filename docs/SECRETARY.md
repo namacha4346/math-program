@@ -48,7 +48,8 @@
 1. `Artifact` ツールで `action: "read"`、`url` に上のアドレスを指定して読む（読まないと書き込めない）
 2. `progress/roadmap.json`、`progress/worklog.json`、`progress/themes.json` を1つずつ、`Artifact` ツールの publish（`url` に上のアドレス、`asset: true`、`file_path`）でアップロードする。結果に新しい `/_blob/<id>` が出る
 3. `ArtifactData` ツール（なければ ToolSearch で読み込む）で `datasets` の `roadmap`・`worklog`・`themes` をそれぞれ `get` して version を見てから、`update` で `source.url` を新しい `/_blob/<id>` に、`updated` を `{ "at": 今の時刻（ISO 形式）, "by": "Claude（毎日の作業）" }` に書きかえる（`if_version` を付ける）
-4. 古いファイルは、どのデータからも使われなくなったら `Artifact` ツールの `action: "delete"`（`url` と古い id を `path`）で消してよい
+4. 古いファイル（どのデータからも使われなくなったもの）は、**更新のたびに消す**（2026-12-22 オーナー決定）。`Artifact` ツールの `action: "delete"`（`url` と古い id を `path`）か、`claude-artifacts` の `delete_asset` を使う。どのファイルが使われているかは、手順3で書きかえた後の `source.url` で確かめる
+   - 作業環境によってツールの名前が違う：`Artifact` / `ArtifactData` がなければ、`claude-artifacts` の `upload_asset`・`db_get`・`db_write`・`delete_asset`（ToolSearch で読み込む）で同じことをする
 5. ページ（`files/index.html`）やほかのデータは変えない。ダッシュボードの更新に失敗しても、リポジトリの作業はそのままにして、失敗したことを報告する
 
 ## ひらき帳の更新
@@ -79,4 +80,9 @@
 ## 作業環境のメモ
 
 - このリポジトリが作業場所にないときは、GitHub の `namacha4346/math-program` を取り込んでから作業する
-- テストは Node.js だけで動く（`npm test`）。ブラウザでの確認は任意（KaTeX は CDN から読むため、作業環境によっては表示確認ができない）
+- テストは Node.js だけで動く（`npm test`）
+- 画面や印刷を変えたときは、作業用の環境でローカルサーバーを立ててブラウザで表示と印刷を確かめてよい（2026-12-22 オーナー許可）。手順：
+  1. リポジトリを作業用の一時フォルダに写し、写しのほうだけで `node scripts/set-password.mjs <一時パスワード>` を実行する（本物の `src/gate-config.js` は変えない・コミットしない）
+  2. KaTeX の CDN（cdnjs）に届かない環境では、写しの `index.html` の KaTeX の読み込み先を、手元の katex（npm の `katex@0.16.9` の `dist`）に書きかえる
+  3. 写しで `python3 -m http.server` を起動し、`MATH_TEST_URL`・`MATH_TEST_PASSWORD`・`QA_PDF_DIR`（と必要なら `PLAYWRIGHT_MODULE`）を指定して `node tests/backlog.browser.mjs` を実行する。できた PDF を画像にして目でも確かめる
+  4. 作業環境の都合で確認できなかったときは、そのことを報告に書く

@@ -144,52 +144,59 @@ function indexOfTopEq(tex) {
   return -1;
 }
 
+// 解答の欄の行（左に式、右に説明）。説明が長い小問は ❶❷… の番号つきの補足にする
+//   g：{ rows, caution, cautionRow }、cau：注意の HTML（なければ ""）
+function solRowsHtml(g, h, cau) {
+  // 解答の各行：左の式（長い等式は = でそろえて罫線1行に1行ずつ）と、右の説明
+  const mathHtml = (r, mk) => {
+    const al = isLong(r.math) ? splitEq(r.math) : null;
+    const ls = al ? al.replace(/^\\begin\{aligned\}|\\end\{aligned\}$/g, "").split(/ \\\\\[0\.62em\] /) : [r.math];
+    const lhs = al ? ls[0].split("&=")[0] : "";
+    return { long: !!al, html: ls.map((l, j) => {
+      let t = al ? (j ? `\\phantom{${lhs}}${l.replace("&=", "=")}` : l.replace("&=", "=")) : l;
+      // 番号つきの補足がある行は、説明している式（1行目の = の右側）に下線を引き、番号を付ける
+      if (mk && j === 0) t = underlineRhs(t);
+      return `<div class="st-ml${mk && j === 0 ? " st-ml-mk" : ""}">${h.math(t, true)}${mk && j === 0 ? mk : ""}</div>`;
+    }).join("") };
+  };
+  const notes = g.rows.map((r, i) => (r.note && r.math ? r.note : "") || (i === g.cautionRow ? " " : ""));
+  // 右の説明が長く、式の行と行の間が大きく空いてしまう小問は、説明を ❶❷… の番号で式と結び、右の欄にまとめて並べる
+  const numbered = g.rows.length > 1 && g.rows.reduce((t, r, i) => {
+    if (!r.math && i !== g.cautionRow) return t;
+    const nl = noteLines(r.math ? r.note : "") + (i === g.cautionRow ? noteLines(g.caution) + .3 : 0);
+    const ml = r.math ? (isLong(r.math) && splitEq(r.math) ? splitEq(r.math).split("\\\\").length : 1) * 1.4 : 1;
+    return t + Math.max(0, nl - ml);
+  }, 0) >= NUMBERED_AT;
+  let rows;
+  if (!numbered) {
+    rows = g.rows.map((r, i) => {
+      const c = i === g.cautionRow ? cau : "";
+      // 文だけの行も左の列に収め、右の補足の列にははみ出させない
+      if (!r.math) return `<tr${c ? ` class="st-has-cau"` : ""}><td class="st-m st-text">${richFit(h, r.note)}</td><td class="st-note">${c}</td></tr>`;
+      const m = mathHtml(r, "");
+      return `<tr${m.long || c ? ` class="${[m.long ? "st-long" : "", c ? "st-has-cau" : ""].join(" ").trim()}"` : ""}><td class="st-m">${m.html}</td><td class="st-note">${r.note ? richFit(h, r.note, 14) : ""}${c}</td></tr>`;
+    }).join("");
+  } else {
+    let n = 0; const side = [];
+    const left = g.rows.map((r, i) => {
+      const has = notes[i].trim() || i === g.cautionRow;
+      const k = has ? ++n : 0;
+      const mk = k ? `<span class="st-mk st-mk-in"><i>${k}</i></span>` : "";
+      if (k) side.push(`<li><span class="st-mk"><i>${k}</i></span><div>${r.math && r.note ? richFit(h, r.note, 14) : ""}${i === g.cautionRow ? cau : ""}</div></li>`);
+      if (!r.math) return `<div class="st-text">${richFit(h, r.note)}${mk}</div>`;
+      return mathHtml(r, mk).html;
+    }).join("");
+    rows = `<tr class="st-numbered"><td class="st-m">${left}</td><td class="st-note"><ol class="st-notes">${side.join("")}</ol></td></tr>`;
+  }
+  return rows;
+}
+
 // 生徒用シートの HTML。sets：[{ title, intro, subs:[小問] }]、h：{ math, rich, esc, blocks }
 export function studentSheetHtml(sets, h) {
   const item = (sub, no) => {
     const g = studentGuide(sub);
     const cau = g.caution ? `<span class="st-cau"><b class="st-lbl">注意</b>${richFit(h, g.caution, 14)}</span>` : "";
-    // 解答の各行：左の式（長い等式は = でそろえて罫線1行に1行ずつ）と、右の説明
-    const mathHtml = (r, mk) => {
-      const al = isLong(r.math) ? splitEq(r.math) : null;
-      const ls = al ? al.replace(/^\\begin\{aligned\}|\\end\{aligned\}$/g, "").split(/ \\\\\[0\.62em\] /) : [r.math];
-      const lhs = al ? ls[0].split("&=")[0] : "";
-      return { long: !!al, html: ls.map((l, j) => {
-        let t = al ? (j ? `\\phantom{${lhs}}${l.replace("&=", "=")}` : l.replace("&=", "=")) : l;
-        // 番号つきの補足がある行は、説明している式（1行目の = の右側）に下線を引き、番号を付ける
-        if (mk && j === 0) t = underlineRhs(t);
-        return `<div class="st-ml${mk && j === 0 ? " st-ml-mk" : ""}">${h.math(t, true)}${mk && j === 0 ? mk : ""}</div>`;
-      }).join("") };
-    };
-    const notes = g.rows.map((r, i) => (r.note && r.math ? r.note : "") || (i === g.cautionRow ? " " : ""));
-    // 右の説明が長く、式の行と行の間が大きく空いてしまう小問は、説明を ❶❷… の番号で式と結び、右の欄にまとめて並べる
-    const numbered = g.rows.length > 1 && g.rows.reduce((t, r, i) => {
-      if (!r.math && i !== g.cautionRow) return t;
-      const nl = noteLines(r.math ? r.note : "") + (i === g.cautionRow ? noteLines(g.caution) + .3 : 0);
-      const ml = r.math ? (isLong(r.math) && splitEq(r.math) ? splitEq(r.math).split("\\\\").length : 1) * 1.4 : 1;
-      return t + Math.max(0, nl - ml);
-    }, 0) >= NUMBERED_AT;
-    let rows;
-    if (!numbered) {
-      rows = g.rows.map((r, i) => {
-        const c = i === g.cautionRow ? cau : "";
-        // 文だけの行も左の列に収め、右の補足の列にははみ出させない
-        if (!r.math) return `<tr${c ? ` class="st-has-cau"` : ""}><td class="st-m st-text">${richFit(h, r.note)}</td><td class="st-note">${c}</td></tr>`;
-        const m = mathHtml(r, "");
-        return `<tr${m.long || c ? ` class="${[m.long ? "st-long" : "", c ? "st-has-cau" : ""].join(" ").trim()}"` : ""}><td class="st-m">${m.html}</td><td class="st-note">${r.note ? richFit(h, r.note, 14) : ""}${c}</td></tr>`;
-      }).join("");
-    } else {
-      let n = 0; const side = [];
-      const left = g.rows.map((r, i) => {
-        const has = notes[i].trim() || i === g.cautionRow;
-        const k = has ? ++n : 0;
-        const mk = k ? `<span class="st-mk st-mk-in"><i>${k}</i></span>` : "";
-        if (k) side.push(`<li><span class="st-mk"><i>${k}</i></span><div>${r.math && r.note ? richFit(h, r.note, 14) : ""}${i === g.cautionRow ? cau : ""}</div></li>`);
-        if (!r.math) return `<div class="st-text">${richFit(h, r.note)}${mk}</div>`;
-        return mathHtml(r, mk).html;
-      }).join("");
-      rows = `<tr class="st-numbered"><td class="st-m">${left}</td><td class="st-note"><ol class="st-notes">${side.join("")}</ol></td></tr>`;
-    }
+    const rows = solRowsHtml(g, h, cau);
     return `<section class="st-item">
       <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div><div class="st-qt">${h.rich(g.question)}${h.blocks ? h.blocks(g.blocks) : ""}</div></div></div>
       ${g.lead || (g.caution && g.cautionRow < 0) ? `<div class="st-lead">${g.lead ? `<p><b class="st-lbl">考え方</b>${richFit(h, g.lead, SIDE_BLOCK)}</p>` : ""}${g.caution && g.cautionRow < 0 ? `<p class="st-caution"><b class="st-lbl">注意</b>${richFit(h, g.caution, SIDE_BLOCK)}</p>` : ""}</div>` : ""}
@@ -217,4 +224,28 @@ export function problemSheetHtml(sets, h) {
     ${s.intro ? `<div class="st-intro">${h.rich(s.intro)}</div>` : ""}
     ${s.subs.map((sub, i) => item(sub, s.subs.length > 1 || s.numbered ? `(${i + 1})` : "")).join("")}
   </section>`).join("");
+}
+
+// 解答・解説（先生用）の HTML。生徒用シートと同じ組み方（見出しのくり返し・縦線でくくる・番号の四角・左に式、右に説明）で、
+// 中身は「答えと解説」だけ：大問ごとの答えの一覧 → 小問ごとの問題文（問題用紙と同じ形式）と解説・採点の目安。
+// 考え方・注意・POINT・なぜ？は出さない
+export function answerSheetHtml(sets, h) {
+  const rubric = (rb) => rb?.length ? `<div class="st-rubric"><b class="st-lbl">採点</b>${rb.reduce((t, x) => t + x.pts, 0)}点満点<ul>${rb.map((x) => `<li><b>${x.pts}点</b>${h.rich(x.text)}</li>`).join("")}</ul></div>` : "";
+  const item = (sub, no) => {
+    const rows = solRowsHtml({ rows: (sub.steps || []).map((s) => ({ note: (s.text || "").trim(), math: s.math || null })), caution: null, cautionRow: -1 }, h, "");
+    return `<section class="st-item st-item-a">
+      <div class="st-q">${no ? `<span class="st-no">${h.esc(no.replace(/[()]/g, ""))}</span>` : ""}<div><div class="st-qt">${h.rich(sub.question)}${h.blocks ? h.blocks(sub.blocks) : ""}</div></div></div>
+      ${rows ? `<div class="st-sol"><b class="st-lbl">解説</b><table class="st-rows">${rows}</table></div>` : ""}
+      ${rubric(sub.rubric)}
+    </section>`;
+  };
+  return sets.map((s) => {
+    const nos = s.subs.map((_, i) => (s.subs.length > 1 || s.numbered ? `(${i + 1})` : ""));
+    return `<section class="st-set">
+    <h2 class="st-title">${h.esc(s.title)}</h2>
+    ${s.intro ? `<div class="st-intro">${h.rich(s.intro)}</div>` : ""}
+    <div class="st-key"><b class="st-lbl">答え</b><ol class="ans-list">${s.subs.map((sub, i) => `<li>${nos[i] ? `<span class="sub-no">${nos[i]}</span>` : ""}<div>${sub.format === "proof" ? `<span class="st-fmt">証明</span>` : ""}${h.rich(sub.answer)}</div></li>`).join("")}</ol></div>
+    ${s.subs.map((sub, i) => item(sub, nos[i])).join("")}
+  </section>`;
+  }).join("");
 }
