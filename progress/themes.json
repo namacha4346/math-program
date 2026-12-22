@@ -418,5 +418,19 @@
   "settings": "3000以上",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-1-set-cpx",
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "複素数と2次方程式",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 7,
+  "settings": "710",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

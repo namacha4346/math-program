@@ -244,15 +244,15 @@
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "複素数と2次方程式",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-22"
  },
  {
   "no": 28,
   "unit": "m2-1",
   "unit_name": "数学Ⅱ いろいろな式",
   "theme": "剰余の定理・因数定理と高次方程式",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

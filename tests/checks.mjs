@@ -1472,6 +1472,63 @@ export const checks = {
       }
     }
   },
+  cpxQuad(c) {
+    // 複素数と2次方程式：解の公式は使わず、x^2 + Bx + C の2つの根を数値の反復（Durand–Kerner 法）で求め、
+    // 判別式は定義どおり、ほかの答えは根を代入・計算した値と比べる
+    const add = (u, v) => [u[0] + v[0], u[1] + v[1]], mul = (u, v) => [u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0]];
+    const div = (u, v) => { const d = v[0] * v[0] + v[1] * v[1]; return [(u[0] * v[0] + u[1] * v[1]) / d, (u[1] * v[0] - u[0] * v[1]) / d]; };
+    const evalQ = (cf, z) => cf.reduce((t, a) => add(mul(t, z), [a, 0]), [0, 0]); // 係数（高い次数から）で多項式の値
+    const rootsOf = (cf) => { // 2次の多項式（最高次の係数 1）の根
+      let z = [[0.4, 0.9], [-0.65, 0.72]];
+      for (let it = 0; it < 500; it++) z = z.map((zi, i) => add(zi, mul([-1, 0], div(evalQ(cf, zi), mul(add(zi, mul([-1, 0], z[1 - i])), [1, 0])))));
+      return z.sort((u, v) => v[1] - u[1]); // 虚部が正の方を先に
+    };
+    const nearC = (u, v, msg) => { near(u[0], v[0], `${msg}（実部）`, 1e-7); near(u[1], v[1], `${msg}（虚部）`, 1e-7); };
+    // a + bi の TeX を複素数に（i を x として読み、x について1次式であることも確かめる）
+    const cpxVal = (tex) => { const f = (x) => texEval(tex.replace(/i/g, "x"), { x }); const a = f(0), b = f(1) - a; near(f(2) - a, 2 * b, `${tex} が a + bi の形`, 1e-9); return [a, b]; };
+    // x の2次以下の多項式の TeX → 係数（高い次数から）
+    const coefs = (tex) => { const f = (x) => texEval(tex, { x }); const c0 = f(0), c1 = (f(1) - f(-1)) / 2, c2 = (f(1) + f(-1)) / 2 - c0; near(f(3), 9 * c2 + 3 * c1 + c0, `${tex} が2次以下`, 1e-9); return [c2, c1, c0]; };
+    if (c.kind === "conjProof") {
+      for (let t = 1; t <= 200; t++) {
+        const a = (t % 5) + 1, b = ((t * 7) % 11) - 5, cc = Math.floor((b * b) / (4 * a)) + 1 + (t % 4);
+        const [z] = rootsOf([1, b / a, cc / a]);
+        assert.ok(Math.abs(z[1]) > 1e-6, "虚数解");
+        nearC(evalQ([a, b, cc], [z[0], -z[1]]), [0, 0], "共役も解");
+      }
+      return;
+    }
+    const cf = [1, c.B, c.C], [al, be] = rootsOf(cf);
+    nearC(evalQ(cf, al), [0, 0], "根の計算");
+    assert.ok(al[1] > 1e-6, "虚数解をもつ");
+    switch (c.kind) {
+      case "disc":
+        near(texEval(c.want), c.B * c.B - 4 * c.C, "判別式");
+        assert.equal(c.sort, texEval(c.want) < 0 ? "異なる2つの虚数解" : texEval(c.want) > 0 ? "異なる2つの実数解" : "重解", "解の種類");
+        break;
+      case "roots": nearC([+c.re, +c.im], al, "虚部が正の解"); nearC([+c.re, -c.im], be, "もう一方の解"); break;
+      case "sumprod": nearC([texEval(c.sum), 0], add(al, be), "α + β"); nearC([texEval(c.prod), 0], mul(al, be), "αβ"); break;
+      case "recip": nearC(cpxVal(c.want), div([1, 0], al), "1/α"); break;
+      case "sym": {
+        const v = c.sym === "sq" ? add(mul(al, al), mul(be, be)) : c.sym === "cube" ? add(mul(al, mul(al, al)), mul(be, mul(be, be))) : add(div(be, al), div(al, be));
+        nearC([texEval(c.want), 0], v, `対称式 ${c.sym}`);
+        break;
+      }
+      case "neweq": {
+        const k = coefs(c.want.replace(/\s*=\s*0$/, ""));
+        near(k[0], 1, "x^2 の係数");
+        for (const z of [al, be]) nearC(evalQ(k, add(z, [c.k, 0])), [0, 0], "α + k、β + k が解");
+        break;
+      }
+      case "power": {
+        const r = coefs(c.rem);
+        near(r[0], 0, "余りは1次以下");
+        for (const z of [al, be]) nearC(evalQ(r, z), mul(z, mul(z, z)), "余りに解を代入すると x^3 の値");
+        nearC(cpxVal(c.want), mul(al, mul(al, al)), "α^3");
+        break;
+      }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

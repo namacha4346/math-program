@@ -113,6 +113,17 @@ export const TIPS = {
     "cs-min": "$(a^2 + b^2)(x^2 + y^2) \\geqq (ax + by)^2$ を使う",
     "ineq-proof": "差をとって平方の和の形に、比例式は「＝ k」とおく",
   },
+  "m2-1-set-cpx": {
+    disc: "$D < 0$ なら、異なる2つの虚数解をもつ（解がないわけではない）",
+    solve: "$\\sqrt{-k} = \\sqrt{k}\\,i$（$k > 0$）として解の公式を使う",
+    "sum-prod": "$\\alpha + \\beta = -\\frac{b}{a}$、$\\alpha\\beta = \\frac{c}{a}$。和にはマイナスが付く",
+    recip: "分母に共役な複素数をかけて、分母を実数にする",
+    sym: "対称式は $\\alpha + \\beta$ と $\\alpha\\beta$ で表してから代入する",
+    "new-eq": "2数の和と積を求め、$x^2 - (\\text{和})x + (\\text{積}) = 0$",
+    power: "高い次数の式は2次式で割り、$\\alpha^2 + b\\alpha + c = 0$ を使って余りに代入する",
+    "conj-proof": "両辺の共役をとり、係数が実数なら $\\overline{a} = a$ を使う",
+  },
+
   "m2-1-set-divfrac": {
     div1: "最高次の項を消すように商を立て、引くことをくり返す",
     div2: "余りの次数が割る式の次数より小さくなるまで続ける",
@@ -360,6 +371,7 @@ export const CAUTION_AT = {
   "mA-2-set-indep": { exact: 0 },  // nCk をかけ忘れる
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
   "m2-1-set-ineq": { "amgm-prod": 2, "amgm-max": 0 },  // 等号が成り立つか確かめる、係数ごと2数に使う
+  "m2-1-set-cpx": { disc: 1, "sum-prod": 0, sym: 0 },  // 解なしと答える・和の符号・2αβ の引き忘れ
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

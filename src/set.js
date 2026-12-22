@@ -236,7 +236,7 @@ function assignFormats(items, opts, avoid, r) {
 
 // 流れのある大問の小問選び。selectItems（src/lib/irt.js）と同じ採点に、
 // 「結果を使う前の小問が組み合わせに入っていない」「どの小問ともつながらない」ことへの減点を加える
-const MISSING_PENALTY = 0.05, LONE_PENALTY = 0.03;
+const MISSING_PENALTY = 0.05, LONE_PENALTY = 0.02;
 function selectFlow(pool, n, T, target, r, avoid = new Set()) {
   const each = Array.isArray(target) ? [...target].sort((u, v) => v - u) : null;
   const scored = [];
@@ -256,7 +256,7 @@ function selectFlow(pool, n, T, target, r, avoid = new Set()) {
     scored.push({ items, ps, mean, gap, score: gap + penalty });
   }
   const best = Math.min(...scored.map((x) => x.score));
-  const near = scored.filter((x) => x.score <= best + 0.015);
+  const near = scored.filter((x) => x.score <= best + 0.04); // 流れのある大問は組み合わせが限られるので、少し広めの幅から選んで変化をつける
   return near[Math.floor(r.next() * near.length)];
 }
 function* combosOf(arr, k, start = 0, acc = []) {
@@ -282,7 +282,13 @@ function linkFlow(theme, ctx, chosen) {
     const word = (id) => (pos.get(id) < k ? `(${pos.get(id)}) より` : "与えられた条件より");
     const sub = resolveRefs(c.sub, word);
     const givens = c.uses.filter((u) => !(pos.get(u) < k)).map((u) => theme.items.find((it) => it.id === u)?.given?.(ctx)).filter(Boolean);
-    if (givens.length) sub.question = givens.join("") + sub.question;
+    if (givens.length) {
+      const g = givens.join("");
+      sub.question = g + sub.question;
+      // 問題文の前に置いた結果に出てくる値（3文字以上）は、解説で空欄にしない（答えが見えてしまうので）
+      const unq = (t) => t && t.replace(/⟦([^⟦⟧]*)⟧/g, (whole, x) => (x.length >= 3 && g.includes(x) ? x : whole));
+      sub.steps = (sub.steps || []).map((st) => ({ ...st, text: unq(st.text), ...(st.math ? { math: unq(st.math) } : {}) }));
+    }
     c.sub = sub;
   }
 }
