@@ -1,5 +1,5 @@
 // 数学A 場合の数と確率（mA-2）大問テーマ：独立な試行・反復試行
-// さいころと硬貨・2つの袋（独立な試行）、n 回中 k 回、初めて勝つのが r 回目、少なくとも2回、3勝先取の勝負、勝負が決まる回、数直線上の点の移動、反復試行の確率の証明
+// 決まった順番で勝ち負けする・最初の2試合を同じ人が勝つ（独立な試行）、n 回中 k 回、初めて勝つのが r 回目、少なくとも2回、3勝先取の勝負、勝負が決まる回、数直線上の点の移動、反復試行の確率の証明
 // 解説の ⟦ ⟧ は穴埋め・会話文で空欄にできる値（src/formats.js）
 import { Q } from "../lib/frac.js";
 import { C, nCr, safeBlanks } from "./mA-2-perm.js";
@@ -9,70 +9,73 @@ const pw = (x, e) => { let r = new Q(1); for (let i = 0; i < e; i++) r = r.mul(x
 const powTex = (x, e) => (e === 0 ? "" : e === 1 ? x.tex() : `\\left(${x.tex()}\\right)^{${e}}`);
 const term = (n, k, p, q) => [n === k || k === 0 ? "" : nCr(n, k), powTex(p, k), powTex(q, n - k)].filter(Boolean).join(" ");
 const PROBS = [[1, 3], [2, 3], [1, 2], [2, 5], [3, 5], [1, 4], [3, 4]];
-const EVENTS = [
-  { name: "3の倍数の目", k: 2 }, { name: "偶数の目", k: 3 }, { name: "1の目", k: 1 }, { name: "5以上の目", k: 2 }, { name: "4以下の目", k: 4 },
-];
+// 3試合の勝ち負けの順番（A・B のどちらが勝つか）
+const PATTERNS = ["AAB", "ABA", "BAA", "ABB", "BAB", "BBA", "AAA", "BBB"];
 
 const indepTheme = {
   id: "mA-2-set-indep",
   unitId: "mA-2",
   name: "独立な試行・反復試行",
-  description: "さいころと硬貨・2つの袋（独立な試行）、n 回中 k 回起こる確率、初めて勝つ回、少なくとも2回、3勝先取の勝負、勝負が決まる回、数直線上の点の移動、反復試行の確率の証明まで",
+  description: "決まった順番で勝ち負けする・同じ人が続けて勝つ（独立な試行）、n 回中 k 回起こる確率、初めて勝つ回、少なくとも2回、3勝先取の勝負、勝負が決まる回、数直線上の点の移動、反復試行の確率の証明まで",
+  // 流れのある大問：「n 回中ちょうど k 回勝つ」→「点の移動」（同じ n 回・同じ勝ち数）、「4試合目で決まる」→「A が優勝する」
+  flow: true,
   build(r) {
-    const [a, b] = r.pick(PROBS), n = r.int(4, 6), wn = r.int(4, 6);
-    const xs = []; for (let x = -(wn - 2); x <= wn - 2; x += 2) xs.push(x);
+    const [a, b] = r.pick(PROBS), n = r.int(4, 6), k = r.int(1, n - 1);
     return {
       p: [a, b],
-      n, k: r.int(1, n - 1),
+      n, k,
       first: r.int(2, 4),
-      ev: r.pick(EVENTS),
-      bags: [r.int(1, 5), r.int(1, 5), r.int(1, 5), r.int(1, 5)],
-      walk: { n: wn, x: r.pick(xs) },
+      pat: r.pick(PATTERNS),
+      // 点の移動は「n 回中ちょうど k 回勝つ」と同じ n 回・同じ勝ち数になる座標にする（前の小問の結果を使えるように）
+      walk: { n, x: 2 * k - n },
     };
   },
   intro: ({ p: [a, b] }) => `A と B が何回か試合をする。1回の試合で A が勝つ確率は $${new Q(a, b).tex()}$ で、引き分けはなく、各試合の結果はほかの試合の結果に影響しないものとする。次の問いに答えよ。`,
   items: [
     {
-      id: "dice-coin", name: "さいころと硬貨（独立な試行）", b: 36,
-      make({ ev: { name, k } }) {
-        const pd = new Q(k, 6), v = pd.mul(new Q(1, 2)).tex();
+      // 本文の試合の設定で、独立な試行の積を使う（id は以前の「さいころと硬貨」のまま）
+      id: "dice-coin", name: "決まった順番で勝ち負けする（独立な試行）", b: 36,
+      make({ p: [a, b], pat }) {
+        const p = new Q(a, b), q = new Q(b - a, b), seq = pat.split("").map((x) => (x === "A" ? p : q));
+        const v = seq.reduce((t, x) => t.mul(x), new Q(1)).tex();
+        const word = pat.split("").map((x, i) => `${i + 1}試合目に ${x}`).join("、");
         return {
-          question: `1個のさいころと1枚の硬貨を同時に投げるとき、さいころは${name}が出て、硬貨は表が出る確率を求めよ。`,
+          question: `${word} が勝つ確率を求めよ。`,
           answer: `$${v}$`,
           steps: [
-            { text: `さいころを投げる試行と硬貨を投げる試行は、互いの結果に影響しない（独立）。` },
-            { text: `さいころで${name}が出る確率は $⟦${pd.tex()}⟧$、硬貨で表が出る確率は $\\frac{1}{2}$。` },
-            { text: "独立な試行の確率は積になるので", math: `${pd.tex()} \\times \\frac{1}{2} = ⟦${v}⟧` },
+            { text: `B が勝つ確率は $1 - ${p.tex()} = ⟦${q.tex()}⟧$。` },
+            { text: "各試合の結果はほかの試合の結果に影響しない（独立な試行）ので、それぞれの試合の確率をかける。", math: `${seq.map((x) => x.tex()).join(" \\times ")} = ⟦${v}⟧` },
           ],
-          check: { type: "trials", kind: "diceCoin", ev: name, want: v },
+          check: { type: "trials", kind: "pattern", p: [a, b], pattern: pat, want: v },
         };
       },
     },
     {
-      id: "bags", name: "2つの袋から1個ずつ", b: 42,
-      make({ bags: [r1, w1, r2, w2] }) {
-        const t1 = r1 + w1, t2 = r2 + w2, v = new Q(r1 * r2 + w1 * w2, t1 * t2).tex(), W = new Q(r1 * r2, t1 * t2).tex();
-        const rr = new Q(r1, t1).mul(new Q(r2, t2)), ww = new Q(w1, t1).mul(new Q(w2, t2));
+      // 本文の試合の設定で、排反な場合の和を使う（id は以前の「2つの袋から1個ずつ」のまま）
+      id: "bags", name: "最初の2試合を同じ人が勝つ", b: 42,
+      make({ p: [a, b] }) {
+        const p = new Q(a, b), q = new Q(b - a, b), aa = p.mul(p), bb = q.mul(q), v = aa.add(bb).tex();
         return {
-          question: `袋 X には赤玉 ${r1} 個と白玉 ${w1} 個、袋 Y には赤玉 ${r2} 個と白玉 ${w2} 個が入っている。X、Y から1個ずつ玉を取り出すとき、2個が同じ色である確率を求めよ。`,
+          question: "1試合目と2試合目を同じ人が続けて勝つ確率を求めよ。",
           answer: `$${v}$`,
           steps: [
-            { text: "X から取り出す試行と Y から取り出す試行は独立。「同じ色」は「2個とも赤」と「2個とも白」に分かれ、この2つは同時には起こらない（排反）。" },
-            { text: "2個とも赤：", math: `\\frac{${r1}}{${t1}} \\times \\frac{${r2}}{${t2}} = ⟦${rr.tex()}⟧` },
-            { text: "2個とも白：", math: `\\frac{${w1}}{${t1}} \\times \\frac{${w2}}{${t2}} = ⟦${ww.tex()}⟧` },
-            { text: "加法定理より、2つの確率を足して", math: `(\\text{2個とも赤}) + (\\text{2個とも白}) = ⟦${v}⟧` },
+            { text: "「同じ人が続けて勝つ」は「A が2連勝」と「B が2連勝」に分かれ、この2つは同時には起こらない（排反）。" },
+            { text: "A が2連勝：", math: `${p.tex()} \\times ${p.tex()} = ⟦${aa.tex()}⟧` },
+            { text: `B が2連勝（B が勝つ確率は $${q.tex()}$）：`, math: `${q.tex()} \\times ${q.tex()} = ⟦${bb.tex()}⟧` },
+            { text: "加法定理より、2つの確率を足して", math: `(\\text{A が2連勝}) + (\\text{B が2連勝}) = ⟦${v}⟧` },
           ],
           mistake: {
-            claim: "同じ色になるのは2個とも赤のときと考えて、赤の確率どうしをかけた値",
-            wrong: `$${W}$`,
-            point: "「同じ色」には「2個とも白」の場合もある。2つの場合は排反なので、それぞれの確率を足す。",
+            claim: `同じ人が続けて勝つのは A が2連勝するときと考えて、$${p.tex()} \\times ${p.tex()}$`,
+            wrong: `$${aa.tex()}$`,
+            point: "「同じ人」には B が2連勝する場合もある。2つの場合は排反なので、それぞれの確率を足す。",
           },
-          check: { type: "trials", kind: "bags", bags: [r1, w1, r2, w2], want: v },
+          check: { type: "trials", kind: "sameTwo", p: [a, b], want: v },
         };
       },
     },
     {
       id: "exact", name: "n 試合中ちょうど k 回勝つ（反復試行）", b: 46,
+      given: ({ p: [a, b], n, k }) => `${n} 回試合をするとき、A がちょうど ${k} 回勝つ確率は $${pw(new Q(a, b), k).mul(pw(new Q(b - a, b), n - k)).mul(new Q(C(n, k))).tex()}$ である。`,
       make({ p: [a, b], n, k }) {
         const p = new Q(a, b), q = new Q(b - a, b), one = pw(p, k).mul(pw(q, n - k)), v = one.mul(new Q(C(n, k))).tex();
         return {
@@ -127,6 +130,7 @@ const indepTheme = {
     },
     {
       id: "ends-at-4", name: "勝負が4試合目で決まる", b: 56,
+      given: ({ p: [a, b] }) => `先に3回勝った方を優勝とするとき、A が4試合目で優勝する確率は $${pw(new Q(a, b), 3).mul(new Q(b - a, b)).mul(new Q(3)).tex()}$ である。`,
       make({ p: [a, b] }) {
         const p = new Q(a, b), q = new Q(b - a, b), Aw = pw(p, 3).mul(q).mul(new Q(3)), Bw = pw(q, 3).mul(p).mul(new Q(3)), v = Aw.add(Bw).tex();
         return {
@@ -143,7 +147,7 @@ const indepTheme = {
       },
     },
     {
-      id: "series", name: "3勝先取で A が優勝する", b: 59,
+      id: "series", name: "3勝先取で A が優勝する", b: 59, uses: ["ends-at-4"],
       make({ p: [a, b] }) {
         const p = new Q(a, b), q = new Q(b - a, b);
         const t3 = pw(p, 3), t4 = pw(p, 3).mul(q).mul(new Q(3)), t5 = pw(p, 3).mul(pw(q, 2)).mul(new Q(6));
@@ -154,7 +158,7 @@ const indepTheme = {
           steps: [
             { text: "A が優勝する試合数（3・4・5試合目）で場合分けする。どの場合も、最後の試合は A が勝つ。" },
             { text: "3試合で優勝（3連勝）：", math: `${powTex(p, 3)} = ⟦${t3.tex()}⟧` },
-            { text: "4試合で優勝（3試合目までに2勝1敗、4試合目に勝つ）：", math: `${nCr(3, 2)} \\, ${powTex(p, 2)} ${q.tex()} \\times ${p.tex()} = ⟦${t4.tex()}⟧` },
+            { text: "4試合で優勝：@{ends-at-4}、A が4試合目で優勝する確率（3試合目までに2勝1敗、4試合目に勝つ）は", math: `${nCr(3, 2)} \\, ${powTex(p, 2)} ${q.tex()} \\times ${p.tex()} = ⟦${t4.tex()}⟧` },
             { text: "5試合で優勝（4試合目までに2勝2敗、5試合目に勝つ）：", math: `${nCr(4, 2)} \\, ${powTex(p, 2)} ${powTex(q, 2)} \\times ${p.tex()} = ⟦${t5.tex()}⟧` },
             { text: "3つの場合は排反なので", math: `(\\text{3試合}) + (\\text{4試合}) + (\\text{5試合}) = ⟦${v}⟧` },
           ],
@@ -168,7 +172,7 @@ const indepTheme = {
       },
     },
     {
-      id: "walk", name: "数直線上の点の移動", b: 62,
+      id: "walk", name: "数直線上の点の移動", b: 62, uses: ["exact"],
       make({ p: [a, b], walk: { n, x } }) {
         const p = new Q(a, b), q = new Q(b - a, b), u = (n + x) / 2, v = pw(p, u).mul(pw(q, n - u)).mul(new Q(C(n, u))).tex();
         return {
@@ -177,7 +181,7 @@ const indepTheme = {
           steps: [
             { text: `A が勝つ回数を $m$ とすると、B が勝つ回数は $${n} - m$ で、P の座標は $m - (${n} - m) = 2m - ${n}$。` },
             { text: `$2m - ${n} = ${x}$ より $m = ⟦${u}⟧$。つまり ${n} 回中 A がちょうど ${u} 回勝つ確率を求めればよい。` },
-            { text: "反復試行の確率より", math: `${term(n, u, p, q)} = ⟦${v}⟧` },
+            { text: `@{exact}、${n} 回中 A がちょうど ${u} 回勝つ確率は`, math: `${term(n, u, p, q)} = ⟦${v}⟧` },
           ],
           why: {
             question: `P が座標 ${x} にあるかどうかが、試合の勝ち負けの順番によらず、A の勝った回数だけで決まるのはなぜか。説明せよ。`,

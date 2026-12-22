@@ -3,6 +3,12 @@
 //   2. 選んだ出題形式で出せる候補にしぼり、目標の正答率に合う小問の組み合わせを選ぶ
 //   3. 選んだ小問に出題形式を割り当てる（目標に合い、形式がなるべくばらけるように）
 //   4. 形式に合わせて問題文・答え・解説を変換する
+//
+// 流れのある大問（theme.flow が true）：
+//   小問は theme.items の順に並べる（易しい順ではなく、問題の流れの順）。
+//   小問の uses：その小問が結果を使う前の小問の id。前の小問を選ぶ組み合わせを優先する。
+//   前の小問を出さないとき（または理由説明の形にしたとき）は、その小問の given(ctx)（結果を述べる文）を問題文の前に置く。
+//   問題文・解説の @{id} は、前の小問を出すときは「(2) より」、出さないときは「与えられた条件より」になる。
 import { rng, newSeed } from "./lib/rng.js";
 import { selectItems, pCorrect, extremePenalty } from "./lib/irt.js";
 import { formatsOf, variantsOf, formatOffset, applyFormat, FORMATS } from "./formats.js";
@@ -22,12 +28,12 @@ export function makeSet(theme, opts, seed = newSeed(), { context, difficulty } =
 
   // 候補：使える形式（と、その中の種類）ごとの目安偏差値
   const cands = [];
-  for (const it of theme.items) {
+  for (const [idx, it] of theme.items.entries()) {
     const sub = it.make(ctx);
     const os = [];
     for (const f of formatsOf(sub).filter((f) => allowed.includes(f)))
       for (const v of variantsOf(sub, f)) os.push({ format: f, variant: v, b: it.b + formatOffset(f, v) });
-    if (os.length) cands.push({ id: it.id, name: it.name, tip: it.tip || null, cautionAt: it.cautionAt ?? null, sub, opts: os, b: avg(os.map((o) => o.b)) });
+    if (os.length) cands.push({ idx, uses: it.uses || [], id: it.id, name: it.name, tip: it.tip || null, cautionAt: it.cautionAt ?? null, sub, opts: os, b: avg(os.map((o) => o.b)) });
   }
 
   let chosen;
@@ -45,11 +51,12 @@ export function makeSet(theme, opts, seed = newSeed(), { context, difficulty } =
     const n = Math.min(opts.n, cands.length);
     if (difficulty) chosen = chooseDirectional(cands, n, opts, difficulty);
     else {
-      const sel = selectItems(cands, n, opts.T, opts.target, r, { avoid: avoid.items });
+      const sel = theme.flow ? selectFlow(cands, n, opts.T, opts.target, r, avoid.items) : selectItems(cands, n, opts.T, opts.target, r, { avoid: avoid.items });
       chosen = assignFormats(sel.items, opts, avoid, r);
     }
   }
-  chosen.sort((u, w) => u.pick.b - w.pick.b);
+  chosen.sort(theme.flow ? (u, w) => u.idx - w.idx : (u, w) => u.pick.b - w.pick.b);
+  if (theme.flow) linkFlow(theme, ctx, chosen);
 
   const subs = chosen.map((c) => ({
     id: c.id,
@@ -225,6 +232,59 @@ function assignFormats(items, opts, avoid, r) {
     if (score < bestScore) { bestScore = score; best = os; }
   }
   return items.map((it, i) => ({ ...it, pick: best[i] }));
+}
+
+// 流れのある大問の小問選び。selectItems（src/lib/irt.js）と同じ採点に、
+// 「結果を使う前の小問が組み合わせに入っていない」「どの小問ともつながらない」ことへの減点を加える
+const MISSING_PENALTY = 0.05, LONE_PENALTY = 0.03;
+function selectFlow(pool, n, T, target, r, avoid = new Set()) {
+  const each = Array.isArray(target) ? [...target].sort((u, v) => v - u) : null;
+  const scored = [];
+  for (const c of combosOf(pool, n)) {
+    const items = [...c].sort((u, v) => u.b - v.b);
+    const ps = items.map((it) => pCorrect(T, it.b));
+    const mean = ps.reduce((t, p) => t + p, 0) / n;
+    const gap = each ? ps.reduce((t, p, i) => t + Math.abs(p - each[i]), 0) / n : Math.abs(mean - target);
+    let penalty = 0;
+    for (let i = 1; i < items.length; i++) if (items[i].b - items[i - 1].b < 3) penalty += 0.02;
+    for (const it of items) if (avoid.has(it.id)) penalty += 0.03;
+    if (!each) penalty += extremePenalty(ps, target);
+    const ids = new Set(items.map((it) => it.id));
+    for (const it of items) for (const u of it.uses) if (!ids.has(u) && pool.some((x) => x.id === u)) penalty += MISSING_PENALTY;
+    // どの小問ともつながらない（結果を使いも使われもしない）小問は、単発の問題になるので減点
+    if (n > 1) for (const it of items) if (!it.uses.some((u) => ids.has(u)) && !items.some((x) => x.uses.includes(it.id))) penalty += LONE_PENALTY;
+    scored.push({ items, ps, mean, gap, score: gap + penalty });
+  }
+  const best = Math.min(...scored.map((x) => x.score));
+  const near = scored.filter((x) => x.score <= best + 0.015);
+  return near[Math.floor(r.next() * near.length)];
+}
+function* combosOf(arr, k, start = 0, acc = []) {
+  if (acc.length === k) { yield acc; return; }
+  for (let i = start; i < arr.length; i++) yield* combosOf(arr, k, i + 1, [...acc, arr[i]]);
+}
+
+// 前の小問への参照をつなぐ（@{id} を番号に、出さない小問の結果は問題文の前に置く）
+const REF = /@\{([\w-]+)\}/g;
+function resolveRefs(v, word) {
+  if (typeof v === "string") return v.replace(REF, (_, id) => word(id));
+  if (Array.isArray(v)) return v.map((x) => resolveRefs(x, word));
+  if (v && typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype)
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === "check" ? x : resolveRefs(x, word)]));
+  return v;
+}
+function linkFlow(theme, ctx, chosen) {
+  // 結果を求める形で出す小問だけを「前の小問」として参照できる（理由説明の形では結果を求めない）
+  const pos = new Map();
+  chosen.forEach((c, i) => { if (c.pick.variant !== "why") pos.set(c.id, i + 1); });
+  for (const c of chosen) {
+    const k = pos.get(c.id) ?? Infinity;
+    const word = (id) => (pos.get(id) < k ? `(${pos.get(id)}) より` : "与えられた条件より");
+    const sub = resolveRefs(c.sub, word);
+    const givens = c.uses.filter((u) => !(pos.get(u) < k)).map((u) => theme.items.find((it) => it.id === u)?.given?.(ctx)).filter(Boolean);
+    if (givens.length) sub.question = givens.join("") + sub.question;
+    c.sub = sub;
+  }
 }
 
 function avg(xs) {

@@ -1949,6 +1949,10 @@ export const checks = {
         for (const x of X) for (const y of Y) if (x === y) v += 1 / (X.length * Y.length);
         break;
       }
+      // 決まった順番の勝ち負け（"AAB" など）：その長さの列をすべて書き出し、順番が一致する列の確率を足す
+      case "pattern": for (const t of tuples(c.pattern.length, 2)) if (t.every((x, i) => (x ? "A" : "B") === c.pattern[i])) v += seqP(t); break;
+      // 最初の2試合を同じ人が勝つ
+      case "sameTwo": for (const t of tuples(2, 2)) if (t[0] === t[1]) v += seqP(t); break;
       case "exact": for (const t of tuples(c.n, 2)) if (wins(t) === c.k) v += seqP(t); break;
       case "atLeast2": for (const t of tuples(c.n, 2)) if (wins(t) >= 2) v += seqP(t); break;
       case "firstAt": for (const t of tuples(c.r, 2)) if (t.indexOf(1) === c.r - 1) v += seqP(t); break;
