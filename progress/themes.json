@@ -432,5 +432,19 @@
   "settings": "710",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-1-set-rem",
+  "unit": "m2-1",
+  "unit_name": "数学Ⅱ いろいろな式",
+  "theme": "剰余の定理・因数定理と高次方程式",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 7,
+  "settings": "1560",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

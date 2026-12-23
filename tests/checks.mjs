@@ -1529,6 +1529,84 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  highEq(c) {
+    // 剰余の定理・因数定理と高次方程式：剰余の定理・因数定理・解と係数の関係は使わない。
+    // 余りは多項式の筆算（割り算）で、解は数値の反復（Durand–Kerner 法）で求め、答えの式は x にいろいろな値を入れて比べる
+    const longDiv = (num, den) => { // 係数（高い次数から）の割り算 → [商, 余り]
+      const r = [...num], qt = [];
+      while (r.length >= den.length) { const t = r[0] / den[0]; qt.push(t); den.forEach((d, i) => { r[i] -= t * d; }); r.shift(); }
+      return [qt, r];
+    };
+    const horner = (cf, x) => cf.reduce((t, a) => t * x + a, 0);
+    const add = (u, v) => [u[0] + v[0], u[1] + v[1]], sub = (u, v) => [u[0] - v[0], u[1] - v[1]], mul = (u, v) => [u[0] * v[0] - u[1] * v[1], u[0] * v[1] + u[1] * v[0]];
+    const div = (u, v) => { const d = v[0] * v[0] + v[1] * v[1]; return [(u[0] * v[0] + u[1] * v[1]) / d, (u[1] * v[0] - u[0] * v[1]) / d]; };
+    const evalC = (cf, z) => cf.reduce((t, a) => add(mul(t, z), [a, 0]), [0, 0]);
+    const roots3 = (cf) => { // 最高次の係数 1 の3次式の根
+      let z = [[0.4, 0.9], [-0.65, 0.72], [1.1, -0.3]];
+      for (let it = 0; it < 800; it++) z = z.map((zi, i) => sub(zi, div(evalC(cf, zi), z.reduce((t, zj, j) => (j === i ? t : mul(t, sub(zi, zj))), [1, 0]))));
+      z.forEach((zi) => near(Math.hypot(...evalC(cf, zi)), 0, "根の計算", 1e-8));
+      return z;
+    };
+    const sameSet = (got, want, msg) => {
+      assert.equal(got.length, want.length, msg);
+      const left = [...want];
+      for (const g of got) { const k = left.findIndex((w) => Math.hypot(g[0] - w[0], g[1] - w[1]) < 1e-6); assert.ok(k >= 0, `${msg}: ${g} が答えにない`); left.splice(k, 1); }
+    };
+    const fx = (tex) => (x) => texEval(tex, { x });
+    switch (c.kind) {
+      case "factorProof": {
+        for (let t = 1; t <= 300; t++) {
+          const cf = [1 + (t % 3), ((t * 7) % 9) - 4, ((t * 5) % 11) - 5, ((t * 3) % 13) - 6, (t % 7) - 3], k = (t % 9) - 4;
+          const [, r] = longDiv(cf, [1, -k]);
+          near(r[0], horner(cf, k), "x - k で割った余りは F(k)");
+          if (horner(cf, k) === 0) assert.equal(r[0], 0, "F(k) = 0 なら割り切れる");
+        }
+        return;
+      }
+      case "rem": near(texEval(c.want), longDiv(c.cf, [1, -c.d])[1][0], "x - d で割った余り"); return;
+      case "root": {
+        const C = Math.abs(c.cf[3]), found = [];
+        for (let x = -C; x <= C; x++) if (x !== 0 && longDiv(c.cf, [1, -x])[1][0] === 0) found.push(x);
+        assert.deepEqual(found, [Number(c.want)], "整数の解はただ1つ");
+        return;
+      }
+      case "factor": {
+        const f = fx(c.want);
+        for (const x of [-3, -2, -1, 0, 1, 2, 3, 0.5]) near(f(x), horner(c.cf, x), `因数分解が P(x) と一致（x = ${x}）`, 1e-9);
+        const m = c.want.match(/^\((x [+-] \d+)\)\((.+)\)$/);
+        assert.ok(m, "1次式 × 2次式の形");
+        const g = fx(m[2]), c0 = g(0), c1 = (g(1) - g(-1)) / 2, c2 = (g(1) + g(-1)) / 2 - c0;
+        near(c2, 1, "2次式の x^2 の係数");
+        assert.ok(c1 * c1 - 4 * c2 * c0 < 0, "2次式は実数の範囲で因数分解できない");
+        return;
+      }
+      case "solve": {
+        const rt = +c.real, u = +c.re, v = +c.im;
+        sameSet(roots3(c.cf), [[rt, 0], [u, v], [u, -v]], "3次方程式の解");
+        return;
+      }
+      case "remq": {
+        const den = [1, -(c.rt + c.d), c.rt * c.d], [, r] = longDiv(c.cf, den), f = fx(c.want);
+        for (const x of [-2, 0, 1, 3]) near(f(x), r[0] * x + r[1], `余り（x = ${x}）`, 1e-9);
+        return;
+      }
+      case "sym3": {
+        const z = roots3(c.cf), [a, b, d] = z;
+        near(texEval(c.sum), add(add(a, b), d)[0], "解の和");
+        near(texEval(c.pair), add(add(mul(a, b), mul(b, d)), mul(d, a))[0], "2つずつの積の和");
+        near(texEval(c.prod), mul(mul(a, b), d)[0], "解の積");
+        return;
+      }
+      case "coef": {
+        const g = [1, texEval(c.a), texEval(c.b), texEval(c.c)], al = roots3(c.cf).find((z) => Math.abs(z[1]) > 1e-6);
+        assert.ok(al, "P(x) = 0 は虚数解をもつ");
+        near(Math.hypot(...evalC(g, al)), 0, "α が解", 1e-7);
+        near(horner(g, c.s), 0, "x = s が解", 1e-9);
+        return;
+      }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

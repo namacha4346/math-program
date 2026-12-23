@@ -122,7 +122,17 @@ export const TIPS = {
     "new-eq": "2数の和と積を求め、$x^2 - (\\text{和})x + (\\text{積}) = 0$",
     power: "高い次数の式は2次式で割り、$\\alpha^2 + b\\alpha + c = 0$ を使って余りに代入する",
     "conj-proof": "両辺の共役をとり、係数が実数なら $\\overline{a} = a$ を使う",
+  },  "m2-1-set-rem": {
+    rem: "$x - a$ で割った余りは $P(a)$（剰余の定理）。$x + 3$ なら $a = -3$",
+    root: "整数の解は定数項の約数（正と負）から探し、代入して $0$ になるものを見つける",
+    factor: "$P(a) = 0$ なら $x - a$ で割り切れる（因数定理）。割り算で商を求める",
+    solve: "1次式 × 2次式に因数分解し、2次式は解の公式で解く",
+    "rem-quad": "2次式で割った余りは $ax + b$ とおき、割る式が $0$ になる $x$ を代入する",
+    sym3: "3つの解の和は $-\\frac{b}{a}$、2つずつの積の和は $\\frac{c}{a}$、積は $-\\frac{d}{a}$",
+    coef: "係数が実数なら、虚数解と共役な複素数も解になる",
+    "factor-proof": "$F(x) = (x - k)S(x) + R$ とおき、$x = k$ を代入する",
   },
+
 
   "m2-1-set-divfrac": {
     div1: "最高次の項を消すように商を立て、引くことをくり返す",
@@ -372,6 +382,7 @@ export const CAUTION_AT = {
   "mA-2-set-cond": { table: 0, test: 0 },  // 条件付き確率の条件の向き
   "m2-1-set-ineq": { "amgm-prod": 2, "amgm-max": 0 },  // 等号が成り立つか確かめる、係数ごと2数に使う
   "m2-1-set-cpx": { disc: 1, "sum-prod": 0, sym: 0 },  // 解なしと答える・和の符号・2αβ の引き忘れ
+  "m2-1-set-rem": { rem: 0, "rem-quad": 0, sym3: 0 },  // 代入する値の符号・余りを P(d) とする・和の符号
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
