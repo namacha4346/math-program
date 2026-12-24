@@ -131,7 +131,18 @@ export const TIPS = {
     sym3: "3つの解の和は $-\\frac{b}{a}$、2つずつの積の和は $\\frac{c}{a}$、積は $-\\frac{d}{a}$",
     coef: "係数が実数なら、虚数解と共役な複素数も解になる",
     "factor-proof": "$F(x) = (x - k)S(x) + R$ とおき、$x = k$ を代入する",
+  },  "m2-2-set-line": {
+    "dist-mid": "距離は $\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$、中点は座標の平均",
+    divide: "内分は $\\frac{nx_1 + mx_2}{m + n}$、外分は $\\frac{-nx_1 + mx_2}{m - n}$",
+    centroid: "重心は3つの頂点の座標の平均（中線を $2 : 1$ に内分する点）",
+    line: "傾きを求め、$y - y_1 = m(x - x_1)$ に代入して整理する",
+    perp: "垂直な2直線の傾きの積は $-1$",
+    foot: "垂線の足は、もとの直線と垂線の交点。連立方程式を解く",
+    pldist: "点と直線の距離は $\\frac{|ax_1 + by_1 + c|}{\\sqrt{a^2 + b^2}}$",
+    area: "底辺の長さと、点と直線の距離（高さ）から $\\frac{1}{2} \\times$ 底辺 $\\times$ 高さ",
+    "median-proof": "計算しやすい位置に座標をとり、両辺を距離の公式で計算する",
   },
+
 
 
   "m2-1-set-divfrac": {
@@ -383,6 +394,7 @@ export const CAUTION_AT = {
   "m2-1-set-ineq": { "amgm-prod": 2, "amgm-max": 0 },  // 等号が成り立つか確かめる、係数ごと2数に使う
   "m2-1-set-cpx": { disc: 1, "sum-prod": 0, sym: 0 },  // 解なしと答える・和の符号・2αβ の引き忘れ
   "m2-1-set-rem": { rem: 0, "rem-quad": 0, sym3: 0 },  // 代入する値の符号・余りを P(d) とする・和の符号
+  "m2-2-set-line": { divide: 1, pldist: 0, area: 0 },  // 外分の分母・分母の根号・面積の 1/2
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

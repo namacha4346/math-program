@@ -1607,6 +1607,77 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  ptLine(c) {
+    // 点と直線：内分・外分・重心・点と直線の距離の公式は使わない。座標から長さ・比・角を測って確かめる
+    const pt = (xy) => xy.map((t) => texEval(t));
+    const dist = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]);
+    const cross = (o, u, v) => (u[0] - o[0]) * (v[1] - o[1]) - (u[1] - o[1]) * (v[0] - o[0]);
+    const onLine = (eq, X, msg) => near(texEval(eq, { x: X[0], y: X[1] }), 0, msg, 1e-9);
+    const lineOf = (eq) => { const f = (x, y) => texEval(eq, { x, y }); const k = f(0, 0); return [f(1, 0) - k, f(0, 1) - k, k]; }; // ax + by + c の係数
+    switch (c.kind) {
+      case "medianProof":
+        for (let t = 1; t <= 300; t++) {
+          const A = [(t % 7) - 3, ((t * 3) % 11) - 5], B = [((t * 5) % 9) - 4, ((t * 7) % 13) - 6], C = [((t * 11) % 15) - 7, (t % 5) - 2];
+          const M = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+          near(dist(C, A) ** 2 + dist(C, B) ** 2, 2 * (dist(C, M) ** 2 + dist(A, M) ** 2), "中線定理");
+        }
+        return;
+      case "distMid": {
+        near(texEval(c.AB), dist(c.A, c.B), "AB の長さ");
+        const M = pt(c.M);
+        near(dist(c.A, M), dist(M, c.B), "M は A、B から等距離"); near(dist(c.A, M) + dist(M, c.B), dist(c.A, c.B), "M は線分 AB 上");
+        return;
+      }
+      case "divide": {
+        const P = pt(c.P), Qp = pt(c.Q);
+        near(dist(c.A, P) + dist(P, c.B), dist(c.A, c.B), "P は線分 AB 上");
+        near(dist(c.A, P) * c.n, dist(P, c.B) * c.m, "AP : PB = m : n");
+        near(cross(c.A, c.B, Qp), 0, "Q は直線 AB 上", 1e-9);
+        assert.ok(dist(c.A, Qp) + dist(Qp, c.B) > dist(c.A, c.B) + 1e-9, "Q は線分 AB の外");
+        near(dist(c.A, Qp) * c.n, dist(Qp, c.B) * c.m, "AQ : QB = m : n");
+        return;
+      }
+      case "centroid": { // 2本の中線の交点を連立方程式で求めて比べる
+        const mid = (u, v) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2], Ma = mid(c.B, c.C), Mb = mid(c.C, c.A);
+        const d1 = [Ma[0] - c.A[0], Ma[1] - c.A[1]], d2 = [Mb[0] - c.B[0], Mb[1] - c.B[1]];
+        const det = d1[0] * -d2[1] - d1[1] * -d2[0], rx = c.B[0] - c.A[0], ry = c.B[1] - c.A[1], s = (rx * -d2[1] - ry * -d2[0]) / det;
+        const G = pt(c.G);
+        near(G[0], c.A[0] + s * d1[0], "重心の x 座標"); near(G[1], c.A[1] + s * d1[1], "重心の y 座標");
+        return;
+      }
+      case "line": {
+        onLine(c.eq, c.A, "A を通る"); onLine(c.eq, c.B, "B を通る");
+        const [a, b] = lineOf(c.eq); assert.ok(Math.abs(a) + Math.abs(b) > 0, "直線の式");
+        return;
+      }
+      case "perp": {
+        onLine(c.eq, c.C, "C を通る");
+        const [a, b] = lineOf(c.eq), dir = [-b, a], dirAB = [-c.ab[1], c.ab[0]];
+        assert.ok(Math.hypot(a, b) > 0, "直線の式");
+        near(dir[0] * dirAB[0] + dir[1] * dirAB[1], 0, "直線 AB と垂直");
+        return;
+      }
+      case "foot": {
+        const H = pt(c.H), [a, b, k] = c.abc;
+        near(a * H[0] + b * H[1] + k, 0, "H は直線 AB 上");
+        near((H[0] - c.C[0]) * -b + (H[1] - c.C[1]) * a, 0, "CH は直線 AB と垂直");
+        return;
+      }
+      case "pldist": { // 直線上の点を細かく動かして C との距離の最小値を求める
+        const [a, b, k] = c.abc, X0 = Math.abs(b) > 1e-12 ? [0, -k / b] : [-k / a, 0], dir = [-b, a];
+        const f = (t) => dist(c.C, [X0[0] + t * dir[0], X0[1] + t * dir[1]]);
+        let lo = -1000, hi = 1000;
+        for (let it = 0; it < 300; it++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (f(m1) < f(m2)) hi = m2; else lo = m1; }
+        near(texEval(c.d), f((lo + hi) / 2), "点と直線の距離", 1e-6);
+        return;
+      }
+      case "area": { // 座標から面積を求める（3点の外積の半分）
+        near(texEval(c.S), Math.abs(cross(c.A, c.B, c.C)) / 2, "三角形の面積");
+        return;
+      }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {
