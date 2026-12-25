@@ -460,5 +460,19 @@
   "settings": "2998",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-2-set-circle",
+  "unit": "m2-2",
+  "unit_name": "数学Ⅱ 図形と方程式",
+  "theme": "円の方程式と円と直線",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 7,
+  "settings": "3000以上",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

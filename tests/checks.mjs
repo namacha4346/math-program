@@ -1678,6 +1678,79 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  circLine(c) {
+    // 円と直線：平方完成・点と直線の距離の公式・接線の公式は使わない。円周上の点を実際に作り、
+    // 直線上の点を動かして中心との距離の最小値（三分探索）や円との交点（符号の変化と二分法）を数値で求めて比べる
+    const circ = (x, y) => (x - c.p) ** 2 + (y - c.q) ** 2 - c.r2; // 本文の円（展開した式と同じ）
+    const lineOf = (eq) => { const f = (x, y) => texEval(eq, { x, y }); const k = f(0, 0); return [f(1, 0) - k, f(0, 1) - k, k]; };
+    const along = ([a, b, k]) => { const n = Math.hypot(a, b), X0 = [(-k * a) / (n * n), (-k * b) / (n * n)]; return (t) => [X0[0] - (b / n) * t, X0[1] + (a / n) * t]; };
+    const minDist = (L, O) => { const f = (t) => Math.hypot(L(t)[0] - O[0], L(t)[1] - O[1]); let lo = -1000, hi = 1000; for (let i = 0; i < 300; i++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (f(m1) < f(m2)) hi = m2; else lo = m1; } return f((lo + hi) / 2); };
+    const meets = (L) => { // 直線と円の交点（t を細かく動かして符号が変わるところを二分法で詰める）
+      const g = (t) => circ(...L(t)), out = [];
+      for (let t = -60; t < 60; t += 0.01) if (g(t) === 0 || g(t) * g(t + 0.01) < 0) { let a = t, b = t + 0.01; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (g(a) * g(m) <= 0) b = m; else a = m; } out.push(L((a + b) / 2)); }
+      return out;
+    };
+    switch (c.kind) {
+      case "tangentProof":
+        for (let t = 1; t <= 300; t++) {
+          const r = 1 + (t % 6), th = t * 0.37 + 0.1, x1 = r * Math.cos(th), y1 = r * Math.sin(th);
+          if (Math.abs(x1) < 1e-6 || Math.abs(y1) < 1e-6) continue;
+          const L = along([x1, y1, -r * r]);
+          near(minDist(L, [0, 0]), r, "原点との距離が半径に等しい（接する）", 1e-6);
+          near(x1 * x1 + y1 * y1 - r * r, 0, "接点は直線上");
+        }
+        return;
+      case "center": { // 答えの中心と半径で円周上の点を作り、本文の円の式を満たすか確かめる
+        const O = c.c.map((v) => texEval(v)), r = texEval(c.r);
+        for (let k = 0; k < 12; k++) near(circ(O[0] + r * Math.cos(k), O[1] + r * Math.sin(k)), 0, "円周上の点", 1e-9);
+        assert.ok(r > 0, "半径は正");
+        return;
+      }
+      case "relLine": {
+        const d = minDist(along(c.line), [c.p, c.q]);
+        near(texEval(c.d), d, "中心と直線の距離", 1e-6);
+        const n = meets(along(c.line)).length;
+        assert.equal(c.sort, n === 2 ? "異なる2点で交わる" : n === 1 ? "接する" : "共有点をもたない", "位置関係");
+        return;
+      }
+      case "intersect": {
+        const got = meets(along(c.line)), want = c.P.map((X) => X.map(Number));
+        assert.equal(got.length, 2, "交点は2つ");
+        for (const X of want) assert.ok(got.some((G) => Math.hypot(G[0] - X[0], G[1] - X[1]) < 1e-6), `交点 ${X}`);
+        return;
+      }
+      case "chord": {
+        const [A, B] = meets(along(c.line));
+        near(texEval(c.len), Math.hypot(A[0] - B[0], A[1] - B[1]), "弦の長さ", 1e-6);
+        return;
+      }
+      case "tangentPt": {
+        near(circ(...c.T), 0, "T は円周上", 1e-9);
+        const ln = lineOf(c.eq);
+        near(ln[0] * c.T[0] + ln[1] * c.T[1] + ln[2], 0, "接線は T を通る", 1e-9);
+        near(minDist(along(ln), [c.p, c.q]), Math.sqrt(c.r2), "中心との距離が半径（接する）", 1e-6);
+        return;
+      }
+      case "tangentK": {
+        const ks = c.k.map((v) => texEval(v));
+        assert.ok(Math.abs(ks[0] - ks[1]) > 1e-6, "k は2つ");
+        for (const k of ks) near(minDist(along([c.m, -1, k]), [c.p, c.q]), Math.sqrt(c.r2), `k = ${k} で接する`, 1e-6);
+        return;
+      }
+      case "outer": {
+        const R = texEval(c.R), D = Math.hypot(c.S[0] - c.p, c.S[1] - c.q);
+        assert.ok(R > 0, "半径は正");
+        // 円 C' の周上の点のうち、円 C の中心にいちばん近い点がちょうど円 C の上にあり（接する）、互いに相手の中心が外にある（外接）
+        let best = Infinity;
+        for (let k = 0; k < 200000; k++) { const th = (2 * Math.PI * k) / 200000, X = [c.S[0] + R * Math.cos(th), c.S[1] + R * Math.sin(th)]; best = Math.min(best, Math.hypot(X[0] - c.p, X[1] - c.q)); }
+        near(best, Math.sqrt(c.r2), "外接する", 1e-6);
+        assert.ok(D > Math.sqrt(c.r2), "S は円 C の外");
+        assert.ok(D > R, "円 C の中心は円 C' の外（内接ではない）");
+        return;
+      }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {
