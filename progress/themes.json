@@ -474,5 +474,19 @@
   "settings": "3000以上",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-2-set-locus",
+  "unit": "m2-2",
+  "unit_name": "数学Ⅱ 図形と方程式",
+  "theme": "軌跡と領域",
+  "subs": 7,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 7,
+  "settings": "813",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

@@ -1751,6 +1751,80 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  locusReg(c) {
+    // 軌跡と領域：軌跡の公式・点と直線の距離の公式は使わない。答えの図形の上に点をとって条件（距離・比・中点）を直接確かめ、
+    // 領域はいろいろな点で条件と不等式が一致するかを調べ、最大・最小は円周上の点を細かくとって求める
+    const dist = (u, v) => Math.hypot(u[0] - v[0], u[1] - v[1]);
+    const lineOf = (eq) => { const f = (x, y) => texEval(eq, { x, y }); const k = f(0, 0); return [f(1, 0) - k, f(0, 1) - k, k]; };
+    const ring = (O, r, N = 24) => [...Array(N).keys()].map((k) => [O[0] + r * Math.cos((2 * Math.PI * k) / N + 0.1), O[1] + r * Math.sin((2 * Math.PI * k) / N + 0.1)]);
+    // 比 AP : BP = m : n を満たす点の集合（円）を、直線 AB 上の2点（内分点・外分点）を直径の両端として作る（公式は使わない）
+    const apolloCircle = () => {
+      const f = (t) => [c.A[0] + t * (c.B[0] - c.A[0]), c.A[1] + t * (c.B[1] - c.A[1])], g = (t) => c.n * dist(f(t), c.A) - c.m * dist(f(t), c.B);
+      const root = (lo, hi) => { for (let i = 0; i < 200; i++) { const md = (lo + hi) / 2; if (g(lo) * g(md) <= 0) hi = md; else lo = md; } return f((lo + hi) / 2); };
+      const P1 = root(0, 1), P2 = c.m > c.n ? root(1, 100) : root(-100, 0);
+      const O = [(P1[0] + P2[0]) / 2, (P1[1] + P2[1]) / 2], r = dist(P1, P2) / 2;
+      ring(O, r).forEach((X) => near(c.n * dist(X, c.A), c.m * dist(X, c.B), "作った円の上で比が m : n", 1e-7));
+      // 問題の不等式（AP ≧ (m/n)BP か AP ≦ (m/n)BP）を満たすのが円の内部（中心を含む側）であることを確かめる
+      const holds = (X) => (c.side === "ge" ? c.n * dist(X, c.A) >= c.m * dist(X, c.B) : c.n * dist(X, c.A) <= c.m * dist(X, c.B));
+      assert.ok(holds(O), "円の中心は問題の不等式を満たす");
+      assert.ok(!holds([O[0] + 3 * r, O[1]]) && !holds([O[0], O[1] - 3 * r]), "円の外の点は問題の不等式を満たさない");
+      return [O, r];
+    };
+    switch (c.kind) {
+      case "apolloProof":
+        for (let t = 1; t <= 300; t++) {
+          const b = 1 + (t % 7), m = 1 + (t % 4), n = 1 + ((t * 3) % 5);
+          if (m === n) continue;
+          const O = [(-m * m * b) / (n * n - m * m), 0], r = (m * n * b) / Math.abs(n * n - m * m);
+          ring(O, r, 12).forEach((X) => near(n * dist(X, [0, 0]), m * dist(X, [b, 0]), "円上の点で AP : BP = m : n"));
+        }
+        return;
+      case "bisector": {
+        const [a, b, k] = lineOf(c.eq), n2 = a * a + b * b, X0 = [(-k * a) / n2, (-k * b) / n2];
+        for (const t of [-7, -1, 0, 2, 5]) { const X = [X0[0] - b * t, X0[1] + a * t]; near(dist(X, c.A), dist(X, c.B), "直線上の点は A、B から等距離", 1e-9); }
+        return;
+      }
+      case "apollo": {
+        const O = c.c.map((v) => texEval(v)), r = texEval(c.r);
+        ring(O, r).forEach((X) => near(c.n * dist(X, c.A), c.m * dist(X, c.B), "円上の点で AP : BP = m : n", 1e-9));
+        return;
+      }
+      case "midpoint": {
+        const O = c.c.map((v) => texEval(v)), r = texEval(c.r);
+        // Q の円（本文の比の円）の上の点の中点が答えの円上にあり、答えの円上の点から戻した Q も Q の円上にある
+        const qO = c.qc, qr = Math.sqrt(c.qR2);
+        ring(qO, qr).forEach((X) => near(dist([(c.A[0] + X[0]) / 2, (c.A[1] + X[1]) / 2], O), r, "中点は答えの円上", 1e-9));
+        ring(O, r).forEach((M) => near(dist([2 * M[0] - c.A[0], 2 * M[1] - c.A[1]], qO), qr, "戻した Q は Q の円上", 1e-9));
+        return;
+      }
+      case "half": {
+        const [lhs, op] = c.ineq.split(/ ([<>]) 0$/), [a, b, k] = lineOf(lhs);
+        near(texEval(lhs, { x: 1.7, y: -2.3 }), a * 1.7 - b * 2.3 + k, "左辺は1次式", 1e-9);
+        for (let i = -100; i <= 100; i++) for (let j = -100; j <= 100; j++) {
+          const X = [i * 0.1 + 0.013, j * 0.1 - 0.007], v = a * X[0] + b * X[1] + k;
+          if (Math.abs(dist(X, c.A) - dist(X, c.B)) < 1e-9) continue;
+          assert.equal(op === "<" ? v < 0 : v > 0, dist(X, c.A) < dist(X, c.B), `点 ${X} で不等式と条件が一致`);
+        }
+        return;
+      }
+      case "max": {
+        const [O, r] = apolloCircle();
+        let best = -Infinity;
+        for (let k = 0; k < 200000; k++) { const th = (2 * Math.PI * k) / 200000; best = Math.max(best, c.obj[0] * (O[0] + r * Math.cos(th)) + c.obj[1] * (O[1] + r * Math.sin(th))); }
+        near(texEval(c.max), best, "最大値", 1e-6);
+        return;
+      }
+      case "min": {
+        const [O, r] = apolloCircle();
+        assert.ok(Math.hypot(...O) > r, "原点は円の外");
+        let best = Infinity;
+        for (let k = 0; k < 200000; k++) { const th = (2 * Math.PI * k) / 200000; best = Math.min(best, (O[0] + r * Math.cos(th)) ** 2 + (O[1] + r * Math.sin(th)) ** 2); }
+        near(texEval(c.min), best, "最小値", 1e-6);
+        return;
+      }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

@@ -150,7 +150,16 @@ export const TIPS = {
     "tangent-k": "接する ⇔ 中心と直線の距離 ＝ 半径。絶対値をはずすと2つの値が出る",
     outer: "外接 ⇔ 中心間の距離 ＝ 半径の和、内接 ⇔ 中心間の距離 ＝ 半径の差",
     "tangent-proof": "接線は接点を通る半径に垂直。傾きの積が $-1$ になることを使う",
+  },  "m2-2-set-locus": {
+    bisector: "条件を $\\mathrm{AP}^2 = \\mathrm{BP}^2$ と2乗して座標で表す。$x^2$、$y^2$ が消えて直線になる",
+    apollo: "$n\\mathrm{AP} = m\\mathrm{BP}$ を2乗すると $n^2\\mathrm{AP}^2 = m^2\\mathrm{BP}^2$。平方完成して円の形にする",
+    midpoint: "動く点 Q を $(s,\\ t)$ とおき、中点 M の座標で $s$、$t$ を表して Q の式に代入する",
+    "region-half": "境界線を求め、条件を満たす1点（たとえば A）を代入してどちら側かを決める",
+    "region-max": "$ax + by = k$ とおき、直線が円に接するときの $k$ を求める",
+    "region-min": "$x^2 + y^2$ は原点からの距離の2乗。最小になるのは原点と中心を結ぶ線分上",
+    "apollo-proof": "条件を座標の式にし、$m \\neq n$ で割って平方完成する。逆も成り立つことを述べる",
   },
+
 
 
 
@@ -406,6 +415,7 @@ export const CAUTION_AT = {
   "m2-1-set-rem": { rem: 0, "rem-quad": 0, sym3: 0 },  // 代入する値の符号・余りを P(d) とする・和の符号
   "m2-2-set-line": { divide: 1, pldist: 0, area: 0 },  // 外分の分母・分母の根号・面積の 1/2
   "m2-2-set-circle": { center: 1, "tangent-k": 1, outer: 1 },  // 半径は平方根・絶対値の ±・外接は半径の和
+  "m2-2-set-locus": { apollo: 0, "region-max": 0, "region-min": 0 },  // 係数も2乗・半径をそのまま足さない・差をとってから2乗
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
