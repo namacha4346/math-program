@@ -122,7 +122,8 @@ export const TIPS = {
     "new-eq": "2数の和と積を求め、$x^2 - (\\text{和})x + (\\text{積}) = 0$",
     power: "高い次数の式は2次式で割り、$\\alpha^2 + b\\alpha + c = 0$ を使って余りに代入する",
     "conj-proof": "両辺の共役をとり、係数が実数なら $\\overline{a} = a$ を使う",
-  },  "m2-1-set-rem": {
+  },
+  "m2-1-set-rem": {
     rem: "$x - a$ で割った余りは $P(a)$（剰余の定理）。$x + 3$ なら $a = -3$",
     root: "整数の解は定数項の約数（正と負）から探し、代入して $0$ になるものを見つける",
     factor: "$P(a) = 0$ なら $x - a$ で割り切れる（因数定理）。割り算で商を求める",
@@ -131,7 +132,8 @@ export const TIPS = {
     sym3: "3つの解の和は $-\\frac{b}{a}$、2つずつの積の和は $\\frac{c}{a}$、積は $-\\frac{d}{a}$",
     coef: "係数が実数なら、虚数解と共役な複素数も解になる",
     "factor-proof": "$F(x) = (x - k)S(x) + R$ とおき、$x = k$ を代入する",
-  },  "m2-2-set-line": {
+  },
+  "m2-2-set-line": {
     "dist-mid": "距離は $\\sqrt{(x_2 - x_1)^2 + (y_2 - y_1)^2}$、中点は座標の平均",
     divide: "内分は $\\frac{nx_1 + mx_2}{m + n}$、外分は $\\frac{-nx_1 + mx_2}{m - n}$",
     centroid: "重心は3つの頂点の座標の平均（中線を $2 : 1$ に内分する点）",
@@ -141,7 +143,8 @@ export const TIPS = {
     pldist: "点と直線の距離は $\\frac{|ax_1 + by_1 + c|}{\\sqrt{a^2 + b^2}}$",
     area: "底辺の長さと、点と直線の距離（高さ）から $\\frac{1}{2} \\times$ 底辺 $\\times$ 高さ",
     "median-proof": "計算しやすい位置に座標をとり、両辺を距離の公式で計算する",
-  },  "m2-2-set-circle": {
+  },
+  "m2-2-set-circle": {
     center: "$x$、$y$ それぞれ平方完成して $(x - a)^2 + (y - b)^2 = r^2$ の形にする",
     "rel-line": "中心と直線の距離 $d$ と半径 $r$ を比べる（$d < r$ で2点、$d = r$ で接する）",
     intersect: "直線の式を円の式に代入し、2次方程式を解く",
@@ -150,7 +153,8 @@ export const TIPS = {
     "tangent-k": "接する ⇔ 中心と直線の距離 ＝ 半径。絶対値をはずすと2つの値が出る",
     outer: "外接 ⇔ 中心間の距離 ＝ 半径の和、内接 ⇔ 中心間の距離 ＝ 半径の差",
     "tangent-proof": "接線は接点を通る半径に垂直。傾きの積が $-1$ になることを使う",
-  },  "m2-2-set-locus": {
+  },
+  "m2-2-set-locus": {
     bisector: "条件を $\\mathrm{AP}^2 = \\mathrm{BP}^2$ と2乗して座標で表す。$x^2$、$y^2$ が消えて直線になる",
     apollo: "$n\\mathrm{AP} = m\\mathrm{BP}$ を2乗すると $n^2\\mathrm{AP}^2 = m^2\\mathrm{BP}^2$。平方完成して円の形にする",
     midpoint: "動く点 Q を $(s,\\ t)$ とおき、中点 M の座標で $s$、$t$ を表して Q の式に代入する",
@@ -159,6 +163,17 @@ export const TIPS = {
     "region-min": "$x^2 + y^2$ は原点からの距離の2乗。最小になるのは原点と中心を結ぶ線分上",
     "apollo-proof": "条件を座標の式にし、$m \\neq n$ で割って平方完成する。逆も成り立つことを述べる",
   },
+  "m2-3-set-exp": {
+    value: "底を小さい数の累乗で表し、$(a^r)^s = a^{rs}$ で指数を掛ける",
+    law: "累乗根は $\\sqrt[n]{a^m} = a^{\\frac{m}{n}}$ と指数で表し、指数どうしを足し引きする",
+    compare: "すべて同じ底の累乗で表し、底が1より大きければ指数の大小で比べる",
+    eq: "両辺を同じ底の累乗で表して、指数を比べる",
+    ineq: "底が0と1の間なら、指数を比べるときに不等号の向きが変わる",
+    quad: "$t = b^x$ と置き換えると2次方程式になる。$t > 0$ を忘れない",
+    minval: "$t = b^x$ と置き換えて平方完成する。最後に底をそろえて $x$ を求める",
+    "root-proof": "$\\sqrt[n]{ab}$ は「$n$ 乗すると $ab$ になる正の数」。左辺がこの条件を満たすことを示す",
+  },
+
 
 
 
@@ -416,6 +431,7 @@ export const CAUTION_AT = {
   "m2-2-set-line": { divide: 1, pldist: 0, area: 0 },  // 外分の分母・分母の根号・面積の 1/2
   "m2-2-set-circle": { center: 1, "tangent-k": 1, outer: 1 },  // 半径は平方根・絶対値の ±・外接は半径の和
   "m2-2-set-locus": { apollo: 0, "region-max": 0, "region-min": 0 },  // 係数も2乗・半径をそのまま足さない・差をとってから2乗
+  "m2-3-set-exp": { value: 0, ineq: 1, minval: 2 },  // 指数を掛ける・不等号の向き・底をそろえてから x を求める
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

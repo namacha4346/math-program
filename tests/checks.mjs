@@ -360,6 +360,7 @@ export function texEval(src, vars = {}) {
   function group() { eat("{"); const v = expr(); eat("}"); return v; }
   function atom() {
     ws();
+    if (peek("\\sqrt[")) { eat("\\sqrt["); const n = expr(); eat("]"); const v = group(); assert.ok(v >= -1e-12, `負の数の累乗根: ${src}`); return Math.max(0, v) ** (1 / n); } // n 乗根
     if (peek("\\sqrt")) { eat("\\sqrt"); const v = group(); assert.ok(v >= -1e-12, `負の数の平方根: ${src}`); return Math.sqrt(Math.max(0, v)); }
     if (peek("\\frac")) { eat("\\frac"); const a = group(), b = group(); assert.ok(Math.abs(b) > 1e-12, `分母が0: ${src}`); return a / b; }
     if (peek("(")) { eat("("); const v = expr(); eat(")"); return v; }
@@ -1822,6 +1823,65 @@ export const checks = {
         near(texEval(c.min), best, "最小値", 1e-6);
         return;
       }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
+  expoFn(c) {
+    // 指数関数：指数法則・底の変換は使わず、Math.pow で元の式の値を直接計算して比べる。方程式は代入して確かめ、
+    // 解がほかにないことは細かい刻みで符号の変化を数えて確かめる。不等式・最小値もいろいろな x で調べる
+    const sameVal = (u, v, msg) => assert.ok(Math.abs(u - v) <= 1e-9 * Math.max(1, Math.abs(u)), `${msg}: ${u} ≠ ${v}`);
+    switch (c.kind) {
+      case "value": sameVal(texEval(c.ans), Math.pow(c.b, texEval(c.x)), "f の値"); return;
+      case "law": {
+        const [e1, e2, e3] = c.e;
+        assert.match(c.ans, new RegExp(`^${c.c}(\\^\\{.+\\})?$`), "答えは c の累乗の形");
+        sameVal(texEval(c.ans), Math.cbrt(c.c ** e1) * Math.sqrt(c.c ** e2) / c.c ** e3, "X の値");
+        return;
+      }
+      case "compare": {
+        const vals = c.ans.map((t) => texEval(t, { X: texEval(c.X) }));
+        assert.deepEqual([...c.ans].sort(), [...c.nums].sort(), "3つの数を1回ずつ並べている");
+        for (let i = 1; i < vals.length; i++) assert.ok(vals[i - 1] < vals[i] - 1e-12, `小さい順: ${c.ans.join(" < ")}`);
+        return;
+      }
+      case "eq": {
+        const X = texEval(c.X), x0 = texEval(c.ans), g = (x) => Math.pow(c.b, x) - X;
+        sameVal(Math.pow(c.b, x0), X, "解を代入");
+        let n = 0; for (let x = -20; x < 20; x += 0.001) if (g(x) * g(x + 0.001) < 0 || g(x) === 0) n++;
+        assert.equal(n, 1, "解はただ1つ");
+        return;
+      }
+      case "ineq": {
+        const X = texEval(c.X), m = c.ans.match(/^x ([<>]) (.+)$/); assert.ok(m, `答えの形: ${c.ans}`);
+        const v = texEval(m[2]);
+        for (let x = -20; x <= 20; x += 0.0137) {
+          if (Math.abs(x - v) < 1e-6) continue;
+          assert.equal(Math.pow(1 / c.b, x) < X, m[1] === ">" ? x > v : x < v, `x = ${x} で不等式と答えが一致`);
+        }
+        return;
+      }
+      case "quad": {
+        const g = (x) => texEval(c.eq, { x }), x0 = texEval(c.ans);
+        assert.ok(Math.abs(g(x0)) < 1e-6, `解を代入: ${g(x0)}`);
+        let n = 0; for (let x = -10; x < 10; x += 0.004) if (g(x) * g(x + 0.004) < 0 || g(x) === 0) n++;
+        assert.equal(n, 1, "解はただ1つ");
+        return;
+      }
+      case "minval": {
+        const g = (x) => texEval(c.fx, { x });
+        let best = Infinity, arg = 0;
+        for (let x = -6; x <= 6; x += 0.002) { const v = g(x); if (v < best) { best = v; arg = x; } }
+        // 刻みの最小点のまわりを三分探索で詰める（y は t = b^x の2次式なので最小点の両側で単調）
+        let lo = arg - 0.004, hi = arg + 0.004;
+        for (let n = 0; n < 200; n++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (g(m1) < g(m2)) hi = m2; else lo = m1; }
+        arg = (lo + hi) / 2; best = g(arg);
+        sameVal(texEval(c.min), best, "最小値"); near(texEval(c.x), arg, "最小になる x", 1e-3);
+        near(g(texEval(c.x)), texEval(c.min), "その x での値", 1e-9);
+        return;
+      }
+      case "rootProof":
+        for (let a = 0.5; a < 30; a += 1.7) for (let b = 0.3; b < 20; b += 2.3) for (let n = 2; n <= 6; n++) sameVal(Math.pow(a, 1 / n) * Math.pow(b, 1 / n), Math.pow(a * b, 1 / n), "n 乗根の積");
+        return;
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
