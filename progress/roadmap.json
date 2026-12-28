@@ -292,15 +292,15 @@
   "unit": "m2-3",
   "unit_name": "数学Ⅱ 指数関数・対数関数",
   "theme": "対数とその計算、対数関数",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-28"
  },
  {
   "no": 34,
   "unit": "m2-4",
   "unit_name": "数学Ⅱ 三角関数",
   "theme": "一般角・弧度法と三角関数のグラフ",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

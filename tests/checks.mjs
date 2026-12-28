@@ -1885,6 +1885,44 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  logFn(c) {
+    // 対数：対数の性質・底の変換公式・常用対数表は使わない。Math.log で元の式の値を直接計算し、方程式・不等式は真数条件と
+    // 元の式を x にいろいろな数を入れて調べる。桁数・最高位の数字は BigInt で累乗を正確に計算して数える
+    const L = (b, x) => Math.log(x) / Math.log(b);
+    switch (c.kind) {
+      case "value": near(texEval(c.ans), L(c.a, texEval(c.arg)), "対数の値", 1e-9); return;
+      case "calc": near(texEval(c.ans), L(c.a, c.A) + L(c.a, c.B) - L(c.a, c.C), "M の値", 1e-9); return;
+      case "compare": {
+        assert.deepEqual([...c.ans].sort(), Object.keys(c.nums).sort(), "3つの数を1回ずつ並べている");
+        const vals = c.ans.map((t) => L(...c.nums[t]));
+        for (let i = 1; i < vals.length; i++) assert.ok(vals[i - 1] < vals[i] - 1e-12, `小さい順: ${c.ans.join(" < ")}`);
+        return;
+      }
+      case "eq": case "ineq": {
+        const ok = (x) => x - c.p > 0 && x - c.q > 0;
+        const f = (x) => L(c.a, x - c.p) + L(c.a, x - c.q) - c.k; // 真数が正のときだけ使う
+        if (c.kind === "eq") {
+          for (const t of c.ans) { const x = texEval(t); assert.ok(ok(x), `x = ${x} は真数条件を満たす`); near(f(x), 0, "解を代入", 1e-9); }
+          const lo = Math.max(c.p, c.q); let n = 0;
+          for (let x = lo + 1e-6; x < lo + 300; x += 0.003) if (f(x) * f(x + 0.003) < 0 || f(x) === 0) n++;
+          assert.equal(n, c.ans.length, "解の個数");
+        } else {
+          const [lo, hi] = c.ans;
+          for (let x = -20.003; x < 80; x += 0.0071) {
+            if (Math.abs(x - lo) < 1e-6 || Math.abs(x - hi) < 1e-6) continue;
+            assert.equal(ok(x) && f(x) < 0, lo < x && x < hi, `x = ${x} で不等式と答えが一致`);
+          }
+        }
+        return;
+      }
+      case "digits": assert.equal(String(BigInt(c.g) ** BigInt(c.N)).length, +c.ans, "桁数"); return;
+      case "top": assert.equal(String(BigInt(c.g) ** BigInt(c.N))[0], c.ans, "最高位の数字"); return;
+      case "logProof":
+        for (let a = 0.3; a < 9; a += 0.77) { if (Math.abs(a - 1) < 1e-6) continue; for (let M = 0.2; M < 40; M += 3.1) for (let N = 0.5; N < 30; N += 2.9) near(L(a, M * N), L(a, M) + L(a, N), "積の対数", 1e-9); }
+        return;
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

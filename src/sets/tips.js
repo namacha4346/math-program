@@ -172,7 +172,17 @@ export const TIPS = {
     quad: "$t = b^x$ と置き換えると2次方程式になる。$t > 0$ を忘れない",
     minval: "$t = b^x$ と置き換えて平方完成する。最後に底をそろえて $x$ を求める",
     "root-proof": "$\\sqrt[n]{ab}$ は「$n$ 乗すると $ab$ になる正の数」。左辺がこの条件を満たすことを示す",
+  },  "m2-3-set-log": {
+    value: "真数を底の累乗 $a^r$ の形にすれば、$\\log_a a^r = r$",
+    calc: "和は真数の積、差は真数の商にまとめる",
+    compare: "底の変換公式で底をそろえ、底が1より大きければ真数の大小で比べる",
+    eq: "最初に真数条件を書く。解が真数条件を満たすか必ず確かめる",
+    ineq: "真数条件との共通部分をとる。底が1より大きいので不等号の向きはそのまま",
+    digits: "$N \\leqq \\log_{10} x < N + 1$ なら $x$ は $N + 1$ 桁",
+    top: "$\\log_{10} x$ の小数部分を $\\log_{10} 2$、$\\log_{10} 3$ などと比べる",
+    "log-proof": "$\\log_a X = p$ とおいて $X = a^p$ と指数の形に直す",
   },
+
 
 
 
@@ -432,6 +442,7 @@ export const CAUTION_AT = {
   "m2-2-set-circle": { center: 1, "tangent-k": 1, outer: 1 },  // 半径は平方根・絶対値の ±・外接は半径の和
   "m2-2-set-locus": { apollo: 0, "region-max": 0, "region-min": 0 },  // 係数も2乗・半径をそのまま足さない・差をとってから2乗
   "m2-3-set-exp": { value: 0, ineq: 1, minval: 2 },  // 指数を掛ける・不等号の向き・底をそろえてから x を求める
+  "m2-3-set-log": { value: 0, eq: 2, ineq: 1 },  // 逆数の対数の符号・真数条件で解を選ぶ・真数条件との共通部分
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
