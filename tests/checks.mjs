@@ -356,10 +356,11 @@ export function texEval(src, vars = {}) {
   const ws = () => { while (s[i] === " ") i++; };
   const peek = (t) => { ws(); return s.startsWith(t, i); };
   const eat = (t) => { assert.ok(peek(t), `「${t}」がない: ${src}（${i}文字目）`); i += t.length; };
-  const startsAtom = () => { ws(); return /[0-9a-zA-Z({.]/.test(s[i] || "") || peek("\\sqrt") || peek("\\frac"); };
+  const startsAtom = () => { ws(); return /[0-9a-zA-Z({.]/.test(s[i] || "") || peek("\\sqrt") || peek("\\frac") || peek("\\pi"); };
   function group() { eat("{"); const v = expr(); eat("}"); return v; }
   function atom() {
     ws();
+    if (peek("\\pi")) { eat("\\pi"); return Math.PI; } // 円周率
     if (peek("\\sqrt[")) { eat("\\sqrt["); const n = expr(); eat("]"); const v = group(); assert.ok(v >= -1e-12, `負の数の累乗根: ${src}`); return Math.max(0, v) ** (1 / n); } // n 乗根
     if (peek("\\sqrt")) { eat("\\sqrt"); const v = group(); assert.ok(v >= -1e-12, `負の数の平方根: ${src}`); return Math.sqrt(Math.max(0, v)); }
     if (peek("\\frac")) { eat("\\frac"); const a = group(), b = group(); assert.ok(Math.abs(b) > 1e-12, `分母が0: ${src}`); return a / b; }
@@ -1919,6 +1920,58 @@ export const checks = {
       case "top": assert.equal(String(BigInt(c.g) ** BigInt(c.N))[0], c.ans, "最高位の数字"); return;
       case "logProof":
         for (let a = 0.3; a < 9; a += 0.77) { if (Math.abs(a - 1) < 1e-6) continue; for (let M = 0.2; M < 40; M += 3.1) for (let N = 0.5; N < 30; N += 2.9) near(L(a, M * N), L(a, M) + L(a, N), "積の対数", 1e-9); }
+        return;
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
+  trigFn(c) {
+    // 三角関数：弧度法・扇形・周期・平行移動の公式は使わない。Math.sin/cos で元の関数の値を直接計算し、
+    // 扇形は円全体の何分のいくつかで、最大・最小・周期・解は θ を細かく動かして調べる
+    const ph = c.ph === undefined ? 0 : texEval(c.ph) * Math.PI, f = (t) => c.A * Math.sin(c.k * t - ph) + c.d;
+    const TW = 2 * Math.PI;
+    const asList = (xs) => xs.map((t) => texEval(t));
+    switch (c.kind) {
+      case "radian": near(texEval(c.ans), (TW * c.D) / 360, "弧度法", 1e-12); return;
+      case "sector":
+        near(texEval(c.l), TW * c.R * (c.D / 360), "弧の長さ（円周の D/360）", 1e-12);
+        near(texEval(c.S), Math.PI * c.R * c.R * (c.D / 360), "面積（円の面積の D/360）", 1e-12);
+        return;
+      case "general": {
+        const t = texEval(c.angle);
+        near(texEval(c.sin), Math.sin(t), "sin の値", 1e-12); near(texEval(c.cos), Math.cos(t), "cos の値", 1e-12);
+        return;
+      }
+      case "period": {
+        let mx = -Infinity, mn = Infinity;
+        for (let t = 0; t < TW; t += 1e-4) { mx = Math.max(mx, f(t)); mn = Math.min(mn, f(t)); }
+        near(texEval(c.max), mx, "最大値", 1e-6); near(texEval(c.min), mn, "最小値", 1e-6);
+        const P = texEval(c.P), dev = (tau) => Math.max(...[...Array(50).keys()].map((j) => Math.abs(f(j * 0.137 + tau) - f(j * 0.137))));
+        assert.ok(dev(P) < 1e-9, "P だけずらすと同じ値");
+        for (let j = 2; j <= 12; j++) assert.ok(dev(P / j) > 1e-6, `P の 1/${j} は周期でない（P が最小の周期）`);
+        for (let tau = 0.01; tau < P - 0.005; tau += 0.002) assert.ok(dev(tau) > 1e-4, `P より小さい ${tau} は周期でない`);
+        return;
+      }
+      case "shift": {
+        const dx = texEval(c.dx), dy = texEval(c.dy);
+        for (let t = -7; t < 7; t += 0.37) near(f(t), c.A * Math.sin(c.k * (t - dx)) + dy, "移動したグラフと一致", 1e-9);
+        return;
+      }
+      case "maxpt": case "eq": {
+        const xs = asList(c.ans), target = c.kind === "maxpt" ? c.A + c.d : texEval(c.rhs);
+        for (const x of xs) { assert.ok(x >= -1e-12 && x < TW, `θ = ${x} は範囲内`); near(f(x), target, "θ を代入", 1e-9); }
+        assert.equal(new Set(xs.map((x) => x.toFixed(6))).size, xs.length, "同じ解を重ねていない");
+        // ほかに解がないこと：最大値なら局所最大の数、方程式なら符号の変化の数を数える
+        const g = (t) => f(t) - target, N = 60000, h = TW / N; let n = 0;
+        for (let i = 0; i < N; i++) {
+          const a = i * h, b = (i + 1) * h;
+          if (c.kind === "maxpt") { if (f(a) >= f(a - h) && f(a) > f(b) && f(a) > target - 1e-6) n++; }
+          else if (Math.abs(g(a)) < 1e-9 || (g(a) * g(b) < 0 && Math.abs(g(b)) >= 1e-9)) n++;
+        }
+        assert.equal(n, xs.length, "解の個数");
+        return;
+      }
+      case "periodProof":
+        for (let k = 0.5; k < 6; k += 0.7) for (let t = -5; t < 5; t += 0.31) near(Math.sin(k * (t + TW / k)), Math.sin(k * t), "周期", 1e-9);
         return;
       default: throw new Error(`未知の種類 ${c.kind}`);
     }

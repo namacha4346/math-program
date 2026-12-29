@@ -516,5 +516,19 @@
   "settings": "3000以上",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-4-set-graph",
+  "unit": "m2-4",
+  "unit_name": "数学Ⅱ 三角関数",
+  "theme": "一般角・弧度法と三角関数のグラフ",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 5,
+  "settings": "2992",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

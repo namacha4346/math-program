@@ -181,7 +181,17 @@ export const TIPS = {
     digits: "$N \\leqq \\log_{10} x < N + 1$ なら $x$ は $N + 1$ 桁",
     top: "$\\log_{10} x$ の小数部分を $\\log_{10} 2$、$\\log_{10} 3$ などと比べる",
     "log-proof": "$\\log_a X = p$ とおいて $X = a^p$ と指数の形に直す",
+  },  "m2-4-set-graph": {
+    radian: "$180^\\circ = \\pi$ ラジアン。度に $\\frac{\\pi}{180}$ を掛ける",
+    sector: "弧の長さ $l = r\\theta$、面積 $S = \\frac{1}{2}r^2\\theta$（$\\theta$ は弧度法）",
+    general: "$2\\pi$ の整数倍を引いて $0 \\leqq \\theta < 2\\pi$ に直し、動径の象限で符号を決める",
+    period: "$-1 \\leqq \\sin \\leqq 1$ から最大・最小。$\\sin k\\theta$ の周期は $\\frac{2\\pi}{k}$",
+    shift: "かっこの中を $\\theta$ の係数でくくって $k(\\theta - p)$ の形にすると、移動量 $p$ が読める",
+    maxpt: "$\\sin t = 1$ となる $t = \\frac{\\pi}{2} + 2n\\pi$ から $\\theta$ を求め、範囲内のものを選ぶ",
+    eq: "置き換えた $t$ の範囲を先に求め、その範囲の解をすべて書き出す",
+    "period-proof": "$k\\left(\\theta + \\frac{2\\pi}{k}\\right) = k\\theta + 2\\pi$ と $\\sin(x + 2\\pi) = \\sin x$ を使う",
   },
+
 
 
 
@@ -443,6 +453,7 @@ export const CAUTION_AT = {
   "m2-2-set-locus": { apollo: 0, "region-max": 0, "region-min": 0 },  // 係数も2乗・半径をそのまま足さない・差をとってから2乗
   "m2-3-set-exp": { value: 0, ineq: 1, minval: 2 },  // 指数を掛ける・不等号の向き・底をそろえてから x を求める
   "m2-3-set-log": { value: 0, eq: 2, ineq: 1 },  // 逆数の対数の符号・真数条件で解を選ぶ・真数条件との共通部分
+  "m2-4-set-graph": { sector: 1, general: 1, period: 1, shift: 1 },  // 面積の 1/2・象限の符号・周期は 2π/k・係数でくくってから読む
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す
