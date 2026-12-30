@@ -190,7 +190,17 @@ export const TIPS = {
     maxpt: "$\\sin t = 1$ となる $t = \\frac{\\pi}{2} + 2n\\pi$ から $\\theta$ を求め、範囲内のものを選ぶ",
     eq: "置き換えた $t$ の範囲を先に求め、その範囲の解をすべて書き出す",
     "period-proof": "$k\\left(\\theta + \\frac{2\\pi}{k}\\right) = k\\theta + 2\\pi$ と $\\sin(x + 2\\pi) = \\sin x$ を使う",
+  },  "m2-4-set-rel": {
+    "cos-tan": "$\\sin^2\\theta + \\cos^2\\theta = 1$ で $\\cos^2\\theta$ を求め、$\\theta$ の範囲で符号を決める",
+    expr: "先に式を簡単にしてから値を代入する。$1 - \\sin^2\\theta = \\cos^2\\theta$",
+    quartic: "$a^4 - b^4 = (a^2 + b^2)(a^2 - b^2)$ と因数分解し、$\\sin^2\\theta + \\cos^2\\theta = 1$ を使う",
+    "basic-eq": "$\\sin x$ は単位円の $y$ 座標、$\\cos x$ は $x$ 座標。範囲内の角をすべて書き出す",
+    ineq: "方程式の解を境目にして、単位円で条件を満たす弧を読む",
+    "quad-eq": "$\\cos^2 x = 1 - \\sin^2 x$ などで1種類にそろえ、$t$ の2次方程式にする。$-1 \\leqq t \\leqq 1$",
+    maxmin: "$t$ の2次関数を $-1 \\leqq t \\leqq 1$ の範囲で考える。軸と範囲の位置関係を見る",
+    "rel-proof": "$\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$ を代入して通分する",
   },
+
 
 
 
@@ -454,6 +464,7 @@ export const CAUTION_AT = {
   "m2-3-set-exp": { value: 0, ineq: 1, minval: 2 },  // 指数を掛ける・不等号の向き・底をそろえてから x を求める
   "m2-3-set-log": { value: 0, eq: 2, ineq: 1 },  // 逆数の対数の符号・真数条件で解を選ぶ・真数条件との共通部分
   "m2-4-set-graph": { sector: 1, general: 1, period: 1, shift: 1 },  // 面積の 1/2・象限の符号・周期は 2π/k・係数でくくってから読む
+  "m2-4-set-rel": { "cos-tan": 1, ineq: 0, maxmin: 2 },  // 範囲で符号を決める・内側と外側・軸から遠い端で最小
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

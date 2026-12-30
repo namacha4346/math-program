@@ -356,11 +356,16 @@ export function texEval(src, vars = {}) {
   const ws = () => { while (s[i] === " ") i++; };
   const peek = (t) => { ws(); return s.startsWith(t, i); };
   const eat = (t) => { assert.ok(peek(t), `「${t}」がない: ${src}（${i}文字目）`); i += t.length; };
-  const startsAtom = () => { ws(); return /[0-9a-zA-Z({.]/.test(s[i] || "") || peek("\\sqrt") || peek("\\frac") || peek("\\pi"); };
+  const startsAtom = () => { ws(); return /[0-9a-zA-Z({.]/.test(s[i] || "") || peek("\\sqrt") || peek("\\frac") || peek("\\pi") || peek("\\sin") || peek("\\cos"); };
   function group() { eat("{"); const v = expr(); eat("}"); return v; }
   function atom() {
     ws();
     if (peek("\\pi")) { eat("\\pi"); return Math.PI; } // 円周率
+    if (peek("\\sin") || peek("\\cos")) { // \sin(x)、\cos^2(x)
+      const fn = peek("\\sin") ? Math.sin : Math.cos; i += 4; let e = 1;
+      if (peek("^")) { eat("^"); ws(); e = +s[i++]; }
+      return fn(atom()) ** e;
+    }
     if (peek("\\sqrt[")) { eat("\\sqrt["); const n = expr(); eat("]"); const v = group(); assert.ok(v >= -1e-12, `負の数の累乗根: ${src}`); return Math.max(0, v) ** (1 / n); } // n 乗根
     if (peek("\\sqrt")) { eat("\\sqrt"); const v = group(); assert.ok(v >= -1e-12, `負の数の平方根: ${src}`); return Math.sqrt(Math.max(0, v)); }
     if (peek("\\frac")) { eat("\\frac"); const a = group(), b = group(); assert.ok(Math.abs(b) > 1e-12, `分母が0: ${src}`); return a / b; }
@@ -1972,6 +1977,49 @@ export const checks = {
       }
       case "periodProof":
         for (let k = 0.5; k < 6; k += 0.7) for (let t = -5; t < 5; t += 0.31) near(Math.sin(k * (t + TW / k)), Math.sin(k * t), "周期", 1e-9);
+        return;
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
+  trigRel(c) {
+    // 三角関数の相互関係・方程式・不等式：相互関係や単位円の読み取りは使わない。θ は範囲と sin の値から数値で決め、
+    // 元の式に直接代入する。方程式・不等式・最大最小は x を細かく動かして元の式を調べる
+    const TW = 2 * Math.PI, N = 6000, h = TW / N;
+    const theta = () => { const s = texEval(c.s); return c.quad === 2 ? Math.PI - Math.asin(s) : Math.PI - Math.asin(s); };
+    switch (c.kind) {
+      case "cosTan": { const t = theta(); assert.ok(t > (c.quad - 1) * Math.PI / 2 && t < c.quad * Math.PI / 2, "θ は範囲内"); near(texEval(c.cos), Math.cos(t), "cos", 1e-12); near(texEval(c.tan), Math.tan(t), "tan", 1e-12); return; }
+      case "expr": { const t = theta(); near(texEval(c.ans), Math.cos(t) / (1 - Math.sin(t)) + Math.cos(t) / (1 + Math.sin(t)), "式の値", 1e-9); return; }
+      case "quartic": { const t = theta(); near(texEval(c.ans), Math.sin(t) ** 4 - Math.cos(t) ** 4, "式の値", 1e-12); return; }
+      case "eq": {
+        const g = (x) => texEval(c.lhs, { x }), xs = c.ans.map((t) => texEval(t));
+        for (const x of xs) { assert.ok(x >= -1e-12 && x < TW, "範囲内"); near(g(x), 0, `x = ${x} を代入`, 1e-9); }
+        assert.equal(new Set(xs.map((x) => x.toFixed(6))).size, xs.length, "同じ解を重ねていない");
+        let n = 0;
+        for (let i = 0; i < N; i++) { const a = i * h, b = a + h; if (Math.abs(g(a)) < 1e-9 || (g(a) * g(b) < 0 && Math.abs(g(b)) >= 1e-9)) n++; }
+        assert.equal(n, xs.length, "解の個数");
+        return;
+      }
+      case "ineq": {
+        const g = (x) => texEval(c.lhs, { x }), iv = c.ans.map(([lo, hi]) => [texEval(lo), texEval(hi), lo === "0"]);
+        for (let x = 0.0013; x < TW; x += 0.0071) {
+          if (Math.abs(g(x)) < 1e-6) continue;
+          const inAns = iv.some(([lo, hi, z]) => (z ? lo <= x : lo < x) && x < hi);
+          assert.equal(c.op === ">" ? g(x) > 0 : g(x) < 0, inAns, `x = ${x} で不等式と答えが一致`);
+        }
+        return;
+      }
+      case "maxmin": {
+        const g = (x) => texEval(c.lhs, { x }); let mx = -Infinity, mn = Infinity;
+        // 刻みで最大・最小の候補を見つけ、そのまわりを三分探索で詰める
+        let ax = 0, an = 0;
+        for (let i = 0; i < N; i++) { const x = i * h, v = g(x); if (v > mx) { mx = v; ax = x; } if (v < mn) { mn = v; an = x; } }
+        const refine = (x0, sgn) => { let lo = x0 - h, hi = x0 + h; for (let k = 0; k < 100; k++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (sgn * g(m1) > sgn * g(m2)) hi = m2; else lo = m1; } return g((lo + hi) / 2); };
+        mx = Math.max(mx, refine(ax, 1)); mn = Math.min(mn, refine(an, -1));
+        near(texEval(c.max), mx, "最大値", 1e-9); near(texEval(c.min), mn, "最小値", 1e-9);
+        return;
+      }
+      case "relProof":
+        for (let t = -3; t < 3; t += 0.123) if (Math.abs(Math.cos(t)) > 1e-3) near(1 + Math.tan(t) ** 2, 1 / Math.cos(t) ** 2, "相互関係", 1e-6);
         return;
       default: throw new Error(`未知の種類 ${c.kind}`);
     }

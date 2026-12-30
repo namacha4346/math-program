@@ -530,5 +530,19 @@
   "settings": "2992",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-4-set-rel",
+  "unit": "m2-4",
+  "unit_name": "数学Ⅱ 三角関数",
+  "theme": "三角関数の相互関係と方程式・不等式",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 3,
+  "whys": 1,
+  "fillable": 8,
+  "settings": "2191",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

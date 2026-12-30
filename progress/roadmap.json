@@ -308,15 +308,15 @@
   "unit": "m2-4",
   "unit_name": "数学Ⅱ 三角関数",
   "theme": "三角関数の相互関係と方程式・不等式",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2026-12-30"
  },
  {
   "no": 36,
   "unit": "m2-4",
   "unit_name": "数学Ⅱ 三角関数",
   "theme": "加法定理・2倍角の公式・三角関数の合成",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {
