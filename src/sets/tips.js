@@ -199,7 +199,17 @@ export const TIPS = {
     "quad-eq": "$\\cos^2 x = 1 - \\sin^2 x$ などで1種類にそろえ、$t$ の2次方程式にする。$-1 \\leqq t \\leqq 1$",
     maxmin: "$t$ の2次関数を $-1 \\leqq t \\leqq 1$ の範囲で考える。軸と範囲の位置関係を見る",
     "rel-proof": "$\\tan\\theta = \\frac{\\sin\\theta}{\\cos\\theta}$ を代入して通分する",
+  },  "m2-4-set-add": {
+    add: "知っている角（30°・45°・60° など）の和や差に分けて、加法定理を使う",
+    sinab: "加法定理を使う前に、角の範囲で符号を決めて cos α と sin β を求める",
+    cosab: "$\\cos(\\alpha + \\beta) = \\cos\\alpha\\cos\\beta - \\sin\\alpha\\sin\\beta$。符号はマイナス",
+    double: "$\\sin 2\\alpha = 2\\sin\\alpha\\cos\\alpha$、$\\cos 2\\alpha = 1 - 2\\sin^2\\alpha$",
+    compose: "係数を座標とする点 $(p,\\ q)$ をとり、原点からの距離が $r$、x 軸からの角が $\\varphi$",
+    range: "置き換えた $t = x + \\varphi$ の動く範囲を先に求める",
+    eq: "合成してから $\\sin t = k$ を、$t$ の範囲で解く",
+    "double-proof": "加法定理で $\\alpha = \\beta = \\theta$ とおく",
   },
+
 
 
 
@@ -465,6 +475,7 @@ export const CAUTION_AT = {
   "m2-3-set-log": { value: 0, eq: 2, ineq: 1 },  // 逆数の対数の符号・真数条件で解を選ぶ・真数条件との共通部分
   "m2-4-set-graph": { sector: 1, general: 1, period: 1, shift: 1 },  // 面積の 1/2・象限の符号・周期は 2π/k・係数でくくってから読む
   "m2-4-set-rel": { "cos-tan": 1, ineq: 0, maxmin: 2 },  // 範囲で符号を決める・内側と外側・軸から遠い端で最小
+  "m2-4-set-add": { add: 1, double: 0, compose: 0, range: 0 },  // 加法定理を使う・角を2倍しても値は2倍でない・r は距離・t の範囲
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

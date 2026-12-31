@@ -544,5 +544,19 @@
   "settings": "2191",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-4-set-add",
+  "unit": "m2-4",
+  "unit_name": "数学Ⅱ 三角関数",
+  "theme": "加法定理・2倍角の公式・三角関数の合成",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 7,
+  "settings": "2044",
+  "b_min": 36,
+  "b_max": 66
  }
 ]

@@ -2024,6 +2024,44 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  trigAdd(c) {
+    // 加法定理・2倍角・合成：公式は使わない。角は Math.asin・Math.acos で数値として決めて直接計算し、
+    // 合成・最大最小・方程式は元の f(x) = p sin x + q cos x を x を細かく動かして調べる
+    const TW = 2 * Math.PI, N = 6000, h = TW / N;
+    const al = () => Math.asin(texEval(c.s)), be = () => Math.acos(texEval(c.cb));
+    const f = (x) => c.p * Math.sin(x) + c.q * Math.cos(x);
+    switch (c.kind) {
+      case "add": near(texEval(c.ans), Math[c.f]((c.deg * Math.PI) / 180), "三角関数の値", 1e-12); return;
+      case "sinab": { const a = al(), b = be(); assert.ok(a > 0 && a < Math.PI / 2 && b > Math.PI / 2 && b < Math.PI, "角の範囲"); near(texEval(c.ans), Math.sin(a + b), "sin(α+β)", 1e-12); return; }
+      case "cosab": near(texEval(c.ans), Math.cos(al() + be()), "cos(α+β)", 1e-12); return;
+      case "double": near(texEval(c.sin2), Math.sin(2 * al()), "sin 2α", 1e-12); near(texEval(c.cos2), Math.cos(2 * al()), "cos 2α", 1e-12); return;
+      case "compose": {
+        const r = texEval(c.r), ph = texEval(c.phi);
+        assert.ok(r > 0 && ph > -Math.PI && ph <= Math.PI + 1e-12, "r > 0、-π < φ ≦ π");
+        for (let x = -3; x < 7; x += 0.0137) near(r * Math.sin(x + ph), f(x), `x = ${x} で一致`, 1e-9);
+        return;
+      }
+      case "range": {
+        let mx = Math.max(f(0), f(Math.PI)), mn = Math.min(f(0), f(Math.PI));
+        for (let i = 0; i <= N; i++) { const v = f((i * Math.PI) / N); mx = Math.max(mx, v); mn = Math.min(mn, v); }
+        near(texEval(c.max), mx, "最大値", 1e-6); near(texEval(c.min), mn, "最小値", 1e-6);
+        return;
+      }
+      case "eq": {
+        const g = (x) => f(x) - c.k, xs = c.ans.map((t) => texEval(t));
+        for (const x of xs) { assert.ok(x >= -1e-12 && x < TW, "範囲内"); near(g(x), 0, `x = ${x} を代入`, 1e-9); }
+        assert.equal(new Set(xs.map((x) => x.toFixed(6))).size, xs.length, "同じ解を重ねていない");
+        let n = 0;
+        for (let i = 0; i < N; i++) { const a = i * h, b = a + h; if (Math.abs(g(a)) < 1e-9 || (g(a) * g(b) < 0 && Math.abs(g(b)) >= 1e-9)) n++; }
+        assert.equal(n, xs.length, "解の個数");
+        return;
+      }
+      case "doubleProof":
+        for (let t = -4; t < 4; t += 0.0731) near(Math.cos(2 * t), 1 - 2 * Math.sin(t) ** 2, "2倍角", 1e-12);
+        return;
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {
