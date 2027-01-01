@@ -2062,6 +2062,51 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  diffCalc(c) {
+    // 微分係数・導関数・接線：微分の公式は使わない。f(x) = x^3 + px^2 + qx + r の値だけを使い、
+    // 導関数は中心差分（数値微分）で、接線は「接点で値と傾きが曲線と一致する直線」として調べる
+    const f = (x) => x ** 3 + c.p * x ** 2 + c.q * x + c.r, E = 1e-4;
+    const df = (x) => (f(x + E) - f(x - E)) / (2 * E); // 誤差は E^2 程度
+    const lineOf = (tex) => { const n = texEval(tex, { x: 0 }), m = texEval(tex, { x: 1 }) - n; near(texEval(tex, { x: 7 }), m * 7 + n, "1次式", 1e-9); return [m, n]; };
+    // 直線 y = mx + n が曲線に接する点（f(s) = ms + n かつ f'(s) = m）を、x を細かく動かして探す
+    const touches = (m, n) => { const g = (x) => f(x) - m * x - n, out = []; for (let x = -12; x <= 12; x += 0.5) if (Math.abs(g(x)) < 1e-7 && Math.abs(df(x) - m) < 1e-5) out.push(x); return out; };
+    switch (c.kind) {
+      case "avg": for (const h of [-1.7, -0.3, 0.2, 1, 2.5]) near(texEval(c.ans, { h }), (f(c.t + h) - f(c.t)) / h, `h = ${h}`, 1e-9); return;
+      case "coef": near(texEval(c.ans), df(c.t), "微分係数", 1e-6); return;
+      case "deriv": for (let x = -5; x <= 5; x += 0.37) near(texEval(c.ans, { x }), df(x), `x = ${x}`, 1e-5); return;
+      case "tangent": { const [m, n] = lineOf(c.ans); near(m * c.t + n, f(c.t), "接点を通る", 1e-9); near(m, df(c.t), "傾きが一致", 1e-5); return; }
+      case "slope": case "through": {
+        const L = c.lines.map(lineOf);
+        assert.equal(new Set(L.map(([m, n]) => `${m.toFixed(6)},${n.toFixed(6)}`)).size, L.length, "同じ直線を重ねていない");
+        for (const [m, n] of L) {
+          assert.equal(touches(m, n).length, 1, `y = ${m}x + ${n} が接線`);
+          if (c.kind === "slope") near(m, c.k, "傾き", 1e-9); else near(m * c.t + n, f(c.t), "点 A を通る", 1e-9);
+        }
+        // すべて求めたか：接点の候補 s を細かく動かし、条件を満たす s の個数を数える（符号が変わる所と、|条件| が 0 まで下がる谷＝重解）
+        const cond = c.kind === "slope" ? (s) => df(s) - c.k : (s) => f(s) + df(s) * (c.t - s) - f(c.t);
+        const H = 0.001, v = (i) => cond(-12 + i * H); let cnt = 0;
+        for (let i = 1; i < 24000; i++) {
+          if (v(i) * v(i + 1) < 0 || (v(i) === 0 && v(i - 1) * v(i + 1) < 0)) { cnt++; continue; }
+          if (Math.abs(v(i)) <= Math.abs(v(i - 1)) && Math.abs(v(i)) < Math.abs(v(i + 1)) && v(i - 1) * v(i + 1) > 0) {
+            let lo = -12 + (i - 1) * H, hi = lo + 2 * H; // 谷の底を三分探索で詰め、0 に届けば重解
+            for (let k = 0; k < 80; k++) { const m1 = lo + (hi - lo) / 3, m2 = hi - (hi - lo) / 3; if (Math.abs(cond(m1)) > Math.abs(cond(m2))) lo = m1; else hi = m2; }
+            if (Math.abs(cond((lo + hi) / 2)) < 1e-6) cnt++;
+          }
+        }
+        assert.equal(cnt, L.length, "接線の本数");
+        return;
+      }
+      case "meet": {
+        const X = texEval(c.x), Y = texEval(c.y), m = df(c.t), n = f(c.t) - m * c.t;
+        assert.ok(Math.abs(X - c.t) > 1e-6, "点 A 以外"); near(Y, f(X), "曲線上", 1e-9); near(Y, m * X + n, "接線上", 1e-5);
+        return;
+      }
+      case "derivProof":
+        for (let x = -3; x <= 3; x += 0.25) near(((x + 1e-4) ** 3 - (x - 1e-4) ** 3) / 2e-4, 3 * x * x, "(x^3)'", 1e-6);
+        return;
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

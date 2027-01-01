@@ -324,15 +324,15 @@
   "unit": "m2-5",
   "unit_name": "数学Ⅱ 微分・積分の考え",
   "theme": "微分係数と導関数、接線の方程式",
-  "status": "次",
-  "done_on": null
+  "status": "完了",
+  "done_on": "2027-01-01"
  },
  {
   "no": 38,
   "unit": "m2-5",
   "unit_name": "数学Ⅱ 微分・積分の考え",
   "theme": "関数の増減と極値、最大・最小",
-  "status": "未着手",
+  "status": "次",
   "done_on": null
  },
  {

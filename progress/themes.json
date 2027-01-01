@@ -558,5 +558,19 @@
   "settings": "2044",
   "b_min": 36,
   "b_max": 66
+ },
+ {
+  "theme_id": "m2-5-set-diff",
+  "unit": "m2-5",
+  "unit_name": "数学Ⅱ 微分・積分の考え",
+  "theme": "微分係数と導関数、接線の方程式",
+  "subs": 8,
+  "proofs": 1,
+  "mistakes": 4,
+  "whys": 1,
+  "fillable": 7,
+  "settings": "1881",
+  "b_min": 36,
+  "b_max": 66
  }
 ]
