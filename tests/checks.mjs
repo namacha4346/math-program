@@ -2107,6 +2107,74 @@ export const checks = {
       default: throw new Error(`未知の種類 ${c.kind}`);
     }
   },
+  extCalc(c) {
+    // 増減・極値・最大最小：微分の公式や増減表は使わない。f(x) の値だけを使い、x を細かく動かして
+    // 増える・減る・山・谷・最大・最小・方程式の解の個数を直接数える
+    const [A, B, C, D] = c.co || [0, 0, 0, 0], f = (x) => A * x ** 3 + B * x ** 2 + C * x + D, E = 1e-4;
+    const df = (x) => (f(x + E) - f(x - E)) / (2 * E);
+    // f(x) = m の異なる実数解の個数（符号が変わる所と、|f - m| が 0 まで下がる谷＝重解）
+    const nRoots = (m) => {
+      const H = 0.002, lo = -40, g = (x) => f(x) - m, v = (i) => g(lo + i * H); let n = 0;
+      for (let i = 1; i < 40000; i++) {
+        if (v(i) * v(i + 1) < 0 || (v(i) === 0 && v(i - 1) * v(i + 1) < 0)) { n++; continue; }
+        if (Math.abs(v(i)) <= Math.abs(v(i - 1)) && Math.abs(v(i)) < Math.abs(v(i + 1)) && v(i - 1) * v(i + 1) > 0) {
+          let a = lo + (i - 1) * H, b = a + 2 * H;
+          for (let k = 0; k < 80; k++) { const m1 = a + (b - a) / 3, m2 = b - (b - a) / 3; if (Math.abs(g(m1)) > Math.abs(g(m2))) a = m1; else b = m2; }
+          if (Math.abs(g((a + b) / 2)) < 1e-7) n++;
+        }
+      }
+      return n;
+    };
+    const scan = (L, R, N = 20000) => { let mx = -Infinity, mn = Infinity, xM = 0, xm = 0; for (let i = 0; i <= N; i++) { const x = L + ((R - L) * i) / N, v = f(x); if (v > mx) { mx = v; xM = x; } if (v < mn) { mn = v; xm = x; } } return { mx, mn, xM, xm }; };
+    const inSet = ([t, al, be], x) => (t === "in" ? al < x && x < be : x < al || be < x);
+    switch (c.kind) {
+      case "crit": {
+        for (let x = -6; x <= 6; x += 0.37) near(texEval(c.ans, { x }), df(x), `x = ${x}`, 1e-5);
+        const xs = c.xs.map((t) => texEval(t)); for (const x of xs) near(df(x), 0, `f'(${x}) = 0`, 1e-6);
+        let n = 0; for (let x = -20; x < 20; x += 0.01) if (df(x) * df(x + 0.01) < 0 || Math.abs(df(x)) < 1e-9) n++;
+        assert.equal(n, xs.length, "f'(x) = 0 の解の個数");
+        return;
+      }
+      case "incdec":
+        for (let x = -15.013; x < 15; x += 0.071) {
+          const up = f(x + 1e-3) > f(x), dn = f(x + 1e-3) < f(x);
+          if (Math.abs(x - c.inc[1]) < 2e-3 || Math.abs(x - c.inc[2]) < 2e-3) continue;
+          assert.equal(up, inSet(c.inc, x), `x = ${x} で増加`); assert.equal(dn, inSet(c.dec, x), `x = ${x} で減少`);
+        }
+        return;
+      case "extreme": case "interval": {
+        near(f(c.maxX), c.maxV, "最大（極大）の値", 1e-9); near(f(c.minX), c.minV, "最小（極小）の値", 1e-9);
+        if (c.kind === "extreme") {
+          for (const h of [1e-3, 0.1, 0.5]) { assert.ok(f(c.maxX - h) < c.maxV && f(c.maxX + h) < c.maxV, "極大：前後より大きい"); assert.ok(f(c.minX - h) > c.minV && f(c.minX + h) > c.minV, "極小：前後より小さい"); }
+          // 山と谷はこの2つだけ
+          let peaks = 0, vals = 0; for (let x = -20; x < 20; x += 0.01) { const a = f(x - 0.01), b = f(x), d = f(x + 0.01); if (b > a && b >= d) peaks++; if (b < a && b <= d) vals++; }
+          assert.equal(peaks, 1, "極大は1つ"); assert.equal(vals, 1, "極小は1つ");
+        } else {
+          const s = scan(c.L, c.R); near(s.mx, c.maxV, "最大値", 1e-6); near(s.mn, c.minV, "最小値", 1e-6);
+          assert.ok(Math.abs(s.xM - c.maxX) < 1e-2 && Math.abs(s.xm - c.minX) < 1e-2, "最大・最小をとる x");
+        }
+        return;
+      }
+      case "count": assert.equal(nRoots(c.m), c.n, "実数解の個数"); return;
+      case "mRange": {
+        for (const m of [c.lo + 1e-3, (c.lo + c.hi) / 2, c.hi - 1e-3]) assert.equal(nRoots(m), 3, `m = ${m} で3つ`);
+        for (const m of [c.lo, c.hi, c.lo - 0.5, c.hi + 0.5]) assert.notEqual(nRoots(m), 3, `m = ${m} で3つにならない`);
+        return;
+      }
+      case "box": {
+        const V = (x) => x * (c.Lb - 2 * x) ** 2; let mx = -Infinity, xM = 0;
+        for (let i = 1; i < 100000; i++) { const x = (c.Lb / 2) * (i / 100000), v = V(x); if (v > mx) { mx = v; xM = x; } }
+        near(V(c.X), c.V, "容積", 1e-9); near(mx, c.V, "最大値", 1e-6); assert.ok(Math.abs(xM - c.X) < 1e-3, "最大となる x");
+        return;
+      }
+      case "ineqProof": {
+        const a = c.a; let mn = Infinity; for (let x = 0; x < 20; x += 0.001) mn = Math.min(mn, x ** 3 + 2 * a ** 3 - 3 * a * a * x);
+        assert.ok(mn > -1e-9, "x ≧ 0 で成り立つ"); near(a ** 3 + 2 * a ** 3 - 3 * a ** 3, 0, "等号", 1e-12);
+        return;
+      }
+      default: throw new Error(`未知の種類 ${c.kind}`);
+    }
+  },
   statsProof(c) {
     // 証明する式を、いろいろなデータで数値として確かめる
     for (let t = 1; t <= 50; t++) {

@@ -220,6 +220,16 @@ export const TIPS = {
     through: "「点 A を通る接線」は接点を $s$ とおき、点 A を通る条件から $s$ を求める",
     "deriv-proof": "$\\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}$ の式を立てて計算する",
   },
+  "m2-5-set-ext": {
+    crit: "項ごとに微分し、$f'(x)$ を因数分解して $f'(x) = 0$ の解を求める",
+    incdec: "$f'(x) > 0$ の範囲で増加、$f'(x) < 0$ の範囲で減少。増減表にまとめる",
+    extreme: "増加から減少に変わる点で極大、減少から増加に変わる点で極小",
+    interval: "極値と区間の両端の値をすべて比べる",
+    count: "$f(x) = m$ の実数解の個数は、$y = f(x)$ と $y = m$ の共有点の個数",
+    "m-range": "直線 $y = m$ が極小と極大の間を通るとき、共有点は3個",
+    box: "容積を $x$ の式で表し、$x$ のとりうる範囲を先に決めてから微分する",
+    "ineq-proof": "(左辺) − (右辺) を $g(x)$ とおき、範囲での最小値を調べる",
+  },
 
 
 
@@ -488,6 +498,7 @@ export const CAUTION_AT = {
   "m2-4-set-rel": { "cos-tan": 1, ineq: 0, maxmin: 2 },  // 範囲で符号を決める・内側と外側・軸から遠い端で最小
   "m2-4-set-add": { add: 1, double: 0, compose: 0, range: 0 },  // 加法定理を使う・角を2倍しても値は2倍でない・r は距離・t の範囲
   "m2-5-set-diff": { deriv: 0, tangent: 1, slope: 1, through: 2 },  // 定数の導関数は 0・接点の y 座標を使う・接線は2本・点 A が接点とは限らない
+  "m2-5-set-ext": { incdec: 1, extreme: 0, interval: 1, "m-range": 0 },  // 符号で増減・極大と極小・両端と比べる・等号は入らない
   "m2-1-set-divfrac": { reduce: 1, addfrac: 1 },  // 約分は因数どうしで、通分してから分子を足す
   "m2-1-set-binom": { "cube-expand": 1, coef: 1, mod: 1 },  // 3a²b・3ab² を忘れない、係数の数も累乗する、第2項は 100 の倍数とは限らない
   "mA-3-set-base": { "from-dec": 0, digits: 2 },  // 最初の余りは一の位、個数は差に 1 を足す

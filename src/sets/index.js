@@ -36,12 +36,13 @@ import m24graph from "./m2-4-graph.js";
 import m24rel from "./m2-4-rel.js";
 import m24add from "./m2-4-add.js";
 import m25diff from "./m2-5-diff.js";
+import m25ext from "./m2-5-ext.js";
 import m13 from "./m1-3.js";
 import m13move from "./m1-3-move.js";
 import m13ineq from "./m1-3-ineq.js";
 import { TIPS, CAUTION_AT } from "./tips.js";
 
-export const THEMES = [...m11expand, ...m11root, ...m11lineq, ...m11logic, ...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq, ...m14stats, ...m14corr, ...m14test, ...mA1tri, ...mA1circle, ...mA1solid, ...mA2perm, ...mA2comb, ...mA2prob, ...mA2indep, ...mA2cond, ...mA3div, ...mA3euclid, ...mA3base, ...m21binom, ...m21divfrac, ...m21ineq, ...m21cpx, ...m21rem, ...m22line, ...m22circle, ...m22locus, ...m23exp, ...m23log, ...m24graph, ...m24rel, ...m24add, ...m25diff];
+export const THEMES = [...m11expand, ...m11root, ...m11lineq, ...m11logic, ...m12trig, ...m12laws, ...m12area, ...m12survey, ...m12solid, ...m13, ...m13move, ...m13ineq, ...m14stats, ...m14corr, ...m14test, ...mA1tri, ...mA1circle, ...mA1solid, ...mA2perm, ...mA2comb, ...mA2prob, ...mA2indep, ...mA2cond, ...mA3div, ...mA3euclid, ...mA3base, ...m21binom, ...m21divfrac, ...m21ineq, ...m21cpx, ...m21rem, ...m22line, ...m22circle, ...m22locus, ...m23exp, ...m23log, ...m24graph, ...m24rel, ...m24add, ...m25diff, ...m25ext];
 // 生徒用シートの「ポイント」（類題の解き方の1行）を小問に付ける
 for (const t of THEMES) for (const it of t.items) {
   it.tip ??= TIPS[t.id]?.[it.id] || null;
